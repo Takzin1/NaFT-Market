@@ -101,6 +101,7 @@ export const ROUTES = Object.freeze([
   R('GET', '/api/v1/institutional/cases', {auth: 'user', roles: ['RISK_OFFICER'], summary: 'Compliance review queue (risk staff)', tag: 'Compliance'}),
   R('GET', '/api/v1/institutional/cases/:id', {auth: 'user', roles: ['RISK_OFFICER'], summary: 'One case and the recorded risk evaluation', tag: 'Compliance'}),
   R('GET', '/api/v1/institutional/policies', {auth: 'user', roles: ['RISK_OFFICER', 'MARKET_ADMIN'], summary: 'Policy activation history and active policy hash', tag: 'Compliance'}),
+  R('GET', '/api/v1/institutional/directory', {auth: 'user', roles: ['RISK_OFFICER', 'MARKET_ADMIN'], summary: 'Synthetic organizations and verification subjects (staff)', tag: 'Compliance'}),
   ...[
     ['organizations', 'REGISTER_ORGANIZATION', 'Register a synthetic organization'],
     ['participants', 'REGISTER_PARTICIPANT', 'Register an unverified synthetic participant'],
@@ -120,7 +121,10 @@ export const ROUTES = Object.freeze([
         generation: {type: 'integer', minimum: 1}, sequence: {type: 'integer', minimum: 1},
         scenario: {type: 'string', enum: ['CLEAR', 'FLAG', 'OUTAGE', 'TIMEOUT', 'MALFORMED', 'EXPIRED']}
       }}}),
-  R('POST', '/api/v1/institutional/approvals', {auth: 'user', roles: ['TRADER'], command: 'PROPOSE_INSTITUTIONAL_APPROVAL', summary: 'Propose a command hash for maker-checker approval', tag: 'Compliance'}),
+  R('POST', '/api/v1/institutional/approvals', {auth: 'user', roles: ['TRADER'], command: 'PROPOSE_INSTITUTIONAL_APPROVAL', summary: 'Propose exact command content or an offline hash for maker-checker approval', tag: 'Compliance'}),
+  R('GET', '/api/v1/institutional/approvals', {auth: 'user', roles: ['TRADER'], summary: 'Reviewable approvals of the caller’s organization', tag: 'Compliance'}),
+  R('POST', '/api/v1/institutional/approvals/:id/execute', {auth: 'user', roles: ['TRADER'], summary: 'Execute the approved command with its bound idempotency key', tag: 'Compliance',
+    body: {type: 'object', additionalProperties: false, properties: {}}}),
   R('POST', '/api/v1/institutional/approvals/:id/sign', {auth: 'user', roles: ['TRADER'], command: 'SIGN_INSTITUTIONAL_APPROVAL', param: 'approval_id', summary: 'Approve a command hash as an independent checker', tag: 'Compliance'}),
   R('POST', '/api/v1/institutional/cases/:id/action', {auth: 'user', roles: ['TRADER', 'RISK_OFFICER'], command: 'ACT_ON_COMPLIANCE_CASE', param: 'case_id', summary: 'Assign, restrict, resolve, escalate, or appeal a case', tag: 'Compliance'}),
   R('POST', '/api/v1/internal/verification-events', {auth: 'internal', command: 'INGEST_VERIFICATION_EVENT', body: commandSchema('INGEST_VERIFICATION_EVENT').properties.body,

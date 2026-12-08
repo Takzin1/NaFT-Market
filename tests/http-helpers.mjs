@@ -9,9 +9,9 @@ import {signEvent} from '../packages/risk-engine/risk.mjs';
 
 export const fixtures = loadNaftFixtures();
 let keyN = 0;
-export async function startApp({rateLimit = {capacity: 100000, refill_per_sec: 100000}, sessionTtlMs, clock, maxBodyBytes, evidenceSigner = null, institutional = false} = {}) {
+export async function startApp({rateLimit = {capacity: 100000, refill_per_sec: 100000}, sessionTtlMs, clock, maxBodyBytes, evidenceSigner = null, institutional = false, approvalCounts} = {}) {
   const market = new MarketService({tenants: TENANTS, journal: new MemoryJournal(), clock, config: {institutional}});
-  if (institutional) await seedInstitutionalSandbox(market);
+  if (institutional) await seedInstitutionalSandbox(market, {approvalCounts});
   seedSandbox(market, {level: 'demo', fixtures});
   const secret = randomBytes(32).toString('hex');
   const app = createMarketApp({market, bundle: fixtures.bundle, nodeDelta: fixtures.nodeDelta, research: loadResearchSummary(), evidenceSigner, internalSecret: secret, rateLimit, sessionTtlMs, clock, maxBodyBytes});

@@ -220,6 +220,7 @@ export class MarketService {
       }
       if (!spec.roles.some(r => actor.roles.includes(r))) fail('ROLE_BLOCKED', 403);
       if (spec.schema) validate(spec.schema, payload, 'payload');
+      if (spec.validate) spec.validate.call(this, payload);
       validated = true;
       if (version === 2) this.checkInstitutionalCommand(tx, actor, type, payload, key, approvalId, now);
       const result = plain(spec.run.call(this, tx, actor, payload, now));
@@ -241,6 +242,9 @@ export class MarketService {
     } finally {
       this.executionVersion = previousVersion;
     }
+  }
+  validateApprovalPayload(type, payload) {
+    validate(COMMANDS[type].schema, payload, 'payload.command_payload');
   }
   appendCommand(version, now, actor, fields) {
     this.journal.append({at: now, actor: this.journalActor(actor), ...(version === 2 ? {execution_version: version} : {}), ...fields});

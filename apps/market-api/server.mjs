@@ -18,6 +18,7 @@ import {USERS, RELAY_ACTOR} from './sandbox-config.mjs';
 import {MarketError, fail, ensure} from '../../packages/shared/errors.mjs';
 import {sha256Hex} from '../../packages/shared/canonical.mjs';
 import {createMockProviders, MOCK_PROVIDER_ID, verifyWithDeadline} from '../../adapters/verification/mock-providers.mjs';
+import {BASE_POLICY} from '../../packages/participant-trust-engine/policy.mjs';
 import {commandSchema} from '../../packages/market-core/market-service.mjs';
 import {validate} from '../../packages/shared/schema.mjs';
 import {signBody, SIGNATURE_BOUNDARY} from '../../packages/evidence-gateway/signed-transport.mjs';
@@ -152,6 +153,8 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
     'GET /api/v1/market/listings': ctx => ({listings: market.listListings({asset_id: ctx.query.get('asset_id') || undefined}), note: 'Sandbox listings of synthetic assets; not offers of certified credits.'}),
     'GET /api/v1/rfqs': ctx => ({rfqs: market.listRfqs(ctx.auth.actor)}),
     'GET /api/v1/retirement-requests': ctx => ({retirement_requests: market.listRetirementRequests(ctx.auth.actor)}),
+    'GET /api/v1/institutional/directory': () => ({organizations: [...market.s.organizations.values()],
+      participants: [...market.s.participants.values()]}),
     'GET /api/v1/institutional/me': ctx => market.institutionalView(ctx.auth.actor),
     'GET /api/v1/institutional/cases': () => ({cases: [...market.s.complianceCases.values()].reverse()}),
     'GET /api/v1/institutional/cases/:id': ctx => {
@@ -159,7 +162,12 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
       ensure(record, 'CASE_NOT_FOUND', 404);
       return {case: record, risk: market.s.institutionalDecisions.get(record.risk_evaluation_ref) ?? null};
     },
-    'GET /api/v1/institutional/policies': () => ({activations: [...market.s.institutionalPolicyLog.values()],
+    'GET /api/v1/institutional/approvals': ctx => ({approvals: market.institutionalApprovalQueue(ctx.auth.actor)}),
+    'POST /api/v1/institutional/approvals/:id/execute': ctx => {
+      const actor = ctx.auth.actor, command = market.institutionalApprovalCommand(actor, ctx.params[0]);
+      return {result: market.execute(actor, command)};
+    },
+    'GET /api/v1/institutional/policies': () => ({activations: [...market.s.institutionalPolicyLog.values()], defaults: BASE_POLICY,
       active_policy_hash: market.activeInstitutionalPolicy(market.clock())?.policy_hash ?? null}),
     'POST /api/v1/institutional/participants/:id/mock-verification': async (ctx, body) => {
       const p = market.s.participants.get(ctx.params[0]);

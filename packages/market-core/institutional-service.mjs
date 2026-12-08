@@ -129,6 +129,28 @@ function caseTransition(service, tx, actor, p, now) {
   return {subject: p.case_id, case: updated};
 }
 
+const proposalCommand = {
+  ...spec(trader, {approval_id, command_type: choice(...approvalCommands), command_hash: S.hex64,
+    expires_at_ms: integer(), command_payload: {type: 'object', additionalProperties: true}}, function(tx, actor, p, now) {
+    const maker = this.assertParticipant(actor, exposure[p.command_type], now);
+    ensure(['MAKER', 'BOTH'].includes(maker.membership.role), 'MAKER_AUTHORITY_REQUIRED', 403);
+    ensure(!this.s.institutionalApprovals.has(p.approval_id) && p.expires_at_ms > now && p.expires_at_ms - now <= 86400000, 'APPROVAL_PROPOSAL_INVALID', 409);
+    const draft = p.command_payload !== undefined;
+    if (draft) ensure(organization(this, maker.organization_id).approval_count > 0, 'APPROVAL_NOT_REQUIRED', 409);
+    const executionKey = 'institutional-execute-' + p.approval_id;
+    const commandHash = draft ? approvalBinding(actor, p.command_type, p.command_payload, executionKey) : p.command_hash;
+    const record = {...p, command_hash: commandHash, organization_id: maker.organization_id, maker: maker.participant_id,
+      maker_revision: maker.membership.revision, maker_review_revision: maker.revision, policy_hash: this.activeInstitutionalPolicy(now).policy_hash,
+      signatures: [], consumed_at_ms: null};
+    tx.put(this.s.institutionalApprovals, p.approval_id, record);
+    return {subject: p.approval_id};
+  }, ['approval_id', 'command_type', 'expires_at_ms']),
+  validate(p) {
+    ensure((p.command_payload === undefined) !== (p.command_hash === undefined), 'INVALID_INPUT:payload:APPROVAL_CONTENT', 400);
+    if (p.command_payload !== undefined) this.validateApprovalPayload(p.command_type, p.command_payload);
+  }
+};
+
 export const institutionalCommands = {
   PUBLISH_INSTITUTIONAL_POLICY: spec(admin, {rules: policySchema, effective_at_ms: integer(0)}, function(tx, actor, p, now) {
     ensure(p.effective_at_ms >= now && BigInt(p.rules.review_quantity_atoms) <= BigInt(p.rules.max_quantity_atoms)
@@ -220,16 +242,7 @@ export const institutionalCommands = {
     }
     return {subject: body.event_id, status: 'APPLIED'};
   }),
-  PROPOSE_INSTITUTIONAL_APPROVAL: spec(trader, {approval_id, command_type: choice(...approvalCommands), command_hash: S.hex64,
-    expires_at_ms: integer()}, function(tx, actor, p, now) {
-    const maker = this.assertParticipant(actor, exposure[p.command_type], now);
-    ensure(['MAKER', 'BOTH'].includes(maker.membership.role), 'MAKER_AUTHORITY_REQUIRED', 403);
-    ensure(!this.s.institutionalApprovals.has(p.approval_id) && p.expires_at_ms > now && p.expires_at_ms - now <= 86400000, 'APPROVAL_PROPOSAL_INVALID', 409);
-    const record = {...p, organization_id: maker.organization_id, maker: maker.participant_id,
-      maker_revision: maker.membership.revision, maker_review_revision: maker.revision, policy_hash: this.activeInstitutionalPolicy(now).policy_hash, signatures: [], consumed_at_ms: null};
-    tx.put(this.s.institutionalApprovals, p.approval_id, record);
-    return {subject: p.approval_id};
-  }),
+  PROPOSE_INSTITUTIONAL_APPROVAL: proposalCommand,
   SIGN_INSTITUTIONAL_APPROVAL: spec(trader, {approval_id}, function(tx, actor, p, now) {
     const checker = this.assertParticipant(actor, null, now), approval = this.s.institutionalApprovals.get(p.approval_id);
     ensure(approval?.organization_id === checker.organization_id, 'APPROVAL_NOT_FOUND', 404);
@@ -314,19 +327,48 @@ export const institutionalMethods = {
     ensure(a.command_type === type && a.command_hash === approvalBinding(actor, type, payload, key), 'APPROVAL_COMMAND_MISMATCH', 403);
     ensure(a.expires_at_ms > now && a.consumed_at_ms === null && a.maker_revision === participant.membership.revision && a.maker_review_revision === participant.revision
       && a.policy_hash === this.activeInstitutionalPolicy(now).policy_hash, 'APPROVAL_NOT_OPEN', 403);
+    ensure(this.validInstitutionalSignatures(a, now) >= org.approval_count, 'APPROVAL_QUORUM_REQUIRED', 403);
+    tx.update(this.s.institutionalApprovals, approvalId, {consumed_at_ms: now});
+  },
+  validInstitutionalSignatures(approval, now) {
     let valid = 0;
-    for (const signature of a.signatures) {
+    for (const signature of approval.signatures) {
       const checker = subject(this, signature.participant_id);
-      if (checker.organization_id !== org.organization_id || checker.membership?.revision !== signature.revision || checker.revision !== signature.review_revision) continue;
+      if (checker.organization_id !== approval.organization_id || checker.membership?.revision !== signature.revision || checker.revision !== signature.review_revision) continue;
       try {
-        this.assertParticipant(checker, exposure[type], now);
+        this.assertParticipant(checker, exposure[approval.command_type], now);
         valid++;
       } catch (error) {
         if (!(error instanceof MarketError) || error.status !== 403) throw error;
       }
     }
-    ensure(valid >= org.approval_count, 'APPROVAL_QUORUM_REQUIRED', 403);
-    tx.update(this.s.institutionalApprovals, approvalId, {consumed_at_ms: now});
+    return valid;
+  },
+  institutionalApprovalQueue(actor, now = Math.max(this.clock(), this.lastInstitutionalTime)) {
+    const p = this.participantFor(actor);
+    if (!p) return [];
+    this.assertParticipant(actor, null, now);
+    const org = organization(this, p.organization_id), policy = this.activeInstitutionalPolicy(now);
+    return [...this.s.institutionalApprovals.values()].reverse()
+      .filter(a => a.command_payload !== undefined && a.organization_id === org.organization_id && p.membership.permissions.includes(exposure[a.command_type]))
+      .map(a => {
+        const maker = subject(this, a.maker);
+        const valid = this.validInstitutionalSignatures(a, now);
+        const status = a.consumed_at_ms !== null ? 'CONSUMED' : a.expires_at_ms <= now ? 'EXPIRED'
+          : a.policy_hash !== policy?.policy_hash || a.maker_revision !== maker.membership?.revision || a.maker_review_revision !== maker.revision ? 'INVALIDATED'
+          : valid >= org.approval_count ? 'APPROVED' : 'PENDING';
+        return {
+          approval_id: a.approval_id, command_type: a.command_type, command_payload: structuredClone(a.command_payload), command_hash: a.command_hash,
+          status, required: org.approval_count, valid, expires_at_ms: a.expires_at_ms, own: a.maker === p.participant_id,
+          signed: a.signatures.some(signature => signature.participant_id === p.participant_id)
+        };
+      });
+  },
+  institutionalApprovalCommand(actor, approvalId) {
+    const participant = this.participantFor(actor), approval = this.s.institutionalApprovals.get(approvalId);
+    ensure(participant && approval?.maker === participant.participant_id && approval.command_payload !== undefined, 'APPROVAL_NOT_FOUND', 404);
+    return {type: approval.command_type, payload: approval.command_payload,
+      idempotency_key: 'institutional-execute-' + approvalId, approval_id: approvalId};
   },
   openComplianceCase(tx, p, actor, now, evidence, why, riskRef = null) {
     const policy = this.activeInstitutionalPolicy(now);
@@ -460,8 +502,9 @@ export const institutionalMethods = {
   },
   institutionalView(actor) {
     const participant = this.participantFor(actor);
-    if (!participant) return {participant: null, cases: []};
+    if (!participant) return {participant: null, cases: [], organization: null};
     const cases = (this.s.institutionalActivity.get('cases:' + participant.participant_id) ?? []).map(id => this.s.complianceCases.get(id));
-    return structuredClone({participant: {...participant, effective_status: effectiveStatus(participant, this.clock())}, cases});
+    return structuredClone({participant: {...participant, effective_status: effectiveStatus(participant, Math.max(this.clock(), this.lastInstitutionalTime))},
+      organization: organization(this, participant.organization_id), cases});
   }
 };

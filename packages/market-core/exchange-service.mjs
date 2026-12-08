@@ -28,6 +28,7 @@ import {pricingHealth, PRICING_DEFAULTS} from '../pricing-engine/pricing.mjs';
 import {assetProfile} from '../market-domain/asset-profile.mjs';
 
 const iso = ms => new Date(ms).toISOString();
+const compareId = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
 const live = o => o && (o.status === 'OPEN' || o.status === 'PARTIALLY_FILLED');
 export const RFQ_LIMITS = Object.freeze({min_ttl_ms: 60 * 1000, max_ttl_ms: 7 * 24 * 3600 * 1000, max_invited: 10});
 
@@ -95,7 +96,7 @@ export const exchangeMethods = {
     if (!rfq || !this.rfqVisibleTo(rfq, actor)) fail('RFQ_NOT_FOUND', 404);
     ensure(rfq.status === 'OPEN' && now <= rfq.expires_at_ms, 'RFQ_NOT_OPEN', 409);
     ensure(rfq.buyer_tenant !== actor.tenant_id, 'SELF_TRADE_PREVENTED', 409);
-    ensure(!rfq.response_ids.some(r => { const x = this.s.rfqResponses.get(r); return x.status === 'OPEN' && x.seller_tenant === actor.tenant_id; }), 'RFQ_RESPONSE_ALREADY_OPEN', 409);
+    ensure(!this.openRfqResponses.byRequest.get(rfq.rfq_id)?.has(actor.tenant_id), 'RFQ_RESPONSE_ALREADY_OPEN', 409);
     const asset = this.s.assets.get(rfq.asset_id), price = parseAmount(p.price, rfq.currency);
     ensure(price > 0n, 'INVALID_PRICE_OR_QUANTITY', 400);
     if (!asset.divisible) ensure(rfq.quantity === BigInt(asset.quantity_total) - BigInt(asset.retired_quantity), 'INDIVISIBLE_LOT_REQUIRES_FULL_QUANTITY', 409);
@@ -112,7 +113,7 @@ export const exchangeMethods = {
     const id = makeId('rfq_response_id', this.next(tx, 'rfq_response'));
     tx.put(this.s.rfqResponses, id, {response_id: id, rfq_id: rfq.rfq_id, seller_tenant: actor.tenant_id, seller_user: actor.user_id, price, order_id: orderId, status: 'OPEN',
       created_at_ms: now, valid_until_ms: validUntil, asset_epoch: this.epochOf(asset.asset_id), closed_reason: null});
-    this.rfqExpiry.responses.update(tx, id, validUntil + 1);
+    this.indexOpenRfqResponse(tx, this.s.rfqResponses.get(id), asset.asset_id);
     tx.update(this.s.rfqs, rfq.rfq_id, {response_ids: rfq.response_ids.concat([id])});
     return {subject: id, response: this.rfqResponseView(this.s.rfqResponses.get(id), actor), audit_summary: {rfq_id: rfq.rfq_id, asset_id: asset.asset_id}};
   },
@@ -120,7 +121,7 @@ export const exchangeMethods = {
   closeRfqResponse(tx, responseId, status, reason, now) {
     const r = this.s.rfqResponses.get(responseId);
     if (!r || r.status !== 'OPEN') return;
-    this.rfqExpiry.responses.remove(tx, responseId);
+    this.unindexRfqResponse(tx, r);
     if (live(this.s.orders.get(r.order_id))) this.closeOrder(tx, r.order_id, 'CANCELLED', 'RFQ_' + status, now);
     tx.update(this.s.rfqResponses, responseId, {status, closed_reason: reason, closed_at_ms: now});
   },
@@ -128,7 +129,10 @@ export const exchangeMethods = {
     const rfq = this.s.rfqs.get(rfqId);
     if (!rfq || rfq.status !== 'OPEN') return;
     this.rfqExpiry.requests.remove(tx, rfqId);
-    for (const rid of rfq.response_ids) if (rid !== keepResponse) this.closeRfqResponse(tx, rid, 'LAPSED', reason, now);
+    const active = this.openRfqResponses.byRequest.get(rfqId);
+    for (const rid of [...(active?.values() ?? [])].sort(compareId)) {
+      if (rid !== keepResponse) this.closeRfqResponse(tx, rid, 'LAPSED', reason, now);
+    }
     tx.update(this.s.rfqs, rfqId, {status, closed_at_ms: now, close_reason: reason});
   },
   acceptRfqResponse(tx, actor, p, now) {
@@ -145,20 +149,47 @@ export const exchangeMethods = {
     const asset = this.s.assets.get(rfq.asset_id);
     this.assertCanTrade(asset, rfq.currency, now);
     const {order_id, trade} = this.takeAgainst(tx, actor, asset, maker, rfq.quantity, 'RFQ', now);
-    this.rfqExpiry.responses.remove(tx, r.response_id);
+    this.unindexRfqResponse(tx, r);
     tx.update(this.s.rfqResponses, r.response_id, {status: 'ACCEPTED', closed_at_ms: now, closed_reason: 'ACCEPTED'});
     tx.update(this.s.rfqs, rfq.rfq_id, {accepted_response_id: r.response_id});
     this.closeRfq(tx, rfq.rfq_id, 'FILLED', 'ANOTHER_RESPONSE_ACCEPTED', now, r.response_id);
     return {subject: rfq.rfq_id, rfq_id: rfq.rfq_id, response_id: r.response_id, order_id, trade, venue: rfq.mode, audit_summary: {asset_id: rfq.asset_id, response_id: r.response_id, mode: rfq.mode}};
   },
+  indexOpenRfqResponse(tx, response, assetId) {
+    this.rfqExpiry.responses.update(tx, response.response_id, response.valid_until_ms + 1);
+    for (const [index, group, key] of [
+      [this.openRfqResponses.byAsset, assetId, response.response_id],
+      [this.openRfqResponses.byRequest, response.rfq_id, response.seller_tenant]
+    ]) {
+      let groupMap = index.get(group);
+      if (!groupMap) {
+        groupMap = new Map();
+        tx.put(index, group, groupMap);
+      }
+      tx.put(groupMap, key, response.response_id);
+    }
+  },
+  unindexRfqResponse(tx, response) {
+    const request = this.s.rfqs.get(response.rfq_id);
+    this.rfqExpiry.responses.remove(tx, response.response_id);
+    for (const [index, group, key] of [
+      [this.openRfqResponses.byAsset, request.asset_id, response.response_id],
+      [this.openRfqResponses.byRequest, request.rfq_id, response.seller_tenant]
+    ]) {
+      const groupMap = index.get(group);
+      tx.delete(groupMap, key);
+      if (groupMap.size === 0) tx.delete(index, group);
+    }
+  },
   rebuildRfqExpiryIndex() {
     this.rfqExpiry = {requests: new DeadlineIndex(), responses: new DeadlineIndex()};
+    this.openRfqResponses = {byAsset: new Map(), byRequest: new Map()};
     const tx = new Tx();
     for (const rfq of this.s.rfqs.values()) {
       if (rfq.status === 'OPEN') this.rfqExpiry.requests.update(tx, rfq.rfq_id, rfq.expires_at_ms + 1);
     }
     for (const response of this.s.rfqResponses.values()) {
-      if (response.status === 'OPEN') this.rfqExpiry.responses.update(tx, response.response_id, response.valid_until_ms + 1);
+      if (response.status === 'OPEN') this.indexOpenRfqResponse(tx, response, this.s.rfqs.get(response.rfq_id).asset_id);
     }
     tx.commit();
   },
@@ -168,7 +199,7 @@ export const exchangeMethods = {
   /** Phase II treated the deadline itself as valid. Expiry starts at deadline + 1 ms. */
   sweepExpiredRfqs(tx, now) {
     const due = index => index.takeDue(tx, now)
-      .sort((a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0));
+      .sort(compareId);
     const closed = {rfqs: [], responses: []};
     for (const id of due(this.rfqExpiry.requests)) {
       this.closeRfq(tx, id, 'EXPIRED', 'RFQ_EXPIRED', now);
@@ -182,11 +213,9 @@ export const exchangeMethods = {
   },
   /** Called from suspendAsset: responses on a stopped asset lapse (their orders were just cancelled). */
   lapseRfqResponsesForAsset(tx, assetId, reason, now) {
-    for (const r of [...this.s.rfqResponses.values()]) {
-      if (r.status !== 'OPEN') continue;
-      const rfq = this.s.rfqs.get(r.rfq_id);
-      if (rfq.asset_id === assetId) this.closeRfqResponse(tx, r.response_id, 'LAPSED', reason, now);
-    }
+    const active = this.openRfqResponses.byAsset.get(assetId);
+    if (!active) return;
+    for (const id of [...active.keys()].sort(compareId)) this.closeRfqResponse(tx, id, 'LAPSED', reason, now);
   },
   rfqVisibleTo(rfq, actor) {
     if (this.rfqVisibleStaff(actor) || rfq.buyer_tenant === actor.tenant_id) return true;

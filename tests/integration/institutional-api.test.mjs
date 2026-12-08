@@ -109,3 +109,31 @@ test('API E2E: strict mode preserves fixed-price buying, board fills and registr
   assert.equal(market.s.trades.size, 2);
   assert.equal(market.invariants().ok, true);
 });
+
+test('API E2E: a tenant can review the exact command and only its maker can execute the approved payload once', async t => {
+  const env = await startApp({institutional: true, approvalCounts: {'T-FOOD': 1}, clock: () => T0});
+  t.after(env.close);
+  const maker = await env.login('u-buyer-food'), checker = await env.login('u-buyer-food-checker'), outsider = await env.login('u-buyer-trade');
+  const approval_id = 'SYN-APP-API-CONTENT';
+  const listing = env.market.listListings()[0];
+  const command_payload = {listing_id: listing.listing_id, expected_price: listing.price, quantity: '2'};
+  const path = '/api/v1/institutional/approvals';
+  const proposal = {approval_id, command_type: 'BUY_LISTING', command_payload, expires_at_ms: T0 + 60000};
+  assert.equal((await env.req('POST', path, {...proposal, command_payload: {...command_payload, unexpected: 'PRIVATE-DATA-SENTINEL'}}, {token: maker})).status, 400);
+  assert.equal(JSON.stringify(env.market.journal.read()).includes('PRIVATE-DATA-SENTINEL'), false);
+  assert.equal((await env.req('POST', path, proposal, {token: maker})).status, 200);
+  assert.deepEqual((await env.req('GET', path, undefined, {token: outsider})).json.approvals, []);
+  const [approval] = (await env.req('GET', path, undefined, {token: checker})).json.approvals;
+  assert.deepEqual(approval.command_payload, command_payload);
+  assert.match(approval.command_hash, /^[0-9a-f]{64}$/);
+  const executePath = path + '/' + approval_id + '/execute';
+  assert.equal((await env.req('POST', executePath, {}, {token: checker})).status, 404);
+  assert.equal((await env.req('POST', executePath, {}, {token: maker})).json.error.code, 'APPROVAL_QUORUM_REQUIRED');
+  assert.equal((await env.req('POST', path + '/' + approval_id + '/sign', {}, {token: checker})).status, 200);
+  assert.equal((await env.req('POST', '/api/v1/listings/' + listing.listing_id + '/buy', {...command_payload, quantity: '3'},
+    {token: maker, headers: {'x-naft-approval': approval_id}, key: 'institutional-execute-' + approval_id})).json.error.code, 'APPROVAL_COMMAND_MISMATCH');
+  assert.equal(bodyResult(await env.req('POST', executePath, {}, {token: maker})).trade.quantity, '2');
+  assert.equal(bodyResult(await env.req('POST', executePath, {}, {token: maker})).idempotent_replay, true);
+  assert.equal(env.market.s.trades.size, 1);
+  assert.equal(env.market.invariants().ok, true);
+});
