@@ -1,0 +1,89 @@
+name: NaFT Market CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Node 20 reached end of life in April 2026; it stays in the matrix because package.json allows >=20.
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Unit, integration, security, concurrency, revocation-race and crash-recovery tests (incl. the original 21)
+        run: npm test
+        env:
+          NFTM_REQUIRE_ORACLE: '1'   # the P82 Python fractions oracle must run (python3 is on the runner), not be skipped
+      - name: Legacy CLI demos stay compatible
+        run: npm run demo > /dev/null && npm run demo:connected > /dev/null
+      - name: Benchmark correctness gates (quick mode, no timing thresholds)
+        run: npm run bench:quick && npm run bench:p82:quick
+      - name: OpenAPI document is up to date
+        run: npm run openapi && git diff --exit-code docs/openapi.json
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install Playwright Chromium for the E2E run only (not a repository dependency; same version as the local verification)
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Browser E2E of the Definition-of-Done flow
+        run: node tests/e2e/market-web.e2e.mjs
+      - name: Browser E2E of the P82 producer distribution flow (JUMP demo)
+        run: node tests/e2e/p82-distribution.e2e.mjs
+      - name: Browser E2E of the P83 reviewer demo (five scenarios, incl. the settlement race and the restart)
+        run: node tests/e2e/reviewer-demo.e2e.mjs
+  research-gates:
+    # Correctness gates of the P84 experiments in quick mode. No timing thresholds: timings vary by machine.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Check out NaFT Core at the pinned commit (read only; the A–D comparison refuses any other commit)
+        uses: actions/checkout@v7
+        with:
+          repository: Takzin1/NaFT
+          ref: 28c5edcb9b249eb37ac0351dbcaaea22a5259f0b
+          path: naft-pinned
+          persist-credentials: false
+      - name: A–D comparison on NaFT-derived claims (quick; labels from full recompilation, exits 1 on any failure)
+        run: node scripts/research/core-abcd-experiment.mjs --naft naft-pinned --quick
+      - name: Synthetic scaling experiment (quick; correctness gates only)
+        run: npm run research:quick
+      - name: External finality simulator (deterministic per seed; output must match the committed report)
+        run: npm run research:external && git diff --exit-code reports/continuum/external-settlement.json
+  formal:
+    # TLA+ model checks except the deep one (about a minute). The deep check runs in the manual workflow.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Java version (preinstalled on the runner; Java 11 or later is needed)
+        run: java -version
+      - name: TLC quick tier (downloads tla2tools.jar 1.8.0 and checks its SHA-256; every outcome must match its expectation)
+        run: node scripts/formal/run-tlc.mjs --download --tier quick --no-write

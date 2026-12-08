@@ -1,0 +1,5063 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NaFT Market API (research sandbox)",
+    "version": "0.83.0",
+    "description": "Evidence-backed environmental asset market sandbox with simulated settlement and simulated producer distribution. Synthetic assets, synthetic producers and SIM-USDC / SIM-JPYC / SIM-JPY only; no real value, no certified credits, no chain transactions, no bank connection."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8790"
+    }
+  ],
+  "paths": {
+    "/api/v1/sandbox/personas": {
+      "get": {
+        "summary": "Sandbox personas available for demo login",
+        "tags": [
+          "Session"
+        ],
+        "operationId": "get_api_v1_sandbox_personas",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/session/demo-login": {
+      "post": {
+        "summary": "Start a sandbox session for one persona (no passwords; research sandbox only)",
+        "tags": [
+          "Session"
+        ],
+        "operationId": "post_api_v1_session_demo_login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "user_id"
+                ],
+                "properties": {
+                  "user_id": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/session/logout": {
+      "post": {
+        "summary": "End the current session",
+        "tags": [
+          "Session"
+        ],
+        "operationId": "post_api_v1_session_logout",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/session/me": {
+      "get": {
+        "summary": "Current persona, tenant and roles",
+        "tags": [
+          "Session"
+        ],
+        "operationId": "get_api_v1_session_me",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/market/status": {
+      "get": {
+        "summary": "Halt state, settlement mode, pricing health, feeds and event sources",
+        "tags": [
+          "Market"
+        ],
+        "operationId": "get_api_v1_market_status",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/market/assets": {
+      "get": {
+        "summary": "Synthetic assets with tradability, best bid/ask and last sandbox trade",
+        "tags": [
+          "Market"
+        ],
+        "operationId": "get_api_v1_market_assets",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/market/assets/{id}": {
+      "get": {
+        "summary": "One asset with every independent state axis",
+        "tags": [
+          "Market"
+        ],
+        "operationId": "get_api_v1_market_assets_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/market/orderbook/{id}": {
+      "get": {
+        "summary": "Order book of one asset in one settlement currency",
+        "tags": [
+          "Market"
+        ],
+        "operationId": "get_api_v1_market_orderbook_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/market/trades": {
+      "get": {
+        "summary": "Anonymised sandbox trade history",
+        "tags": [
+          "Market"
+        ],
+        "operationId": "get_api_v1_market_trades",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/quotes": {
+      "post": {
+        "summary": "Expiring settlement estimate (not an offer)",
+        "tags": [
+          "Trading"
+        ],
+        "operationId": "post_api_v1_quotes",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "asset_id",
+                  "side",
+                  "currency",
+                  "quantity"
+                ],
+                "properties": {
+                  "asset_id": {
+                    "type": "string",
+                    "pattern": "^AST-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "side": {
+                    "type": "string",
+                    "enum": [
+                      "BUY",
+                      "SELL"
+                    ]
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "SIM-USDC",
+                      "SIM-JPYC",
+                      "SIM-JPY"
+                    ]
+                  },
+                  "quantity": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,3})?$",
+                    "maxLength": 60
+                  },
+                  "limit_price": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,18})?$",
+                    "maxLength": 60
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/orders": {
+      "post": {
+        "summary": "Place a limit order (SELL creates a listing)",
+        "tags": [
+          "Trading"
+        ],
+        "operationId": "post_api_v1_orders",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "asset_id",
+                  "side",
+                  "currency",
+                  "price",
+                  "quantity"
+                ],
+                "properties": {
+                  "asset_id": {
+                    "type": "string",
+                    "pattern": "^AST-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "side": {
+                    "type": "string",
+                    "enum": [
+                      "BUY",
+                      "SELL"
+                    ]
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "SIM-USDC",
+                      "SIM-JPYC",
+                      "SIM-JPY"
+                    ]
+                  },
+                  "price": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,18})?$",
+                    "maxLength": 60
+                  },
+                  "quantity": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,3})?$",
+                    "maxLength": 60
+                  },
+                  "quote_id": {
+                    "type": "string",
+                    "pattern": "^QTE-[0-9]{6,}$",
+                    "maxLength": 40
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{id}/cancel": {
+      "post": {
+        "summary": "Cancel an own open order",
+        "tags": [
+          "Trading"
+        ],
+        "operationId": "post_api_v1_orders_id_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/portfolio": {
+      "get": {
+        "summary": "Holdings, orders, trades, settlements and retirements of the caller’s tenant",
+        "tags": [
+          "Trading"
+        ],
+        "operationId": "get_api_v1_portfolio",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/balance": {
+      "get": {
+        "summary": "Simulated SIM-USDC / SIM-JPYC balances (not real stablecoins)",
+        "tags": [
+          "Trading"
+        ],
+        "operationId": "get_api_v1_wallet_balance",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/retirements/simulate": {
+      "post": {
+        "summary": "Simulated retirement (not a registry retirement)",
+        "tags": [
+          "Trading"
+        ],
+        "operationId": "post_api_v1_retirements_simulate",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "asset_id",
+                  "quantity",
+                  "beneficiary_note"
+                ],
+                "properties": {
+                  "asset_id": {
+                    "type": "string",
+                    "pattern": "^AST-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "quantity": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,3})?$",
+                    "maxLength": 60
+                  },
+                  "beneficiary_note": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/settlements/simulate": {
+      "post": {
+        "summary": "Run a simulated settlement attempt for a retryable settlement",
+        "tags": [
+          "Settlement"
+        ],
+        "operationId": "post_api_v1_settlements_simulate",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "settlement_id"
+                ],
+                "properties": {
+                  "settlement_id": {
+                    "type": "string",
+                    "pattern": "^STL-[0-9]{6,}$",
+                    "maxLength": 40
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/settlements/{id}": {
+      "get": {
+        "summary": "One settlement (participants and staff only)",
+        "tags": [
+          "Settlement"
+        ],
+        "operationId": "get_api_v1_settlements_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/settlements/{id}/resolve": {
+      "post": {
+        "summary": "Release or unwind a held settlement",
+        "tags": [
+          "Settlement"
+        ],
+        "operationId": "post_api_v1_settlements_id_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action",
+                  "reason"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "RELEASE",
+                      "UNWIND"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 2000
+                  },
+                  "expected_epoch": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/assets": {
+      "post": {
+        "summary": "Register an independent synthetic asset backed by imported evidence",
+        "tags": [
+          "Registry"
+        ],
+        "operationId": "post_api_v1_assets",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "category",
+                  "title",
+                  "quantity",
+                  "quantity_decimals",
+                  "unit",
+                  "country",
+                  "region",
+                  "vintage",
+                  "project_id",
+                  "registry_serial",
+                  "evidence",
+                  "divisible"
+                ],
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "AGRI_CARBON",
+                      "RICE_METHANE",
+                      "BIOCHAR",
+                      "SOIL_CARBON",
+                      "FOREST_REMOVAL",
+                      "BLUE_CARBON",
+                      "OTHER_NATURE"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "quantity": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,3})?$",
+                    "maxLength": 60
+                  },
+                  "quantity_decimals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "tCO2e",
+                      "unit"
+                    ]
+                  },
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "vintage": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "project_id": {
+                    "type": "string",
+                    "pattern": "^PRJ-[A-Z0-9-]{1,40}$"
+                  },
+                  "registry_serial": {
+                    "type": "string",
+                    "pattern": "^SYN-[A-Z0-9-]{1,70}$"
+                  },
+                  "divisible": {
+                    "type": "boolean",
+                    "description": "Partial fills allowed only when true. Serial lots must be false."
+                  },
+                  "reference_price_jpy": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,11}$",
+                    "description": "Optional REFERENCE_USER_ASSUMPTION per whole unit; not a market price"
+                  },
+                  "evidence": {
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "package_hash",
+                      "research_claim_id"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "NAFT_COMPILER_PACKAGE",
+                          "NAFT_BLUECARBON_RECEIPT"
+                        ]
+                      },
+                      "package_hash": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "research_claim_id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "SELLER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/assets/{id}/reconfirm-rights": {
+      "post": {
+        "summary": "Mock rights reconfirmation by the synthetic registry adapter",
+        "tags": [
+          "Registry"
+        ],
+        "operationId": "post_api_v1_assets_id_reconfirm_rights",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "SELLER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/evidence": {
+      "get": {
+        "summary": "Imported evidence packages",
+        "tags": [
+          "Evidence"
+        ],
+        "operationId": "get_api_v1_evidence",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/evidence/catalog": {
+      "get": {
+        "summary": "Packages available in the loaded NaFT evidence bundle",
+        "tags": [
+          "Evidence"
+        ],
+        "operationId": "get_api_v1_evidence_catalog",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "SELLER",
+          "MARKET_ADMIN",
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/evidence/import": {
+      "post": {
+        "summary": "Import and verify a NaFT Compiler Package Envelope or BlueCarbon receipt",
+        "tags": [
+          "Evidence"
+        ],
+        "operationId": "post_api_v1_evidence_import",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bundle_package_hash": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "NAFT_COMPILER_PACKAGE",
+                      "NAFT_BLUECARBON_RECEIPT"
+                    ]
+                  },
+                  "envelope": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "receipt": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "source_repository": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "source_commit": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "SELLER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/evidence/{id}": {
+      "get": {
+        "summary": "Redacted evidence package view with provenance graph and lineage",
+        "tags": [
+          "Evidence"
+        ],
+        "operationId": "get_api_v1_evidence_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/risk/alerts": {
+      "get": {
+        "summary": "Risk alerts and settled-trade risk notices",
+        "tags": [
+          "Risk"
+        ],
+        "operationId": "get_api_v1_risk_alerts",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/risk/alerts/{id}/ack": {
+      "post": {
+        "summary": "Acknowledge an alert",
+        "tags": [
+          "Risk"
+        ],
+        "operationId": "post_api_v1_risk_alerts_id_ack",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "note"
+                ],
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/risk/reverifications": {
+      "get": {
+        "summary": "Re-verification requests with unmet preconditions",
+        "tags": [
+          "Risk"
+        ],
+        "operationId": "get_api_v1_risk_reverifications",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/risk/held-settlements": {
+      "get": {
+        "summary": "Settlements on hold waiting for a release or unwind decision",
+        "tags": [
+          "Risk"
+        ],
+        "operationId": "get_api_v1_risk_held_settlements",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/risk/reverifications/{id}/decision": {
+      "post": {
+        "summary": "Human decision: RESUME, REQUEST_MORE_EVIDENCE or DELIST",
+        "tags": [
+          "Risk"
+        ],
+        "operationId": "post_api_v1_risk_reverifications_id_decision",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "decision",
+                  "reason"
+                ],
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "RESUME",
+                      "REQUEST_MORE_EVIDENCE",
+                      "DELIST"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 2000
+                  },
+                  "expected_epoch": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/audit/events": {
+      "get": {
+        "summary": "Hash-chained audit log (latest first) with chain verification",
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "get_api_v1_audit_events",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/internal/impact-events": {
+      "post": {
+        "summary": "dMRV change event (HMAC-signed, loopback only, not for users)",
+        "tags": [
+          "Internal"
+        ],
+        "operationId": "post_api_v1_internal_impact_events",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NFTM-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-NFTM-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "internalHmac": []
+          }
+        ],
+        "x-internal": true,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/internal/node-delta-events": {
+      "post": {
+        "summary": "Node-level evidence change event naft-node-delta-event/1 (HMAC-signed, loopback only, not for users)",
+        "tags": [
+          "Internal"
+        ],
+        "operationId": "post_api_v1_internal_node_delta_events",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NFTM-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-NFTM-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "internalHmac": []
+          }
+        ],
+        "x-internal": true,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/risk/control-decisions": {
+      "get": {
+        "summary": "Node-level control decisions (latest first)",
+        "tags": [
+          "Risk"
+        ],
+        "operationId": "get_api_v1_risk_control_decisions",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/risk/control-decisions/{id}": {
+      "get": {
+        "summary": "One control decision: reasons, dependency paths, applied effects, record hash",
+        "tags": [
+          "Risk"
+        ],
+        "operationId": "get_api_v1_risk_control_decisions_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/risk/assets/{id}/impact": {
+      "get": {
+        "summary": "Impact Explorer: dependency graph of one asset and what a stop would touch (read-only)",
+        "tags": [
+          "Risk"
+        ],
+        "operationId": "get_api_v1_risk_assets_id_impact",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/producers": {
+      "post": {
+        "summary": "Register a synthetic producer (no real name, account or coordinates)",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "post_api_v1_distribution_producers",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "display_name"
+                ],
+                "properties": {
+                  "display_name": {
+                    "type": "string",
+                    "pattern": "^(合成|SYN)[^@]{0,58}$",
+                    "minLength": 3,
+                    "maxLength": 60
+                  },
+                  "account_tenant": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "field_refs": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^FLDREF-[0-9a-f]{16}$"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      },
+      "get": {
+        "summary": "Producers of the caller’s cooperative (staff: all)",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "get_api_v1_distribution_producers",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN",
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/producers/{id}/statement": {
+      "get": {
+        "summary": "One producer’s statement (the producer, the cooperative or staff; others get 404)",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "get_api_v1_distribution_producers_id_statement",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN",
+          "PRODUCER",
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/statements/me": {
+      "get": {
+        "summary": "Statements of the producers linked to the caller’s login",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "get_api_v1_distribution_statements_me",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "PRODUCER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/policies": {
+      "post": {
+        "summary": "Create a distribution policy version (draft)",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "post_api_v1_distribution_policies",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "asset_ids",
+                  "deductions",
+                  "shares",
+                  "hold_period_days",
+                  "value_date_rule"
+                ],
+                "properties": {
+                  "asset_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^AST-[0-9]{6,}$",
+                      "maxLength": 40
+                    }
+                  },
+                  "deductions": {
+                    "type": "object",
+                    "required": [
+                      "mrv_cost_bps",
+                      "coop_fee_bps",
+                      "holdback_bps"
+                    ],
+                    "properties": {
+                      "mrv_cost_bps": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000
+                      },
+                      "coop_fee_bps": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000
+                      },
+                      "holdback_bps": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "shares": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10000,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "producer_ref",
+                        "bps"
+                      ],
+                      "properties": {
+                        "producer_ref": {
+                          "type": "string",
+                          "pattern": "^PRD-[0-9]{6,}$",
+                          "maxLength": 40
+                        },
+                        "bps": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "hold_period_days": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 90
+                  },
+                  "value_date_rule": {
+                    "type": "string",
+                    "enum": [
+                      "T0",
+                      "T1"
+                    ]
+                  },
+                  "payout_rails": {
+                    "type": "object",
+                    "properties": {
+                      "SIM-JPY": {
+                        "type": "string",
+                        "enum": [
+                          "SIM-JPY-LEDGER",
+                          "SIM-ZENGIN-TRANSFER",
+                          "SIM-JPYC",
+                          "SIM-USDC"
+                        ]
+                      },
+                      "SIM-JPYC": {
+                        "type": "string",
+                        "enum": [
+                          "SIM-JPY-LEDGER",
+                          "SIM-ZENGIN-TRANSFER",
+                          "SIM-JPYC",
+                          "SIM-USDC"
+                        ]
+                      },
+                      "SIM-USDC": {
+                        "type": "string",
+                        "enum": [
+                          "SIM-JPY-LEDGER",
+                          "SIM-ZENGIN-TRANSFER",
+                          "SIM-JPYC",
+                          "SIM-USDC"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "supersedes_policy_id": {
+                    "type": "string",
+                    "pattern": "^DPL-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      },
+      "get": {
+        "summary": "Distribution policies and versions",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "get_api_v1_distribution_policies",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN",
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/policies/{id}/approve": {
+      "post": {
+        "summary": "Approve a draft policy (approver must differ from creator)",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "post_api_v1_distribution_policies_id_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/settlements/{id}/distribute": {
+      "post": {
+        "summary": "Distribute a settlement that completed before the policy was approved",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "post_api_v1_distribution_settlements_id_distribute",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/runs": {
+      "get": {
+        "summary": "Distribution runs (one per settled trade)",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "get_api_v1_distribution_runs",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN",
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/runs/{id}": {
+      "get": {
+        "summary": "One run with its calculation basis and allocations",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "get_api_v1_distribution_runs_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN",
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/runs/{id}/release-holdback": {
+      "post": {
+        "summary": "Release a run’s holdback to producers by the pinned policy",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "post_api_v1_distribution_runs_id_release_holdback",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/adjustments": {
+      "post": {
+        "summary": "Record a delisting adjustment or a policy correction (new entries only)",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "post_api_v1_distribution_adjustments",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "run_id",
+                  "kind",
+                  "reason"
+                ],
+                "properties": {
+                  "run_id": {
+                    "type": "string",
+                    "pattern": "^DRN-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "DELIST_REVERSAL",
+                      "POLICY_CORRECTION"
+                    ]
+                  },
+                  "policy_id": {
+                    "type": "string",
+                    "pattern": "^DPL-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      },
+      "get": {
+        "summary": "Adjustments and simulated recovery claims",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "get_api_v1_distribution_adjustments",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN",
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/payouts/prepare": {
+      "post": {
+        "summary": "Create simulated payout instructions for releasable allocations",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "post_api_v1_distribution_payouts_prepare",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "SIM-USDC",
+                      "SIM-JPYC",
+                      "SIM-JPY"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/payouts/execute-due": {
+      "post": {
+        "summary": "Execute payouts whose value date has come (simulated; retries failed ones)",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "post_api_v1_distribution_payouts_execute_due",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/payouts/{id}/confirm-arrival": {
+      "post": {
+        "summary": "Record a simulated arrival notice for a sent transfer",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "post_api_v1_distribution_payouts_id_confirm_arrival",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/payouts/{id}/return": {
+      "post": {
+        "summary": "Cancel before sending, or simulate a recall (組戻し) after sending",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "post_api_v1_distribution_payouts_id_return",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/payouts": {
+      "get": {
+        "summary": "Simulated payout instructions",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "get_api_v1_distribution_payouts",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN",
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/schedule": {
+      "get": {
+        "summary": "Open payouts by value date (business calendar, cutoff)",
+        "tags": [
+          "Distribution"
+        ],
+        "operationId": "get_api_v1_distribution_schedule",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "COOP_ADMIN",
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/risk/frozen-allocations": {
+      "get": {
+        "summary": "Frozen producer allocations by asset, with reasons and resume conditions",
+        "tags": [
+          "Risk"
+        ],
+        "operationId": "get_api_v1_risk_frozen_allocations",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/settlement/rails": {
+      "get": {
+        "summary": "Simulated payout rails and their properties (no bank or chain connection)",
+        "tags": [
+          "Settlement"
+        ],
+        "operationId": "get_api_v1_settlement_rails",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/settlement/calendar": {
+      "get": {
+        "summary": "Synthetic business-day calendar (versioned offline data)",
+        "tags": [
+          "Settlement"
+        ],
+        "operationId": "get_api_v1_settlement_calendar",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/feeds/fx": {
+      "post": {
+        "summary": "Set the USD/JPY assumption feed",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_feeds_fx",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "rate",
+                  "source",
+                  "ttl_ms",
+                  "confidence"
+                ],
+                "properties": {
+                  "rate": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,8})?$",
+                    "maxLength": 60
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "ttl_ms": {
+                    "type": "integer"
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "maxLength": 10
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/feeds/peg": {
+      "post": {
+        "summary": "Set a simulated peg assumption",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_feeds_peg",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "currency",
+                  "value",
+                  "source",
+                  "ttl_ms",
+                  "confidence"
+                ],
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "SIM-USDC",
+                      "SIM-JPYC",
+                      "SIM-JPY"
+                    ]
+                  },
+                  "value": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,8})?$",
+                    "maxLength": 60
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "ttl_ms": {
+                    "type": "integer"
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "maxLength": 10
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/feeds/fx/confirm-anomaly": {
+      "post": {
+        "summary": "Confirm an FX jump after review",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_feeds_fx_confirm_anomaly",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/funds/mint": {
+      "post": {
+        "summary": "Credit simulated sandbox funds (never real stablecoins)",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_funds_mint",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "tenant_id",
+                  "currency",
+                  "amount"
+                ],
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "SIM-USDC",
+                      "SIM-JPYC",
+                      "SIM-JPY"
+                    ]
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,18})?$",
+                    "maxLength": 60
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/market/halt": {
+      "post": {
+        "summary": "Emergency market halt",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_market_halt",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/market/resume": {
+      "post": {
+        "summary": "Resume after a halt",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_market_resume",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/settlement/failure-injection": {
+      "post": {
+        "summary": "Inject simulated settlement failures (testing)",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_settlement_failure_injection",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "currency",
+                  "count"
+                ],
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "SIM-USDC",
+                      "SIM-JPYC",
+                      "SIM-JPY"
+                    ]
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/payouts/failure-injection": {
+      "post": {
+        "summary": "Inject simulated payout failures per rail (testing)",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_payouts_failure_injection",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "rail",
+                  "count"
+                ],
+                "properties": {
+                  "rail": {
+                    "type": "string",
+                    "enum": [
+                      "SIM-JPY-LEDGER",
+                      "SIM-ZENGIN-TRANSFER",
+                      "SIM-JPYC",
+                      "SIM-USDC"
+                    ]
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/naft/relay-event": {
+      "post": {
+        "summary": "Relay one impact event from the loaded NaFT bundle through the signed internal path",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_naft_relay_event",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "bundle_event_id"
+                ],
+                "properties": {
+                  "bundle_event_id": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/naft/node-delta-scenarios": {
+      "get": {
+        "summary": "Node-level change scenarios in the loaded NaFT node-delta bundle, with claim-level and ground-truth labels",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "get_api_v1_admin_naft_node_delta_scenarios",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN",
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/naft/relay-node-delta": {
+      "post": {
+        "summary": "Relay one node-level scenario through the signed internal path",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_naft_relay_node_delta",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "scenario_id"
+                ],
+                "properties": {
+                  "scenario_id": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/signing-keys": {
+      "get": {
+        "summary": "Registered Ed25519 public keys for signed NaFT events (no private keys are held)",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "get_api_v1_admin_signing_keys",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN",
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      },
+      "post": {
+        "summary": "Register a public key with a proof of possession; afterwards unsigned events for its purpose are refused",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_signing_keys",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "public_key",
+                  "purpose",
+                  "valid_from_ms",
+                  "proof"
+                ],
+                "properties": {
+                  "public_key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "naft-node-delta"
+                    ]
+                  },
+                  "valid_from_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000000000
+                  },
+                  "valid_until_ms": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 0,
+                    "maximum": 1000000000000000
+                  },
+                  "proof": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{86}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/signing-keys/{id}/retire": {
+      "post": {
+        "summary": "Rotation: the key verifies only what it signed before retirement",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_signing_keys_id_retire",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/signing-keys/{id}/revoke": {
+      "post": {
+        "summary": "Suspected compromise: nothing signed with the key is accepted",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_signing_keys_id_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN",
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/research/continuum-summary": {
+      "get": {
+        "summary": "Research Console: measured A–D comparison results (synthetic data, read-only; the market never acts on them)",
+        "tags": [
+          "Research"
+        ],
+        "operationId": "get_api_v1_research_continuum_summary",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/invariants": {
+      "get": {
+        "summary": "Ledger conservation, supply and audit chain check",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "get_api_v1_admin_invariants",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN",
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "summary": "This API description",
+        "tags": [
+          "Meta"
+        ],
+        "operationId": "get_api_v1_openapi_json",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "summary": "Liveness",
+        "tags": [
+          "Meta"
+        ],
+        "operationId": "get_api_v1_health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sandboxSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token from POST /api/v1/session/demo-login (sandbox personas only)"
+      },
+      "internalHmac": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-NFTM-Signature",
+        "description": "hex HMAC-SHA256(secret, timestamp + \".\" + canonical JSON body); loopback only"
+      }
+    }
+  }
+}

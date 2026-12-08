@@ -1,0 +1,750 @@
+{
+  "schema": "nftm-formal-results/1",
+  "spec": "formal/tla/ContinuumMarket.tla",
+  "spec_sha256": "22d3a63f6eee9e3c24797fcfed5e63fca88a07903306fff4a07d4160e5da8e4b",
+  "tla2tools": {
+    "version": "1.8.0",
+    "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+    "sha256": "28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b"
+  },
+  "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+  "node": "v22.23.4",
+  "boundary": "Each PASS covers every reachable state of one finite configuration of the model. It is not a proof for other sizes or for the implementation.",
+  "results": [
+    {
+      "name": "safety-two-assets",
+      "tier": "quick",
+      "mode": "safety",
+      "config": "two-assets",
+      "constants": {
+        "Assets": [
+          "a1",
+          "a2"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 1,
+        "symmetry": true,
+        "note": "Cross-asset effects: an event on one asset next to an unrelated asset.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [],
+      "target": null,
+      "property_no": null,
+      "expected": "PASS",
+      "outcome": "PASS",
+      "violated": null,
+      "matches_expectation": true,
+      "states_generated": 263745,
+      "distinct_states": 50086,
+      "depth": 27,
+      "counterexample_states": null,
+      "wall_ms": 6597,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "safety-two-lots",
+      "tier": "quick",
+      "mode": "safety",
+      "config": "two-lots",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 2,
+        "MaxVer": 2,
+        "note": "Two lots of one asset, two evidence versions (late, repeated and reordered events).",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [],
+      "target": null,
+      "property_no": null,
+      "expected": "PASS",
+      "outcome": "PASS",
+      "violated": null,
+      "matches_expectation": true,
+      "states_generated": 304638,
+      "distinct_states": 68496,
+      "depth": 26,
+      "counterexample_states": null,
+      "wall_ms": 6803,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "authorization",
+      "tier": "quick",
+      "mode": "authz",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [],
+      "target": null,
+      "property_no": null,
+      "expected": "PASS",
+      "outcome": "PASS",
+      "violated": null,
+      "matches_expectation": true,
+      "states_generated": 40502,
+      "distinct_states": 10633,
+      "depth": 19,
+      "counterexample_states": null,
+      "wall_ms": 1294,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "liveness",
+      "tier": "quick",
+      "mode": "liveness",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [],
+      "target": null,
+      "property_no": null,
+      "expected": "PASS",
+      "outcome": "PASS",
+      "violated": null,
+      "matches_expectation": true,
+      "states_generated": 40502,
+      "distinct_states": 10633,
+      "depth": 19,
+      "counterexample_states": null,
+      "wall_ms": 4300,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "safety-deep",
+      "tier": "deep",
+      "mode": "safety",
+      "config": "deep",
+      "constants": {
+        "Assets": [
+          "a1",
+          "a2"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "symmetry": true,
+        "note": "Two assets and two versions each. Takes minutes; run by the manual workflow.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [],
+      "target": null,
+      "property_no": null,
+      "expected": "PASS",
+      "outcome": "PASS",
+      "violated": null,
+      "matches_expectation": true,
+      "states_generated": 75967645,
+      "distinct_states": 10091278,
+      "depth": 35,
+      "counterexample_states": null,
+      "wall_ms": 395596,
+      "workers": "auto",
+      "note": null
+    },
+    {
+      "name": "mutant-share-not-deducted",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "SHARE_NOT_DEDUCTED"
+      ],
+      "target": "CashConserved",
+      "property_no": 1,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "CashConserved",
+      "matches_expectation": true,
+      "states_generated": 68,
+      "distinct_states": 48,
+      "depth": 4,
+      "counterexample_states": 4,
+      "wall_ms": 632,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-relist-without-reserve",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "RELIST_WITHOUT_RESERVE"
+      ],
+      "target": "UnitsConserved",
+      "property_no": 2,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "UnitsConserved",
+      "matches_expectation": true,
+      "states_generated": 523,
+      "distinct_states": 257,
+      "depth": 6,
+      "counterexample_states": 6,
+      "wall_ms": 636,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-no-match-status-check",
+      "tier": "quick",
+      "mode": "target",
+      "config": "two-lots",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 2,
+        "MaxVer": 2,
+        "note": "Two lots of one asset, two evidence versions (late, repeated and reordered events).",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_MATCH_STATUS_CHECK"
+      ],
+      "target": "NoDoubleSale",
+      "property_no": 3,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "NoDoubleSale",
+      "matches_expectation": true,
+      "states_generated": 239,
+      "distinct_states": 139,
+      "depth": 5,
+      "counterexample_states": 5,
+      "wall_ms": 680,
+      "workers": "1",
+      "note": "Needs two lots: with one lot the buyer cannot pay a second time, so the budget hides the missing status check."
+    },
+    {
+      "name": "mutant-retry-settled",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "RETRY_SETTLED"
+      ],
+      "target": "NoDoubleSettlement",
+      "property_no": 4,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "NoDoubleSettlement",
+      "matches_expectation": true,
+      "states_generated": 220,
+      "distinct_states": 122,
+      "depth": 5,
+      "counterexample_states": 5,
+      "wall_ms": 616,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-reschedule-in-flight",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "RESCHEDULE_IN_FLIGHT"
+      ],
+      "target": "NoDoubleDistribution",
+      "property_no": 5,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "NoDoubleDistribution",
+      "matches_expectation": true,
+      "states_generated": 7765,
+      "distinct_states": 2448,
+      "depth": 11,
+      "counterexample_states": 11,
+      "wall_ms": 895,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-no-quote-fence",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_QUOTE_FENCE"
+      ],
+      "target": "MatchOnCurrentBasis",
+      "property_no": 6,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "MatchOnCurrentBasis",
+      "matches_expectation": true,
+      "states_generated": 2033,
+      "distinct_states": 802,
+      "depth": 8,
+      "counterexample_states": 8,
+      "wall_ms": 746,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-no-cancel-on-suspend",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_CANCEL_ON_SUSPEND"
+      ],
+      "target": "MatchOnCurrentBasis",
+      "property_no": 6,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "MatchOnCurrentBasis",
+      "matches_expectation": true,
+      "states_generated": 1117,
+      "distinct_states": 472,
+      "depth": 7,
+      "counterexample_states": 7,
+      "wall_ms": 684,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-no-payout-hold",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_PAYOUT_HOLD"
+      ],
+      "target": "NoPayoutWhileFrozen",
+      "property_no": 7,
+      "expected": "PASS",
+      "outcome": "PASS",
+      "violated": null,
+      "matches_expectation": true,
+      "states_generated": 19447,
+      "distinct_states": 5168,
+      "depth": 18,
+      "counterexample_states": null,
+      "wall_ms": 1157,
+      "workers": "1",
+      "note": "One of three layers removed; the execution check still holds the payout."
+    },
+    {
+      "name": "mutant-no-payout-hold-no-exec-check",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_PAYOUT_HOLD",
+        "NO_EXEC_CHECK"
+      ],
+      "target": "NoPayoutWhileFrozen",
+      "property_no": 7,
+      "expected": "PASS",
+      "outcome": "PASS",
+      "violated": null,
+      "matches_expectation": true,
+      "states_generated": 19447,
+      "distinct_states": 5168,
+      "depth": 18,
+      "counterexample_states": null,
+      "wall_ms": 1052,
+      "workers": "1",
+      "note": "Two of three layers removed; the payout epoch fence still holds the payout."
+    },
+    {
+      "name": "mutant-no-payout-layers",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_PAYOUT_HOLD",
+        "NO_EXEC_CHECK",
+        "NO_PAYOUT_FENCE"
+      ],
+      "target": "NoPayoutWhileFrozen",
+      "property_no": 7,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "NoPayoutWhileFrozen",
+      "matches_expectation": true,
+      "states_generated": 1622,
+      "distinct_states": 662,
+      "depth": 8,
+      "counterexample_states": 8,
+      "wall_ms": 665,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-no-payout-hold-impl-invariant",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_PAYOUT_HOLD"
+      ],
+      "target": "ScheduledPayoutsCurrent",
+      "property_no": 7,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "ScheduledPayoutsCurrent",
+      "matches_expectation": true,
+      "states_generated": 841,
+      "distinct_states": 375,
+      "depth": 7,
+      "counterexample_states": 7,
+      "wall_ms": 609,
+      "workers": "1",
+      "note": "The implementation invariant SCHEDULED_PAYOUT_STALE_EPOCH reports the missing hold even when no payment is made."
+    },
+    {
+      "name": "mutant-unwind-settled",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "UNWIND_SETTLED"
+      ],
+      "target": "FinalRecordsImmutable",
+      "property_no": 8,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "FinalRecordsImmutable",
+      "matches_expectation": true,
+      "states_generated": 220,
+      "distinct_states": 122,
+      "depth": 5,
+      "counterexample_states": 5,
+      "wall_ms": 698,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-no-settle-fence",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_SETTLE_FENCE"
+      ],
+      "target": "SettleOnCurrentBasis",
+      "property_no": 9,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "SettleOnCurrentBasis",
+      "matches_expectation": true,
+      "states_generated": 2070,
+      "distinct_states": 815,
+      "depth": 8,
+      "counterexample_states": 8,
+      "wall_ms": 743,
+      "workers": "1",
+      "note": "Needs the model's split of match and first attempt; in the code they are one transaction."
+    },
+    {
+      "name": "mutant-no-decision-fence",
+      "tier": "quick",
+      "mode": "target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_DECISION_FENCE"
+      ],
+      "target": "ResumeOnReviewedVersion",
+      "property_no": 9,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "ResumeOnReviewedVersion",
+      "matches_expectation": true,
+      "states_generated": 1022,
+      "distinct_states": 453,
+      "depth": 7,
+      "counterexample_states": 7,
+      "wall_ms": 710,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-no-rbac",
+      "tier": "quick",
+      "mode": "authz",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_RBAC"
+      ],
+      "target": "Authorized",
+      "property_no": 10,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "Authorized",
+      "matches_expectation": true,
+      "states_generated": 158,
+      "distinct_states": 114,
+      "depth": 5,
+      "counterexample_states": 5,
+      "wall_ms": 637,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-global-halt",
+      "tier": "quick",
+      "mode": "target",
+      "config": "two-assets",
+      "constants": {
+        "Assets": [
+          "a1",
+          "a2"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 1,
+        "symmetry": true,
+        "note": "Cross-asset effects: an event on one asset next to an unrelated asset.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "GLOBAL_HALT"
+      ],
+      "target": "UnaffectedAssetListable",
+      "property_no": "L-unrelated",
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "UnaffectedAssetListable",
+      "matches_expectation": true,
+      "states_generated": 12,
+      "distinct_states": 9,
+      "depth": 3,
+      "counterexample_states": 3,
+      "wall_ms": 549,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-no-unfreeze",
+      "tier": "quick",
+      "mode": "liveness-target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_UNFREEZE"
+      ],
+      "target": "FreezeEnds",
+      "property_no": "L-freeze",
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "FreezeEnds",
+      "matches_expectation": true,
+      "states_generated": 37272,
+      "distinct_states": 9795,
+      "depth": 19,
+      "counterexample_states": 13,
+      "wall_ms": 2196,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "mutant-no-decision-fence-liveness",
+      "tier": "quick",
+      "mode": "liveness-target",
+      "config": "one-lot",
+      "constants": {
+        "Assets": [
+          "a1"
+        ],
+        "LotsPerAsset": 1,
+        "MaxVer": 2,
+        "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants.",
+        "Price": 2,
+        "Share": 1
+      },
+      "bugs": [
+        "NO_DECISION_FENCE"
+      ],
+      "target": "EligibleAssetResumes",
+      "property_no": "L-resume",
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "EligibleAssetResumes",
+      "matches_expectation": true,
+      "states_generated": 40166,
+      "distinct_states": 10569,
+      "depth": 19,
+      "counterexample_states": 8,
+      "wall_ms": 2232,
+      "workers": "1",
+      "note": null
+    }
+  ]
+}

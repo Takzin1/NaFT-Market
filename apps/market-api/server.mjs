@@ -1,0 +1,238 @@
+/**
+ * NaFT Market HTTP API and static web host (node:http, no dependencies).
+ *
+ * Controls: loopback bind and Host check, sandbox session tokens (memory only), RBAC in the
+ * service, tenant scoping in every query, Idempotency-Key on every mutation, same-origin
+ * check on mutations (no cookies are used, so there is no ambient credential for CSRF),
+ * token-bucket rate limiting, body size limit, strict CSP and security headers, generic 500s.
+ * The internal impact-event endpoint accepts only HMAC-signed calls from loopback and
+ * never a user token.
+ */
+import http from 'node:http';
+import {randomBytes} from 'node:crypto';
+import {readFileSync, readdirSync} from 'node:fs';
+import {join, extname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {ROUTES, buildOpenApi} from './routes.mjs';
+import {USERS, RELAY_ACTOR} from './sandbox-config.mjs';
+import {MarketError, fail, ensure} from '../../packages/shared/errors.mjs';
+import {sha256Hex} from '../../packages/shared/canonical.mjs';
+import {validate} from '../../packages/shared/schema.mjs';
+import {signBody, SIGNATURE_BOUNDARY} from '../../packages/evidence-gateway/signed-transport.mjs';
+import {verifyEventSignature, signEvent} from '../../packages/risk-engine/risk.mjs';
+import {toImpactEvent} from '../../adapters/naft-core/evidence-bundle.mjs';
+import {toNodeDeltaEvent} from '../../adapters/naft-core/node-delta.mjs';
+import {RAILS, DEFAULT_RAIL, RAIL_ERROR_CLASSES} from '../../adapters/settlement-rails/rails.mjs';
+import {DEFAULT_CALENDAR, calendarView, localParts} from '../../packages/settlement-engine/business-calendar.mjs';
+
+const WEB_DIR = fileURLToPath(new URL('../market-web/', import.meta.url));
+const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml'};
+const SECURITY_HEADERS = {
+  'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'cross-origin-opener-policy': 'same-origin',
+  'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+};
+const SANDBOX_HEADER = {'x-nftm-sandbox': 'research-sandbox; synthetic-assets; simulated-settlement; no-real-value'};
+
+export function createMarketApp({market, bundle, nodeDelta = null, research = null, evidenceSigner = null, internalSecret, clock = () => Date.now(), rateLimit = {capacity: 120, refill_per_sec: 40}, sessionTtlMs = 8 * 3600 * 1000, maxBodyBytes = 4 * 1024 * 1024} = {}) {
+  ensure(typeof internalSecret === 'string' && internalSecret.length >= 32, 'INTERNAL_EVENT_SECRET_NOT_CONFIGURED', 500);
+  const sessions = new Map(), buckets = new Map(), openapi = buildOpenApi();
+  const staticFiles = new Map(readdirSync(WEB_DIR).filter(f => MIME[extname(f)]).map(f => ['/' + f, join(WEB_DIR, f)]));
+  staticFiles.set('/', join(WEB_DIR, 'index.html'));
+  const compiled = ROUTES.map(r => ({route: r, re: new RegExp('^' + r.path.replace(/:([a-z_]+)/g, '([A-Za-z0-9-]{1,80})') + '$')}));
+  const bundleEnvelopes = new Map(bundle ? bundle.packages.concat(bundle.successors).map(p => [p.envelope.package_hash, p]) : []);
+  if (nodeDelta) for (const p of nodeDelta.packages.concat(nodeDelta.successors)) if (!bundleEnvelopes.has(p.envelope.package_hash)) bundleEnvelopes.set(p.envelope.package_hash, p);
+
+  function send(res, status, body, extra = {}) {
+    const text = JSON.stringify(body);
+    res.writeHead(status, Object.assign({'content-type': 'application/json; charset=utf-8', 'content-length': Buffer.byteLength(text), 'cache-control': 'no-store'}, SECURITY_HEADERS, SANDBOX_HEADER, extra));
+    res.end(text);
+  }
+  function sendError(res, error) {
+    if (error instanceof MarketError) return send(res, error.status || 422, {error: {code: error.code, detail: error.detail === undefined ? null : error.detail}});
+    return send(res, 500, {error: {code: 'INTERNAL_ERROR', detail: null}});
+  }
+  let lastPrune = 0;
+  function prune(now) {
+    if (now - lastPrune < 1000) return;
+    lastPrune = now;
+    // Bounded memory: drop expired sessions and idle buckets (a full bucket carries no state).
+    if (sessions.size > 5000) for (const [t, s] of sessions) if (s.expires_at < now) sessions.delete(t);
+    if (buckets.size > 10000) for (const [k, b] of buckets) if (now - b.at > 60000) buckets.delete(k);
+  }
+  function limited(key) {
+    const now = clock();
+    prune(now);
+    const b = buckets.get(key) || {tokens: rateLimit.capacity, at: now};
+    b.tokens = Math.min(rateLimit.capacity, b.tokens + (now - b.at) / 1000 * rateLimit.refill_per_sec); b.at = now;
+    if (b.tokens < 1) { buckets.set(key, b); return true; }
+    b.tokens -= 1; buckets.set(key, b); return false;
+  }
+  function authenticate(req) {
+    const h = String(req.headers.authorization || ''), m = /^Bearer ([0-9a-f]{64})$/.exec(h);
+    if (!m) return null;
+    const s = sessions.get(m[1]);
+    if (!s || s.expires_at < clock()) { if (s) sessions.delete(m[1]); return null; }
+    const u = USERS.find(x => x.user_id === s.user_id);
+    return u ? {token: m[1], actor: {user_id: u.user_id, tenant_id: u.tenant_id, roles: u.roles.slice()}, user: u} : null;
+  }
+  function readBody(req) {
+    return new Promise((resolve, reject) => {
+      let size = 0, chunks = [], tooLarge = false;
+      req.on('data', c => { size += c.length; if (size > maxBodyBytes) { tooLarge = true; chunks = []; } else if (!tooLarge) chunks.push(c); });
+      req.on('end', () => {
+        if (tooLarge) return reject(new MarketError('BODY_TOO_LARGE', 413));
+        if (!size) return resolve({});
+        try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { reject(new MarketError('INVALID_JSON', 400)); }
+      });
+      req.on('error', reject);
+    });
+  }
+  function isLoopback(req) { return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress); }
+
+  /** Shared by the HTTP internal endpoint and the admin relay: same verification either way. */
+  function ingestSigned({timestamp_ms, signature, body}, command = 'INGEST_IMPACT_EVENT') {
+    verifyEventSignature(internalSecret, {timestamp_ms, signature, body}, clock());
+    ensure(body && typeof body.event_id === 'string', 'INVALID_INPUT:event.event_id:REQUIRED', 400);
+    ensure(command === 'INGEST_IMPACT_EVENT' || command === 'INGEST_NODE_DELTA_EVENT', 'UNKNOWN_INTERNAL_COMMAND', 500);
+    return market.execute(RELAY_ACTOR, {type: command, payload: {body}, idempotency_key: (command === 'INGEST_IMPACT_EVENT' ? 'evt-' : 'nde-') + sha256Hex(body.event_id).slice(0, 40)});
+  }
+  function nextSequence() {
+    const src = market.s.sources.get('naft-core:Takzin1/NaFT');
+    return src ? Math.max(src.next_expected, ...src.received.map(x => x + 1)) : 1;
+  }
+  /** P83: relay one node-level scenario through the same signed internal path. */
+  function relayNodeDelta(scenarioId, requestedBy) {
+    ensure(nodeDelta, 'NO_NODE_DELTA_BUNDLE_LOADED', 409);
+    const sc = nodeDelta.scenarios.find(x => x.scenario_id === scenarioId);
+    ensure(sc, 'BUNDLE_SCENARIO_NOT_FOUND', 404);
+    ensure(!market.s.events.has(sc.event.event_id), 'EVENT_ALREADY_RELAYED', 409);
+    const body = toNodeDeltaEvent(sc, {sequence: nextSequence()});
+    body.reason = (body.reason + ' (relayed by ' + requestedBy + ')').slice(0, 300);
+    const ts = clock();
+    // Optional Ed25519 signature by an in-memory research key (the private key is never stored).
+    if (evidenceSigner) body.evidence_signature = signBody(body, {privateKey: evidenceSigner.privateKey, signedAtMs: ts});
+    return ingestSigned({timestamp_ms: ts, signature: signEvent(internalSecret, ts, body), body}, 'INGEST_NODE_DELTA_EVENT');
+  }
+  function relayBundleEvent(eventId, requestedBy) {
+    ensure(bundle, 'NO_NAFT_BUNDLE_LOADED', 409);
+    const e = bundle.impact_events.find(x => x.event_id === eventId);
+    ensure(e, 'BUNDLE_EVENT_NOT_FOUND', 404);
+    const body = toImpactEvent(e, {source_commit: bundle.source_commit, sequence: nextSequence()});
+    ensure(!market.s.events.has(body.event_id), 'EVENT_ALREADY_RELAYED', 409);
+    body.reason = (body.reason + ' (relayed by ' + requestedBy + ')').slice(0, 300);
+    const ts = clock();
+    return ingestSigned({timestamp_ms: ts, signature: signEvent(internalSecret, ts, body), body});
+  }
+
+  const HANDLERS = {
+    'GET /api/v1/sandbox/personas': () => ({personas: USERS.map(u => ({user_id: u.user_id, display_name: u.display_name, tenant_id: u.tenant_id, roles: u.roles})), note: 'Sandbox personas without passwords. Not an authentication system.'}),
+    'POST /api/v1/session/demo-login': (ctx, body) => {
+      const u = USERS.find(x => x.user_id === body.user_id);
+      if (!u) fail('UNKNOWN_SANDBOX_PERSONA', 404);
+      const token = randomBytes(32).toString('hex'), expires = clock() + sessionTtlMs;
+      sessions.set(token, {user_id: u.user_id, expires_at: expires});
+      return {token, expires_at: new Date(expires).toISOString(), user: {user_id: u.user_id, display_name: u.display_name, tenant_id: u.tenant_id, roles: u.roles}};
+    },
+    'POST /api/v1/session/logout': ctx => { sessions.delete(ctx.auth.token); return {ok: true}; },
+    'GET /api/v1/session/me': ctx => ({user: {user_id: ctx.auth.user.user_id, display_name: ctx.auth.user.display_name, tenant_id: ctx.auth.user.tenant_id, roles: ctx.auth.user.roles}}),
+    'GET /api/v1/market/status': () => market.marketStatus(),
+    'GET /api/v1/market/assets': ctx => ({assets: market.listAssets({category: ctx.query.get('category') || undefined, status: ctx.query.get('status') || undefined, q: (ctx.query.get('q') || '').slice(0, 80) || undefined})}),
+    'GET /api/v1/market/assets/:id': ctx => ({asset: market.getAsset(ctx.params[0])}),
+    'GET /api/v1/market/orderbook/:id': ctx => market.orderBook(ctx.params[0], ctx.query.get('currency') || 'SIM-USDC', ctx.auth ? ctx.auth.actor.tenant_id : null),
+    'GET /api/v1/market/trades': ctx => ({trades: market.tradesList({asset_id: ctx.query.get('asset_id') || undefined, limit: Number.parseInt(ctx.query.get('limit') || '100', 10) || 100})}),
+    'GET /api/v1/portfolio': ctx => market.portfolio(ctx.auth.actor),
+    'GET /api/v1/wallet/balance': ctx => market.wallet(ctx.auth.actor),
+    'GET /api/v1/settlements/:id': ctx => ({settlement: market.getSettlement(ctx.params[0], ctx.auth.actor)}),
+    'GET /api/v1/evidence': ctx => ({evidence: market.listEvidence(ctx.auth.actor)}),
+    'GET /api/v1/evidence/catalog': () => ({source_repository: bundle ? bundle.source_repository : null, source_commit: bundle ? bundle.source_commit : null,
+      packages: [...bundleEnvelopes.values()].map(p => ({package_hash: p.envelope.package_hash, claim_id: p.claim_id, methodology_key: p.methodology_key, supersedes: p.supersedes || null,
+        evaluation_status: p.envelope.document.evaluation.status, imported: market.s.evidence.has(p.envelope.package_hash)})),
+      events: bundle ? bundle.impact_events.map(e => ({event_id: e.event_id, type: e.type, claims: e.claims.length, relayed: market.s.events.has('naft:' + bundle.source_commit.slice(0, 12) + ':' + e.event_id)})) : []}),
+    'GET /api/v1/evidence/:id': ctx => { ensure(/^[0-9a-f]{64}$/.test(ctx.rawParam), 'INVALID_EVIDENCE_ID', 400); return {evidence: market.getEvidence(ctx.rawParam, ctx.auth.actor)}; },
+    'GET /api/v1/risk/alerts': () => ({alerts: market.riskAlerts()}),
+    'GET /api/v1/risk/reverifications': () => ({reverifications: market.reverifications()}),
+    'GET /api/v1/risk/held-settlements': () => ({settlements: market.heldSettlements()}),
+    'GET /api/v1/audit/events': ctx => ({verification: market.s.audit.verify(), events: market.s.audit.query({subject: ctx.query.get('subject') || undefined, action: ctx.query.get('action') || undefined,
+      limit: Math.min(500, Number.parseInt(ctx.query.get('limit') || '200', 10) || 200)})}),
+    'GET /api/v1/distribution/producers': ctx => ({producers: market.listProducers(ctx.auth.actor),
+      coop: ctx.auth.actor.roles.includes('COOP_ADMIN') ? {tenant_id: ctx.auth.actor.tenant_id, display_name: (market.tenants.get(ctx.auth.actor.tenant_id) || {}).display_name || null} : null}),
+    'GET /api/v1/distribution/producers/:id/statement': ctx => ({statement: market.statement(ctx.rawParam, ctx.auth.actor)}),
+    'GET /api/v1/distribution/statements/me': ctx => ({statements: market.myStatements(ctx.auth.actor)}),
+    'GET /api/v1/distribution/policies': ctx => ({policies: market.listPolicies(ctx.auth.actor)}),
+    'GET /api/v1/distribution/runs': ctx => ({runs: market.listRuns(ctx.auth.actor)}),
+    'GET /api/v1/distribution/runs/:id': ctx => ({run: market.getRun(ctx.rawParam, ctx.auth.actor)}),
+    'GET /api/v1/distribution/adjustments': ctx => market.listAdjustments(ctx.auth.actor),
+    'GET /api/v1/distribution/payouts': ctx => ({payouts: market.listPayouts(ctx.auth.actor)}),
+    'GET /api/v1/distribution/schedule': ctx => market.payoutSchedule(ctx.auth.actor),
+    'GET /api/v1/risk/frozen-allocations': () => ({assets: market.frozenAllocations()}),
+    'GET /api/v1/risk/control-decisions': () => ({decisions: market.controlDecisions()}),
+    'GET /api/v1/risk/control-decisions/:id': ctx => ({decision: market.controlDecision(ctx.rawParam)}),
+    'GET /api/v1/risk/assets/:id/impact': ctx => ({impact: market.impactPreview(ctx.rawParam)}),
+    'GET /api/v1/admin/naft/node-delta-scenarios': () => ({source_commit: nodeDelta ? nodeDelta.source_commit : null, ground_truth_definition: nodeDelta ? nodeDelta.ground_truth_definition : null,
+      scenarios: nodeDelta ? nodeDelta.scenarios.map(s => ({scenario_id: s.scenario_id, family: s.family, description: s.description, event_type: s.event.type, relayed: market.s.events.has(s.event.event_id),
+        node_level: s.event.analysis.claims.map(r => ({claim_id: r.claim_id, classification: r.classification})), claim_level: s.claim_level.rows, ground_truth: s.ground_truth.labels})) : []}),
+    'POST /api/v1/admin/naft/relay-node-delta': (ctx, body) => ({result: relayNodeDelta(body.scenario_id, ctx.auth.actor.user_id)}),
+    'GET /api/v1/admin/signing-keys': () => ({keys: market.signingKeys(), boundary: SIGNATURE_BOUNDARY}),
+    'GET /api/v1/research/continuum-summary': () => ({available: !!research, measured_only: true,
+      boundary: 'Measured results of the P84 comparison on synthetic data. Not field efficacy, not production throughput, not used by the market.', summary: research}),
+    'GET /api/v1/settlement/rails': () => ({rails: Object.values(RAILS), default_rail_by_currency: DEFAULT_RAIL, error_classes: RAIL_ERROR_CLASSES,
+      note: 'All rails are simulations inside the internal ledger. No bank connection, no Zengin message, no chain, no wallet. Cutoff and value-date rules are research assumptions.'}),
+    'GET /api/v1/settlement/calendar': ctx => calendarView(DEFAULT_CALENDAR, {from: /^\d{4}-\d{2}-\d{2}$/.test(ctx.query.get('from') || '') ? ctx.query.get('from') : localParts(DEFAULT_CALENDAR, clock()).date,
+      days: Math.min(62, Number.parseInt(ctx.query.get('days') || '14', 10) || 14)}),
+    'POST /api/v1/admin/naft/relay-event': (ctx, body) => ({result: relayBundleEvent(body.bundle_event_id, ctx.auth.actor.user_id)}),
+    'GET /api/v1/admin/invariants': () => market.invariants(),
+    'GET /api/v1/openapi.json': () => openapi,
+    'GET /api/v1/health': () => { const j = market.journal.status(); return {status: j.writable ? 'ok' : 'degraded', writes: j.writable ? 'ACCEPTED' : 'STOPPED_JOURNAL_UNAVAILABLE', sandbox: true}; }
+  };
+
+  async function handle(req, res) {
+    const port = req.socket.localPort, host = String(req.headers.host || '');
+    if (![`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`].includes(host)) return send(res, 403, {error: {code: 'HOST_NOT_ALLOWED'}});
+    const url = new URL(req.url, 'http://' + host), path = url.pathname;
+    if (req.method === 'GET' && !path.startsWith('/api/')) {
+      const file = staticFiles.get(path);
+      if (!file) return send(res, 404, {error: {code: 'NOT_FOUND'}});
+      const data = readFileSync(file);
+      res.writeHead(200, Object.assign({'content-type': MIME[extname(file)], 'content-length': data.length, 'cache-control': 'no-cache'}, SECURITY_HEADERS, SANDBOX_HEADER));
+      return res.end(data);
+    }
+    const match = compiled.find(c => c.route.method === req.method && c.re.test(path));
+    if (!match) return send(res, compiled.some(c => c.re.test(path)) ? 405 : 404, {error: {code: compiled.some(c => c.re.test(path)) ? 'METHOD_NOT_ALLOWED' : 'ROUTE_NOT_FOUND'}});
+    const r = match.route, params = match.re.exec(path).slice(1), auth = authenticate(req);
+    if (limited(auth ? 'tok:' + auth.token : 'ip:' + req.socket.remoteAddress)) return send(res, 429, {error: {code: 'RATE_LIMITED'}}, {'retry-after': '1'});
+    try {
+      if (r.auth === 'user' && !auth) fail('UNAUTHENTICATED', 401);
+      if (r.roles && !r.roles.some(x => auth.actor.roles.includes(x))) fail('ROLE_BLOCKED', 403);
+      let body = {};
+      if (req.method === 'POST') {
+        if (!/^application\/json\b/i.test(String(req.headers['content-type'] || ''))) fail('JSON_CONTENT_TYPE_REQUIRED', 415);
+        const origin = req.headers.origin;
+        if (origin !== undefined && origin !== 'http://' + host) fail('CROSS_ORIGIN_MUTATION_REFUSED', 403);
+        body = await readBody(req);
+        if (!body || typeof body !== 'object' || Array.isArray(body)) fail('JSON_OBJECT_BODY_REQUIRED', 400);
+      }
+      if (r.auth === 'internal') {
+        if (req.headers.authorization) fail('USER_TOKENS_NOT_ACCEPTED_ON_INTERNAL_API', 403);
+        if (!isLoopback(req)) fail('INTERNAL_API_LOOPBACK_ONLY', 403);
+        const rawTs = String(req.headers['x-nftm-timestamp'] || ''), ts = /^[0-9]{1,15}$/.test(rawTs) ? Number(rawTs) : NaN;   // digits only: no '123abc' or '1e12'
+        return send(res, 200, {result: ingestSigned({timestamp_ms: ts, signature: String(req.headers['x-nftm-signature'] || ''), body}, r.command)});
+      }
+      if (r.body) validate(r.body, body, 'body');
+      const ctx = {auth, params, rawParam: params[0], query: url.searchParams};
+      if (r.command) {
+        const key = String(req.headers['idempotency-key'] || '');
+        let payload = body;
+        if (r.param) payload = Object.assign({}, body, {[r.param]: params[0]});
+        if (r.command === 'IMPORT_EVIDENCE' && body.bundle_package_hash) {
+          const p = bundleEnvelopes.get(body.bundle_package_hash);
+          ensure(p, 'BUNDLE_PACKAGE_NOT_FOUND', 404);
+          payload = {kind: 'NAFT_COMPILER_PACKAGE', envelope: p.envelope, source_repository: bundle.source_repository, source_commit: bundle.source_commit};
+        }
+        return send(res, 200, {result: market.execute(auth.actor, {type: r.command, payload, idempotency_key: key})});
+      }
+      return send(res, 200, HANDLERS[r.method + ' ' + r.path](ctx, body));
+    } catch (error) { return sendError(res, error); }
+  }
+  const server = http.createServer((req, res) => { handle(req, res).catch(error => sendError(res, error)); });
+  return {server, sessions, relayBundleEvent, relayNodeDelta, ingestSigned};
+}

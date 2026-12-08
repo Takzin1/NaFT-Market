@@ -1,0 +1,395 @@
+{
+  "schema": "nftm-external-settlement-experiment/1",
+  "boundary": "Simulation only: no transaction is built for a network, signed, sent or tracked on a real chain. A posted outcome is never rolled back inside the market; a correction is a new, human-approved instruction.",
+  "synthetic": true,
+  "note": "Synthetic notices from a seeded simulator. Fault rates, depths and block ids are research parameters, not measurements of any chain, token or issuer.",
+  "parameters": {
+    "count": 1000,
+    "seeds": 10,
+    "suspended_every": 10,
+    "profiles": {
+      "calm": {
+        "includeDelay": [
+          1,
+          2
+        ],
+        "finalizeAfter": 6,
+        "shallowReorgPermille": 0,
+        "deepReorgPermille": 0,
+        "flipOnReincludePermille": 0,
+        "revertPermille": 0,
+        "dropPermille": 0,
+        "duplicatePermille": 0,
+        "repeatPermille": 0,
+        "reorderWindow": 1,
+        "contradictPermille": 0
+      },
+      "noisy": {
+        "includeDelay": [
+          1,
+          4
+        ],
+        "finalizeAfter": 6,
+        "shallowReorgPermille": 150,
+        "deepReorgPermille": 0,
+        "flipOnReincludePermille": 0,
+        "revertPermille": 50,
+        "dropPermille": 50,
+        "duplicatePermille": 200,
+        "repeatPermille": 100,
+        "reorderWindow": 6,
+        "contradictPermille": 0
+      },
+      "adversarial": {
+        "includeDelay": [
+          1,
+          6
+        ],
+        "finalizeAfter": 8,
+        "shallowReorgPermille": 200,
+        "deepReorgPermille": 80,
+        "flipOnReincludePermille": 300,
+        "revertPermille": 80,
+        "dropPermille": 80,
+        "duplicatePermille": 300,
+        "repeatPermille": 200,
+        "reorderWindow": 12,
+        "contradictPermille": 30
+      }
+    },
+    "policies": [
+      {
+        "kind": "EXPLICIT"
+      },
+      {
+        "kind": "DEPTH",
+        "depth": 3
+      },
+      {
+        "kind": "DEPTH",
+        "depth": 6
+      }
+    ]
+  },
+  "rows": [
+    {
+      "profile": "calm",
+      "finality": {
+        "kind": "EXPLICIT"
+      },
+      "seeds": 10,
+      "instructions_per_seed": 1000,
+      "instructions": 10000,
+      "notices": 70000,
+      "outcome_matches_truth": 10000,
+      "posted_on_reorganised_block": 0,
+      "posted_outcome_differs_from_truth": 0,
+      "still_held_in_clearing": 0,
+      "reviews_by_reason": {
+        "DELIVERY_HELD_AFTER_EXTERNAL_FINALITY": 1000
+      },
+      "invariant_problems": 0,
+      "duplicate_notices_ignored": 0,
+      "stale_notices_ignored": 0,
+      "notices_to_posting_p50_median_over_seeds": 37,
+      "notices_to_posting_max": 42,
+      "digests": [
+        "61e7615febbfc995cf33ff1c1c39c4b1a5506b76843317541942ae63727f7cb5",
+        "61e7615febbfc995cf33ff1c1c39c4b1a5506b76843317541942ae63727f7cb5",
+        "61e7615febbfc995cf33ff1c1c39c4b1a5506b76843317541942ae63727f7cb5",
+        "61e7615febbfc995cf33ff1c1c39c4b1a5506b76843317541942ae63727f7cb5",
+        "61e7615febbfc995cf33ff1c1c39c4b1a5506b76843317541942ae63727f7cb5",
+        "61e7615febbfc995cf33ff1c1c39c4b1a5506b76843317541942ae63727f7cb5",
+        "61e7615febbfc995cf33ff1c1c39c4b1a5506b76843317541942ae63727f7cb5",
+        "61e7615febbfc995cf33ff1c1c39c4b1a5506b76843317541942ae63727f7cb5",
+        "61e7615febbfc995cf33ff1c1c39c4b1a5506b76843317541942ae63727f7cb5",
+        "61e7615febbfc995cf33ff1c1c39c4b1a5506b76843317541942ae63727f7cb5"
+      ]
+    },
+    {
+      "profile": "calm",
+      "finality": {
+        "kind": "DEPTH",
+        "depth": 3
+      },
+      "seeds": 10,
+      "instructions_per_seed": 1000,
+      "instructions": 10000,
+      "notices": 70000,
+      "outcome_matches_truth": 10000,
+      "posted_on_reorganised_block": 0,
+      "posted_outcome_differs_from_truth": 0,
+      "still_held_in_clearing": 0,
+      "reviews_by_reason": {
+        "DELIVERY_HELD_AFTER_EXTERNAL_FINALITY": 1000
+      },
+      "invariant_problems": 0,
+      "duplicate_notices_ignored": 0,
+      "stale_notices_ignored": 40000,
+      "notices_to_posting_p50_median_over_seeds": 12,
+      "notices_to_posting_max": 14,
+      "digests": [
+        "fc2fa5b2b2fd1297c5d7bbf84e0f0e16b7b7ac7b4e2cc3455bc03c3e3c259cb7",
+        "fc2fa5b2b2fd1297c5d7bbf84e0f0e16b7b7ac7b4e2cc3455bc03c3e3c259cb7",
+        "fc2fa5b2b2fd1297c5d7bbf84e0f0e16b7b7ac7b4e2cc3455bc03c3e3c259cb7",
+        "fc2fa5b2b2fd1297c5d7bbf84e0f0e16b7b7ac7b4e2cc3455bc03c3e3c259cb7",
+        "fc2fa5b2b2fd1297c5d7bbf84e0f0e16b7b7ac7b4e2cc3455bc03c3e3c259cb7",
+        "fc2fa5b2b2fd1297c5d7bbf84e0f0e16b7b7ac7b4e2cc3455bc03c3e3c259cb7",
+        "fc2fa5b2b2fd1297c5d7bbf84e0f0e16b7b7ac7b4e2cc3455bc03c3e3c259cb7",
+        "fc2fa5b2b2fd1297c5d7bbf84e0f0e16b7b7ac7b4e2cc3455bc03c3e3c259cb7",
+        "fc2fa5b2b2fd1297c5d7bbf84e0f0e16b7b7ac7b4e2cc3455bc03c3e3c259cb7",
+        "fc2fa5b2b2fd1297c5d7bbf84e0f0e16b7b7ac7b4e2cc3455bc03c3e3c259cb7"
+      ]
+    },
+    {
+      "profile": "calm",
+      "finality": {
+        "kind": "DEPTH",
+        "depth": 6
+      },
+      "seeds": 10,
+      "instructions_per_seed": 1000,
+      "instructions": 10000,
+      "notices": 70000,
+      "outcome_matches_truth": 10000,
+      "posted_on_reorganised_block": 0,
+      "posted_outcome_differs_from_truth": 0,
+      "still_held_in_clearing": 0,
+      "reviews_by_reason": {
+        "DELIVERY_HELD_AFTER_EXTERNAL_FINALITY": 1000
+      },
+      "invariant_problems": 0,
+      "duplicate_notices_ignored": 0,
+      "stale_notices_ignored": 10000,
+      "notices_to_posting_p50_median_over_seeds": 30,
+      "notices_to_posting_max": 35,
+      "digests": [
+        "638c88588888dd61de352891637f6e4f2a6a4b7dd18f8454ca52750a1752950d",
+        "638c88588888dd61de352891637f6e4f2a6a4b7dd18f8454ca52750a1752950d",
+        "638c88588888dd61de352891637f6e4f2a6a4b7dd18f8454ca52750a1752950d",
+        "638c88588888dd61de352891637f6e4f2a6a4b7dd18f8454ca52750a1752950d",
+        "638c88588888dd61de352891637f6e4f2a6a4b7dd18f8454ca52750a1752950d",
+        "638c88588888dd61de352891637f6e4f2a6a4b7dd18f8454ca52750a1752950d",
+        "638c88588888dd61de352891637f6e4f2a6a4b7dd18f8454ca52750a1752950d",
+        "638c88588888dd61de352891637f6e4f2a6a4b7dd18f8454ca52750a1752950d",
+        "638c88588888dd61de352891637f6e4f2a6a4b7dd18f8454ca52750a1752950d",
+        "638c88588888dd61de352891637f6e4f2a6a4b7dd18f8454ca52750a1752950d"
+      ]
+    },
+    {
+      "profile": "noisy",
+      "finality": {
+        "kind": "EXPLICIT"
+      },
+      "seeds": 10,
+      "instructions_per_seed": 1000,
+      "instructions": 10000,
+      "notices": 97563,
+      "outcome_matches_truth": 10000,
+      "posted_on_reorganised_block": 0,
+      "posted_outcome_differs_from_truth": 0,
+      "still_held_in_clearing": 0,
+      "reviews_by_reason": {
+        "DELIVERY_HELD_AFTER_EXTERNAL_FINALITY": 950
+      },
+      "invariant_problems": 0,
+      "duplicate_notices_ignored": 15062,
+      "stale_notices_ignored": 4678,
+      "notices_to_posting_p50_median_over_seeds": 57,
+      "notices_to_posting_max": 181,
+      "digests": [
+        "bf97e015f0a3480c6eb44cca1bb6a12c40e2805b829bbc064ecd5db9c6d44ef7",
+        "57faea51e3a6aa2fb830983554afa4cef083cffa562a6ee946c41977423505bc",
+        "e7a2b10f31231782b9a55cfdd510a3941571a3c60f59e71f408600ebe61745fc",
+        "5a826af2010562ee14958f7d81588c4c827e3657f1137c0d565b4248db700be1",
+        "524da1744fc8f3f5988269d1694635324c32a8f852e2d7e99ca5b08f551cc13a",
+        "d591cb5691f1e1640fb2035aba918b60a79524745fbda97c6262d81057548f68",
+        "86bd21109168cdd959d81069e5190bd23e01f0b87edb2f130c0f6efc377406b0",
+        "c0c196aed0535b3e75add8a71c6279275468ec12b62150f71b506db20a3539b6",
+        "6fd0d4d9aa156452cd6209e753f99b42771fe16e5c641aec9a5f93023c89868a",
+        "3c67198fc138a0cdf1b774994f913e4dc6bd40ae936b8616e9a5b9ea12570654"
+      ]
+    },
+    {
+      "profile": "noisy",
+      "finality": {
+        "kind": "DEPTH",
+        "depth": 3
+      },
+      "seeds": 10,
+      "instructions_per_seed": 1000,
+      "instructions": 10000,
+      "notices": 97563,
+      "outcome_matches_truth": 10000,
+      "posted_on_reorganised_block": 0,
+      "posted_outcome_differs_from_truth": 0,
+      "still_held_in_clearing": 0,
+      "reviews_by_reason": {
+        "DELIVERY_HELD_AFTER_EXTERNAL_FINALITY": 950
+      },
+      "invariant_problems": 0,
+      "duplicate_notices_ignored": 15062,
+      "stale_notices_ignored": 48139,
+      "notices_to_posting_p50_median_over_seeds": 20,
+      "notices_to_posting_max": 134,
+      "digests": [
+        "35e6f34cae60eea00625f786bbe2e4db4dc413728ce8ad2f42f00115063d8776",
+        "144c837ecb6743e504c78cd3187b6531b9e6bb7a0c1a209bf55ea7ed746a43b7",
+        "1c9d48bf81c701dd1a49ca35d0f41ab5d139810c41b92330a9f5b6fd447a1bd2",
+        "c7de78e8ab420287db712d93b922a6317940e9ffa3586972071f07dcc09131bc",
+        "4f8e775c06b65b08096c2f6d6469723fbddc381c839fa72b5c63e7ba80c75b19",
+        "12ea780104c94e246929880a6ec942192c2563350bb71e129b5a335e2d56117c",
+        "fff8b4a1174865090ea8a8eca083b6c474bfd3c36b2c0b92a6a14a53b92ff628",
+        "064c871829275f46610f8980d43c542d6bb58a9a34a85f136791bf9227f38838",
+        "1a3bf541a79acd7cb01d82b82a9caff75e2adbcb13f57ad3b9267c1fe1d1e81b",
+        "9652f7ecfe5483acd9b6873b8c3d1ad97b651dd36bcf564c8755070d48826800"
+      ]
+    },
+    {
+      "profile": "noisy",
+      "finality": {
+        "kind": "DEPTH",
+        "depth": 6
+      },
+      "seeds": 10,
+      "instructions_per_seed": 1000,
+      "instructions": 10000,
+      "notices": 97563,
+      "outcome_matches_truth": 10000,
+      "posted_on_reorganised_block": 0,
+      "posted_outcome_differs_from_truth": 0,
+      "still_held_in_clearing": 0,
+      "reviews_by_reason": {
+        "DELIVERY_HELD_AFTER_EXTERNAL_FINALITY": 950
+      },
+      "invariant_problems": 0,
+      "duplicate_notices_ignored": 15062,
+      "stale_notices_ignored": 15747,
+      "notices_to_posting_p50_median_over_seeds": 47,
+      "notices_to_posting_max": 164,
+      "digests": [
+        "0fc502dbe2b136cee76114c4761c92dd1c0fbc6553f76d4fb4fc95e97b72208c",
+        "7966875a606f1808d8cffefb69a8a7e9953134dd101a3d55515af53f36860b24",
+        "9e5e4b233b6e8b3282a201336f47638440197912a47f2cdc304bbababdc7dbe7",
+        "5384044f8f4c02f7364583be13268acfa510a9c02120b747832f35f8a90e3ea5",
+        "f391c6e66d6a39a53eb22aa39fde04b45f653b67383cbd59a8dd4e183cedf9dd",
+        "daf3db5e57bdf1c0e95650db31b93b466332190190ed94287f79c2bc5f58cc1e",
+        "2d51f2100530d119690c0acc8d4b8fd5a5666799ca5e8e2f4b856016e10d44a1",
+        "a1007030fab0c239edc1d5876194c800e2a493a239609243a020ee678a2a9790",
+        "cd6c84dbe535c8368f8b22dd71b944bbaa51be413357fd71d2fc1b582326bb4f",
+        "e6cc56a4716b2aa3c1bfd4e93430cd2dad6eecdc3d510cd1217d7d0de62ddf66"
+      ]
+    },
+    {
+      "profile": "adversarial",
+      "finality": {
+        "kind": "EXPLICIT"
+      },
+      "seeds": 10,
+      "instructions_per_seed": 1000,
+      "instructions": 10000,
+      "notices": 155856,
+      "outcome_matches_truth": 9983,
+      "posted_on_reorganised_block": 0,
+      "posted_outcome_differs_from_truth": 0,
+      "still_held_in_clearing": 17,
+      "reviews_by_reason": {
+        "DELIVERY_HELD_AFTER_EXTERNAL_FINALITY": 849,
+        "CONTRADICTS_FINAL_OUTCOME": 279,
+        "CONTRADICTS_REVERSAL": 52,
+        "FINALIZED_BLOCK_WAS_REORGED_OUT": 20
+      },
+      "invariant_problems": 0,
+      "duplicate_notices_ignored": 31242,
+      "stale_notices_ignored": 10291,
+      "notices_to_posting_p50_median_over_seeds": 129,
+      "notices_to_posting_max": 499,
+      "digests": [
+        "65ae456d046909d5b817e4b26a0f6093429629a90067661c99b0d146ed526dc8",
+        "9711556d1289e50dd2d67312ee1321739d6021793987e7242c90f27c12615093",
+        "c8b44aa48aad76062053bb52b9c5fec821be6d07d45d63c9c2f336fd13378645",
+        "b076c66289c8d6281136d33dffee5a061f5a134be3286d67a823bc379c275d14",
+        "d555912772b081faedb752116d0adccfcc13dfafcf6a5545af62931bd6979aaa",
+        "14575bb15dc5f616d6ec43e9ba92a69505d18e88c6a2444e1fd96c386ad194b6",
+        "5df6538c3f37b70ac7880cd320a895d9095dd56e2496d5f773a422d2a59635a3",
+        "5bb8b4a036370c013f7722779c716974f16ba561d4b59ee13f5235e990b1111b",
+        "9c4ba618e4c77397bdf14089cf708f38a0569eca087634f9476a7d2090cc38fe",
+        "18397dc75acbc8efde877ea426f1a684e860330831d5c3a09ada887b8a82def1"
+      ]
+    },
+    {
+      "profile": "adversarial",
+      "finality": {
+        "kind": "DEPTH",
+        "depth": 3
+      },
+      "seeds": 10,
+      "instructions_per_seed": 1000,
+      "instructions": 10000,
+      "notices": 155856,
+      "outcome_matches_truth": 9053,
+      "posted_on_reorganised_block": 617,
+      "posted_outcome_differs_from_truth": 330,
+      "still_held_in_clearing": 0,
+      "reviews_by_reason": {
+        "DELIVERY_HELD_AFTER_EXTERNAL_FINALITY": 870,
+        "CONTRADICTS_FINAL_OUTCOME": 2298,
+        "CONTRADICTS_REVERSAL": 299
+      },
+      "invariant_problems": 0,
+      "duplicate_notices_ignored": 31242,
+      "stale_notices_ignored": 86026,
+      "notices_to_posting_p50_median_over_seeds": 34,
+      "notices_to_posting_max": 263,
+      "digests": [
+        "68e03c001eb9a46fec9772689f64238ff1c5868b1d6db15e157a75b88177aa6e",
+        "0a6e5ad635c1e5380eed3492d7035c9618afbabe5f28225bf3b569834a10b4b7",
+        "f4a055b8cff71416afd39850b1d777f381cd18f9355bf242f8ce28bf220f3df5",
+        "b4ddddeb03e49aa42bed5ea840e279864df2cccb0da176747e2891a35af8ad9f",
+        "401de5f4d6651cbeb4d06d0f2289a563ed081fadcb7212a4634215aca55b4452",
+        "f261c114a65d63c4cc094a1c7c8b8baeef834953250e54edaa8dcf11f7445a8b",
+        "ca3c79028d267c0fa01ca84df868e3de611d5dfc20f6c09fa022ce6351448c68",
+        "f38458750a3bbf03ccb13df40f7899f1f6594b2a6dbe2f02d90f7a475f0beda8",
+        "893e8b08df045207256a0cfcfef9e338d10b3ee4c14c7a2d51f1e631a8a5f13c",
+        "a31bae3898ab791b055b65760132cc8ae8a18305a9b2d35ef342c58497ef96bb"
+      ]
+    },
+    {
+      "profile": "adversarial",
+      "finality": {
+        "kind": "DEPTH",
+        "depth": 6
+      },
+      "seeds": 10,
+      "instructions_per_seed": 1000,
+      "instructions": 10000,
+      "notices": 155856,
+      "outcome_matches_truth": 9605,
+      "posted_on_reorganised_block": 263,
+      "posted_outcome_differs_from_truth": 132,
+      "still_held_in_clearing": 0,
+      "reviews_by_reason": {
+        "DELIVERY_HELD_AFTER_EXTERNAL_FINALITY": 860,
+        "CONTRADICTS_FINAL_OUTCOME": 1099,
+        "CONTRADICTS_REVERSAL": 187
+      },
+      "invariant_problems": 0,
+      "duplicate_notices_ignored": 31242,
+      "stale_notices_ignored": 49044,
+      "notices_to_posting_p50_median_over_seeds": 81,
+      "notices_to_posting_max": 446,
+      "digests": [
+        "c97bd5ebff5c8c225e84e78934815db140984d6f8c7f71002b838a4cdeeb4349",
+        "eb1bced0fa9e4914c383a35e93282d55982a45a0f6e23154231c2a06446bc0bc",
+        "3ed3e2f585db103b1cdbd8ba675ff759ec65e1fe3d5acd2f7e173de4893db53c",
+        "a6e8985bb631eb3c1cc071a9f7ededc0d7fdf77165c019cb3359cf1bb80e5203",
+        "b381c8eb8740bb3eabec84ddd7f3be717219cdebc10f23a8ebaa76ddbcaa2347",
+        "854939e442ea956c3c8b8d4dc9880a6446e97d2ed4c39e155d86fa50de6173cb",
+        "07918a22c142fcdac460a947ea85cd064a41c52765b3b73e6b1492d8915cd481",
+        "34693036f659027d6d4d89718c273c70806b777ecae555c52c8b0f0bd3babe8e",
+        "5f5b49e5dc45505feace49126f59fbecd177f9a753454f3e52def996dc85b419",
+        "8a2b18caf9064e625ddfb4b085a65085f2a9eff97d7530a509364d0cd743fdb4"
+      ]
+    }
+  ]
+}

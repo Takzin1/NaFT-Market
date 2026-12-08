@@ -1,0 +1,113 @@
+{
+  "schema": "nftm-recovery-bench/1",
+  "synthetic": true,
+  "node": "v22.23.4",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpus": 4,
+  "method": "Restart = MarketService constructor over a FileJournal (and a FileSnapshotStore in SNAPSHOT mode). One warm-up per mode and size, then 5 counted restarts. Warm file system cache. Each restart checks that the recovered state hash equals the hash before the restart.",
+  "workload": "Demo seed, then PLACE_ORDER/CANCEL_ORDER pairs on AST-000003; one checkpoint after 90 % of the lines.",
+  "rows": [
+    {
+      "target_lines": 500,
+      "journal_lines": 501,
+      "journal_bytes": 293863,
+      "snapshot_seq": 450,
+      "snapshot_bytes": 822048,
+      "full_replay": {
+        "replayed_commands": 501,
+        "ms_median": 54.4,
+        "ms_min": 52,
+        "ms_max": 57.4,
+        "samples_ms": [
+          57.4,
+          54.8,
+          54.4,
+          52,
+          52.3
+        ]
+      },
+      "snapshot": {
+        "replayed_commands": 51,
+        "ms_median": 53.3,
+        "ms_min": 45.1,
+        "ms_max": 60.1,
+        "samples_ms": [
+          45.1,
+          53.3,
+          48.8,
+          54,
+          60.1
+        ]
+      },
+      "state_hash_equal": true
+    },
+    {
+      "target_lines": 2000,
+      "journal_lines": 2001,
+      "journal_bytes": 1034366,
+      "snapshot_seq": 1800,
+      "snapshot_bytes": 3090291,
+      "full_replay": {
+        "replayed_commands": 2001,
+        "ms_median": 185.7,
+        "ms_min": 172.9,
+        "ms_max": 209.3,
+        "samples_ms": [
+          172.9,
+          192.6,
+          185.7,
+          209.3,
+          181.9
+        ]
+      },
+      "snapshot": {
+        "replayed_commands": 201,
+        "ms_median": 170.9,
+        "ms_min": 164.3,
+        "ms_max": 188.4,
+        "samples_ms": [
+          170.9,
+          174,
+          164.3,
+          188.4,
+          168.9
+        ]
+      },
+      "state_hash_equal": true
+    },
+    {
+      "target_lines": 5000,
+      "journal_lines": 5001,
+      "journal_bytes": 2516366,
+      "snapshot_seq": 4500,
+      "snapshot_bytes": 7630236,
+      "full_replay": {
+        "replayed_commands": 5001,
+        "ms_median": 454.3,
+        "ms_min": 427.8,
+        "ms_max": 492.7,
+        "samples_ms": [
+          492.7,
+          440.1,
+          454.3,
+          470.8,
+          427.8
+        ]
+      },
+      "snapshot": {
+        "replayed_commands": 501,
+        "ms_median": 467.9,
+        "ms_min": 458.3,
+        "ms_max": 501.2,
+        "samples_ms": [
+          469.5,
+          501.2,
+          467.9,
+          462.9,
+          458.3
+        ]
+      },
+      "state_hash_equal": true
+    }
+  ]
+}

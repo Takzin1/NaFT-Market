@@ -1,0 +1,2047 @@
+{
+  "schema": "nftm-p82-benchmarks/1",
+  "started_at": "2026-12-01T08:20:45.213Z",
+  "finished_at": "2026-12-01T08:22:45.406Z",
+  "conditions": {
+    "node": "v22.23.4",
+    "platform": "linux 6.18.44-fc-v1045",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "total_mem_gb": 15.7,
+    "loadavg_start": [
+      1.38,
+      0.73,
+      0.36
+    ],
+    "commit": "3b3dab0f0c523dc16fd4df46a031281bc7b2b4ad",
+    "dirty": true,
+    "sizes": [
+      100,
+      1000,
+      10000
+    ],
+    "runs_per_size": 5,
+    "trades_per_trial": 3,
+    "process_per_trial": true,
+    "node_flags": [
+      "--expose-gc",
+      "--max-old-space-size=4096"
+    ],
+    "journal": "FileJournal (fsync per command) in a temporary directory",
+    "clock": "fixed 2026-11-30T00:00:00Z (Mon 09:00 JST)",
+    "data": "synthetic producers; seeded bps weights (mulberry32; seed = 820000 + n + run), each share >= 1 bps; deductions MRV 3%, coop 2%, holdback 5% (research assumptions); 3 SIM-JPYC trades of 10 units at 2,100 on AST-000001 and one of 10 units at 2,800 on AST-000003 per trial",
+    "note": "One machine, synthetic data. Not a production performance claim. p95 over 5 runs equals the maximum when runs < 20."
+  },
+  "summary": {
+    "100": {
+      "register_producers_ms": {
+        "median": 38.421,
+        "p95": 115.47,
+        "min": 33.75,
+        "max": 115.47,
+        "runs": [
+          34.683,
+          115.47,
+          106.299,
+          38.421,
+          33.75
+        ]
+      },
+      "compute_ms": {
+        "median": 0.046,
+        "p95": 0.048,
+        "min": 0.044,
+        "max": 0.048,
+        "runs": [
+          0.044,
+          0.046,
+          0.048,
+          0.046,
+          0.045
+        ]
+      },
+      "compute_p95_ms": {
+        "median": 0.109,
+        "p95": 0.14,
+        "min": 0.108,
+        "max": 0.14,
+        "runs": [
+          0.109,
+          0.14,
+          0.131,
+          0.109,
+          0.108
+        ]
+      },
+      "settle_and_distribute_ms": {
+        "median": 1.874,
+        "p95": 2.753,
+        "min": 1.352,
+        "max": 2.753,
+        "runs": [
+          1.352,
+          1.514,
+          1.874,
+          2.753,
+          2.057
+        ]
+      },
+      "trade_without_policy_ms": {
+        "median": 0.613,
+        "p95": 0.844,
+        "min": 0.561,
+        "max": 0.844,
+        "runs": [
+          0.561,
+          0.656,
+          0.844,
+          0.613,
+          0.594
+        ]
+      },
+      "revocation_freeze_ms": {
+        "median": 4.644,
+        "p95": 8.251,
+        "min": 4.135,
+        "max": 8.251,
+        "runs": [
+          4.135,
+          5.601,
+          8.251,
+          4.644,
+          4.378
+        ]
+      },
+      "affected_producers_ms": {
+        "median": 0.65,
+        "p95": 0.881,
+        "min": 0.528,
+        "max": 0.881,
+        "runs": [
+          0.528,
+          0.764,
+          0.881,
+          0.65,
+          0.57
+        ]
+      },
+      "statement_ms": {
+        "median": 0.703,
+        "p95": 1.679,
+        "min": 0.67,
+        "max": 1.679,
+        "runs": [
+          0.67,
+          0.687,
+          1.679,
+          0.777,
+          0.703
+        ]
+      },
+      "resume_unfreeze_ms": {
+        "median": 5.397,
+        "p95": 8.589,
+        "min": 4.866,
+        "max": 8.589,
+        "runs": [
+          4.866,
+          5.397,
+          8.589,
+          6.977,
+          5.274
+        ]
+      },
+      "prepare_payouts_ms": {
+        "median": 15.806,
+        "p95": 23.816,
+        "min": 13.758,
+        "max": 23.816,
+        "runs": [
+          13.758,
+          15.963,
+          23.816,
+          15.806,
+          14.719
+        ]
+      },
+      "execute_payouts_ms": {
+        "median": 4.402,
+        "p95": 4.79,
+        "min": 2.748,
+        "max": 4.79,
+        "runs": [
+          2.748,
+          3.124,
+          4.79,
+          4.517,
+          4.402
+        ]
+      },
+      "delist_adjustment_ms": {
+        "median": 2.342,
+        "p95": 4.162,
+        "min": 2.018,
+        "max": 4.162,
+        "runs": [
+          2.062,
+          2.018,
+          2.342,
+          3.085,
+          4.162
+        ]
+      },
+      "concurrent_http_ms": {
+        "median": 40.781,
+        "p95": 97.376,
+        "min": 29.147,
+        "max": 97.376,
+        "runs": [
+          29.147,
+          97.376,
+          38.273,
+          40.781,
+          57.579
+        ]
+      },
+      "invariants_ms": {
+        "median": 5.58,
+        "p95": 8.12,
+        "min": 5.21,
+        "max": 8.12,
+        "runs": [
+          5.21,
+          5.451,
+          6.248,
+          8.12,
+          5.58
+        ]
+      },
+      "replay_ms": {
+        "median": 71.137,
+        "p95": 102.674,
+        "min": 63.806,
+        "max": 102.674,
+        "runs": [
+          73.441,
+          68.44,
+          71.137,
+          102.674,
+          63.806
+        ]
+      },
+      "heap_mb": {
+        "median": 13.072,
+        "p95": 13.072,
+        "min": 13.071,
+        "max": 13.072,
+        "runs": [
+          13.072,
+          13.071,
+          13.072,
+          13.071,
+          13.072
+        ]
+      },
+      "journal_mb": {
+        "median": 0.167,
+        "p95": 0.167,
+        "min": 0.167,
+        "max": 0.167,
+        "runs": [
+          0.167,
+          0.167,
+          0.167,
+          0.167,
+          0.167
+        ]
+      },
+      "journal_records": {
+        "median": 251,
+        "p95": 251,
+        "min": 251,
+        "max": 251,
+        "runs": [
+          251,
+          251,
+          251,
+          251,
+          251
+        ]
+      },
+      "allocations": {
+        "median": 400,
+        "p95": 400,
+        "min": 400,
+        "max": 400,
+        "runs": [
+          400,
+          400,
+          400,
+          400,
+          400
+        ]
+      }
+    },
+    "1000": {
+      "register_producers_ms": {
+        "median": 350.155,
+        "p95": 429.865,
+        "min": 307.085,
+        "max": 429.865,
+        "runs": [
+          429.865,
+          307.085,
+          350.155,
+          348.749,
+          405.948
+        ]
+      },
+      "compute_ms": {
+        "median": 0.578,
+        "p95": 0.871,
+        "min": 0.546,
+        "max": 0.871,
+        "runs": [
+          0.871,
+          0.546,
+          0.578,
+          0.55,
+          0.832
+        ]
+      },
+      "compute_p95_ms": {
+        "median": 1.048,
+        "p95": 1.53,
+        "min": 1.002,
+        "max": 1.53,
+        "runs": [
+          1.53,
+          1.048,
+          1.002,
+          1.041,
+          1.488
+        ]
+      },
+      "settle_and_distribute_ms": {
+        "median": 7.929,
+        "p95": 12.343,
+        "min": 7.389,
+        "max": 12.343,
+        "runs": [
+          12.343,
+          7.433,
+          7.929,
+          7.389,
+          9.546
+        ]
+      },
+      "trade_without_policy_ms": {
+        "median": 1.022,
+        "p95": 1.098,
+        "min": 0.842,
+        "max": 1.098,
+        "runs": [
+          1.022,
+          0.849,
+          1.076,
+          0.842,
+          1.098
+        ]
+      },
+      "revocation_freeze_ms": {
+        "median": 26.849,
+        "p95": 44.576,
+        "min": 25.348,
+        "max": 44.576,
+        "runs": [
+          44.576,
+          26.849,
+          26.427,
+          25.348,
+          29.716
+        ]
+      },
+      "affected_producers_ms": {
+        "median": 6.536,
+        "p95": 7.776,
+        "min": 3.361,
+        "max": 7.776,
+        "runs": [
+          3.361,
+          7.776,
+          6.656,
+          5.555,
+          6.536
+        ]
+      },
+      "statement_ms": {
+        "median": 0.998,
+        "p95": 1.083,
+        "min": 0.933,
+        "max": 1.083,
+        "runs": [
+          0.933,
+          1.064,
+          0.998,
+          0.939,
+          1.083
+        ]
+      },
+      "resume_unfreeze_ms": {
+        "median": 44.292,
+        "p95": 50.715,
+        "min": 42.446,
+        "max": 50.715,
+        "runs": [
+          49.927,
+          42.446,
+          44.292,
+          43.082,
+          50.715
+        ]
+      },
+      "prepare_payouts_ms": {
+        "median": 176.304,
+        "p95": 206.811,
+        "min": 130.151,
+        "max": 206.811,
+        "runs": [
+          206.811,
+          177.642,
+          134.943,
+          130.151,
+          176.304
+        ]
+      },
+      "execute_payouts_ms": {
+        "median": 25.43,
+        "p95": 35.852,
+        "min": 21.083,
+        "max": 35.852,
+        "runs": [
+          35.852,
+          34.075,
+          21.083,
+          21.94,
+          25.43
+        ]
+      },
+      "delist_adjustment_ms": {
+        "median": 12.836,
+        "p95": 30.612,
+        "min": 10.382,
+        "max": 30.612,
+        "runs": [
+          30.612,
+          10.814,
+          17.222,
+          10.382,
+          12.836
+        ]
+      },
+      "concurrent_http_ms": {
+        "median": 54.04,
+        "p95": 103.832,
+        "min": 39.952,
+        "max": 103.832,
+        "runs": [
+          103.832,
+          39.952,
+          73.098,
+          40.751,
+          54.04
+        ]
+      },
+      "invariants_ms": {
+        "median": 49.587,
+        "p95": 86.681,
+        "min": 41.039,
+        "max": 86.681,
+        "runs": [
+          86.681,
+          41.039,
+          49.587,
+          65.137,
+          49.054
+        ]
+      },
+      "replay_ms": {
+        "median": 464.878,
+        "p95": 490.175,
+        "min": 411.06,
+        "max": 490.175,
+        "runs": [
+          464.878,
+          419.839,
+          411.06,
+          490.175,
+          486.92
+        ]
+      },
+      "heap_mb": {
+        "median": 37.533,
+        "p95": 37.537,
+        "min": 37.53,
+        "max": 37.537,
+        "runs": [
+          37.533,
+          37.535,
+          37.53,
+          37.537,
+          37.531
+        ]
+      },
+      "journal_mb": {
+        "median": 1.043,
+        "p95": 1.043,
+        "min": 1.043,
+        "max": 1.043,
+        "runs": [
+          1.043,
+          1.043,
+          1.043,
+          1.043,
+          1.043
+        ]
+      },
+      "journal_records": {
+        "median": 2051,
+        "p95": 2051,
+        "min": 2051,
+        "max": 2051,
+        "runs": [
+          2051,
+          2051,
+          2051,
+          2051,
+          2051
+        ]
+      },
+      "allocations": {
+        "median": 4000,
+        "p95": 4000,
+        "min": 4000,
+        "max": 4000,
+        "runs": [
+          4000,
+          4000,
+          4000,
+          4000,
+          4000
+        ]
+      }
+    },
+    "10000": {
+      "register_producers_ms": {
+        "median": 3068.71,
+        "p95": 3763.578,
+        "min": 2738.089,
+        "max": 3763.578,
+        "runs": [
+          3763.578,
+          3485.072,
+          3068.71,
+          3030.125,
+          2738.089
+        ]
+      },
+      "compute_ms": {
+        "median": 5.06,
+        "p95": 8.032,
+        "min": 4.787,
+        "max": 8.032,
+        "runs": [
+          4.935,
+          5.06,
+          4.787,
+          8.032,
+          5.064
+        ]
+      },
+      "compute_p95_ms": {
+        "median": 8.549,
+        "p95": 11.197,
+        "min": 7.793,
+        "max": 11.197,
+        "runs": [
+          8.549,
+          8.715,
+          7.793,
+          11.197,
+          7.83
+        ]
+      },
+      "settle_and_distribute_ms": {
+        "median": 88.386,
+        "p95": 93.38,
+        "min": 65.14,
+        "max": 93.38,
+        "runs": [
+          90.868,
+          88.386,
+          79.336,
+          93.38,
+          65.14
+        ]
+      },
+      "trade_without_policy_ms": {
+        "median": 0.972,
+        "p95": 1.557,
+        "min": 0.908,
+        "max": 1.557,
+        "runs": [
+          1.557,
+          0.972,
+          0.908,
+          1.084,
+          0.92
+        ]
+      },
+      "revocation_freeze_ms": {
+        "median": 259.275,
+        "p95": 312.22,
+        "min": 232.475,
+        "max": 312.22,
+        "runs": [
+          312.22,
+          246.093,
+          300.193,
+          259.275,
+          232.475
+        ]
+      },
+      "affected_producers_ms": {
+        "median": 26.781,
+        "p95": 43.166,
+        "min": 21.436,
+        "max": 43.166,
+        "runs": [
+          28.7,
+          26.781,
+          22.985,
+          43.166,
+          21.436
+        ]
+      },
+      "statement_ms": {
+        "median": 1.032,
+        "p95": 6.598,
+        "min": 0.836,
+        "max": 6.598,
+        "runs": [
+          1.086,
+          0.836,
+          6.598,
+          1.032,
+          1.018
+        ]
+      },
+      "resume_unfreeze_ms": {
+        "median": 479,
+        "p95": 509.859,
+        "min": 444.982,
+        "max": 509.859,
+        "runs": [
+          499.364,
+          479,
+          509.859,
+          468.148,
+          444.982
+        ]
+      },
+      "prepare_payouts_ms": {
+        "median": 1430.487,
+        "p95": 1541.818,
+        "min": 1320.639,
+        "max": 1541.818,
+        "runs": [
+          1425.575,
+          1443.235,
+          1541.818,
+          1430.487,
+          1320.639
+        ]
+      },
+      "execute_payouts_ms": {
+        "median": 289.77,
+        "p95": 308.056,
+        "min": 249.337,
+        "max": 308.056,
+        "runs": [
+          303.737,
+          249.337,
+          274.829,
+          289.77,
+          308.056
+        ]
+      },
+      "delist_adjustment_ms": {
+        "median": 174.692,
+        "p95": 207.88,
+        "min": 115.697,
+        "max": 207.88,
+        "runs": [
+          174.692,
+          157.136,
+          207.88,
+          182.914,
+          115.697
+        ]
+      },
+      "concurrent_http_ms": {
+        "median": 225.277,
+        "p95": 346.002,
+        "min": 140.275,
+        "max": 346.002,
+        "runs": [
+          140.275,
+          225.277,
+          234.705,
+          346.002,
+          146.076
+        ]
+      },
+      "invariants_ms": {
+        "median": 509.324,
+        "p95": 645.683,
+        "min": 493.492,
+        "max": 645.683,
+        "runs": [
+          493.492,
+          565.305,
+          502.178,
+          645.683,
+          509.324
+        ]
+      },
+      "replay_ms": {
+        "median": 5294.465,
+        "p95": 5766.318,
+        "min": 5016.208,
+        "max": 5766.318,
+        "runs": [
+          5766.318,
+          5294.465,
+          5685.143,
+          5258.177,
+          5016.208
+        ]
+      },
+      "heap_mb": {
+        "median": 280.719,
+        "p95": 280.753,
+        "min": 280.585,
+        "max": 280.753,
+        "runs": [
+          280.719,
+          280.753,
+          280.752,
+          280.606,
+          280.585
+        ]
+      },
+      "journal_mb": {
+        "median": 9.824,
+        "p95": 9.824,
+        "min": 9.824,
+        "max": 9.824,
+        "runs": [
+          9.824,
+          9.824,
+          9.824,
+          9.824,
+          9.824
+        ]
+      },
+      "journal_records": {
+        "median": 20051,
+        "p95": 20051,
+        "min": 20051,
+        "max": 20051,
+        "runs": [
+          20051,
+          20051,
+          20051,
+          20051,
+          20051
+        ]
+      },
+      "allocations": {
+        "median": 40000,
+        "p95": 40000,
+        "min": 40000,
+        "max": 40000,
+        "runs": [
+          40000,
+          40000,
+          40000,
+          40000,
+          40000
+        ]
+      }
+    }
+  },
+  "failed_trials": [],
+  "trials": [
+    {
+      "n_producers": 100,
+      "run": 1,
+      "seed": 820101,
+      "metrics": {
+        "register_producers_ms": 34.682845,
+        "compute_ms": 0.043626,
+        "compute_p95_ms": 0.108654,
+        "settle_and_distribute_ms": 1.351542,
+        "trade_without_policy_ms": 0.561141,
+        "revocation_freeze_ms": 4.135011,
+        "affected_producers_ms": 0.528222,
+        "statement_ms": 0.669923,
+        "resume_unfreeze_ms": 4.865691,
+        "prepare_payouts_ms": 13.757895,
+        "execute_payouts_ms": 2.747963,
+        "delist_adjustment_ms": 2.061779,
+        "concurrent_http_ms": 29.146602,
+        "invariants_ms": 5.209506,
+        "replay_ms": 73.440639,
+        "heap_mb": 13.07208251953125,
+        "journal_mb": 0.16733264923095703,
+        "journal_records": 251,
+        "allocations": 400
+      },
+      "compute_repetitions": 200,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 300
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 100
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 200
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 100
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 100,
+      "run": 2,
+      "seed": 820102,
+      "metrics": {
+        "register_producers_ms": 115.469825,
+        "compute_ms": 0.04599,
+        "compute_p95_ms": 0.139992,
+        "settle_and_distribute_ms": 1.513926,
+        "trade_without_policy_ms": 0.655902,
+        "revocation_freeze_ms": 5.600521,
+        "affected_producers_ms": 0.76416,
+        "statement_ms": 0.686585,
+        "resume_unfreeze_ms": 5.397498,
+        "prepare_payouts_ms": 15.962674,
+        "execute_payouts_ms": 3.124393,
+        "delist_adjustment_ms": 2.017558,
+        "concurrent_http_ms": 97.375937,
+        "invariants_ms": 5.451412,
+        "replay_ms": 68.439783,
+        "heap_mb": 13.070808410644531,
+        "journal_mb": 0.1673297882080078,
+        "journal_records": 251,
+        "allocations": 400
+      },
+      "compute_repetitions": 200,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 300
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 100
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 200
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 100
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 100,
+      "run": 3,
+      "seed": 820103,
+      "metrics": {
+        "register_producers_ms": 106.299272,
+        "compute_ms": 0.047629000000000005,
+        "compute_p95_ms": 0.131016,
+        "settle_and_distribute_ms": 1.873709,
+        "trade_without_policy_ms": 0.843851,
+        "revocation_freeze_ms": 8.25062,
+        "affected_producers_ms": 0.880879,
+        "statement_ms": 1.6793,
+        "resume_unfreeze_ms": 8.589357,
+        "prepare_payouts_ms": 23.816497,
+        "execute_payouts_ms": 4.789994,
+        "delist_adjustment_ms": 2.342118,
+        "concurrent_http_ms": 38.272586,
+        "invariants_ms": 6.248228,
+        "replay_ms": 71.136813,
+        "heap_mb": 13.072067260742188,
+        "journal_mb": 0.1673297882080078,
+        "journal_records": 251,
+        "allocations": 400
+      },
+      "compute_repetitions": 200,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 300
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 100
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 200
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 100
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 100,
+      "run": 4,
+      "seed": 820104,
+      "metrics": {
+        "register_producers_ms": 38.421205,
+        "compute_ms": 0.04634,
+        "compute_p95_ms": 0.10944,
+        "settle_and_distribute_ms": 2.752991,
+        "trade_without_policy_ms": 0.613304,
+        "revocation_freeze_ms": 4.644431,
+        "affected_producers_ms": 0.649852,
+        "statement_ms": 0.777364,
+        "resume_unfreeze_ms": 6.97707,
+        "prepare_payouts_ms": 15.806387,
+        "execute_payouts_ms": 4.517112,
+        "delist_adjustment_ms": 3.085422,
+        "concurrent_http_ms": 40.78099,
+        "invariants_ms": 8.120133,
+        "replay_ms": 102.674328,
+        "heap_mb": 13.071319580078125,
+        "journal_mb": 0.16733360290527344,
+        "journal_records": 251,
+        "allocations": 400
+      },
+      "compute_repetitions": 200,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 300
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 100
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 200
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 100
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 100,
+      "run": 5,
+      "seed": 820105,
+      "metrics": {
+        "register_producers_ms": 33.750443,
+        "compute_ms": 0.045454499999999995,
+        "compute_p95_ms": 0.107791,
+        "settle_and_distribute_ms": 2.056858,
+        "trade_without_policy_ms": 0.593884,
+        "revocation_freeze_ms": 4.378416,
+        "affected_producers_ms": 0.570318,
+        "statement_ms": 0.70335,
+        "resume_unfreeze_ms": 5.274042,
+        "prepare_payouts_ms": 14.71902,
+        "execute_payouts_ms": 4.40233,
+        "delist_adjustment_ms": 4.161857,
+        "concurrent_http_ms": 57.579341,
+        "invariants_ms": 5.580271,
+        "replay_ms": 63.806259,
+        "heap_mb": 13.071662902832031,
+        "journal_mb": 0.16733741760253906,
+        "journal_records": 251,
+        "allocations": 400
+      },
+      "compute_repetitions": 200,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 300
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 100
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 200
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 100
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 1000,
+      "run": 1,
+      "seed": 821001,
+      "metrics": {
+        "register_producers_ms": 429.864531,
+        "compute_ms": 0.8714645000000001,
+        "compute_p95_ms": 1.529572,
+        "settle_and_distribute_ms": 12.342827,
+        "trade_without_policy_ms": 1.022418,
+        "revocation_freeze_ms": 44.576227,
+        "affected_producers_ms": 3.360823,
+        "statement_ms": 0.933084,
+        "resume_unfreeze_ms": 49.926758,
+        "prepare_payouts_ms": 206.810937,
+        "execute_payouts_ms": 35.85197,
+        "delist_adjustment_ms": 30.611676,
+        "concurrent_http_ms": 103.832013,
+        "invariants_ms": 86.681044,
+        "replay_ms": 464.878338,
+        "heap_mb": 37.53264617919922,
+        "journal_mb": 1.043227195739746,
+        "journal_records": 2051,
+        "allocations": 4000
+      },
+      "compute_repetitions": 20,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 3000
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 1000
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 2000
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 1000
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 1000,
+      "run": 2,
+      "seed": 821002,
+      "metrics": {
+        "register_producers_ms": 307.08452,
+        "compute_ms": 0.545559,
+        "compute_p95_ms": 1.047541,
+        "settle_and_distribute_ms": 7.43337,
+        "trade_without_policy_ms": 0.849058,
+        "revocation_freeze_ms": 26.84854,
+        "affected_producers_ms": 7.776253,
+        "statement_ms": 1.064196,
+        "resume_unfreeze_ms": 42.446475,
+        "prepare_payouts_ms": 177.642254,
+        "execute_payouts_ms": 34.07475,
+        "delist_adjustment_ms": 10.814168,
+        "concurrent_http_ms": 39.952341,
+        "invariants_ms": 41.038861,
+        "replay_ms": 419.839273,
+        "heap_mb": 37.53472137451172,
+        "journal_mb": 1.0431833267211914,
+        "journal_records": 2051,
+        "allocations": 4000
+      },
+      "compute_repetitions": 20,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 3000
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 1000
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 2000
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 1000
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 1000,
+      "run": 3,
+      "seed": 821003,
+      "metrics": {
+        "register_producers_ms": 350.155409,
+        "compute_ms": 0.5783320000000001,
+        "compute_p95_ms": 1.002313,
+        "settle_and_distribute_ms": 7.929187,
+        "trade_without_policy_ms": 1.076372,
+        "revocation_freeze_ms": 26.427322,
+        "affected_producers_ms": 6.656481,
+        "statement_ms": 0.998185,
+        "resume_unfreeze_ms": 44.292339,
+        "prepare_payouts_ms": 134.942851,
+        "execute_payouts_ms": 21.083097,
+        "delist_adjustment_ms": 17.222249,
+        "concurrent_http_ms": 73.098162,
+        "invariants_ms": 49.587213,
+        "replay_ms": 411.059513,
+        "heap_mb": 37.52989959716797,
+        "journal_mb": 1.0431833267211914,
+        "journal_records": 2051,
+        "allocations": 4000
+      },
+      "compute_repetitions": 20,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 3000
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 1000
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 2000
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 1000
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 1000,
+      "run": 4,
+      "seed": 821004,
+      "metrics": {
+        "register_producers_ms": 348.749192,
+        "compute_ms": 0.5498585,
+        "compute_p95_ms": 1.040993,
+        "settle_and_distribute_ms": 7.38883,
+        "trade_without_policy_ms": 0.842145,
+        "revocation_freeze_ms": 25.347628,
+        "affected_producers_ms": 5.555488,
+        "statement_ms": 0.939138,
+        "resume_unfreeze_ms": 43.081893,
+        "prepare_payouts_ms": 130.15084,
+        "execute_payouts_ms": 21.940152,
+        "delist_adjustment_ms": 10.381751,
+        "concurrent_http_ms": 40.75051,
+        "invariants_ms": 65.137221,
+        "replay_ms": 490.17484,
+        "heap_mb": 37.53657531738281,
+        "journal_mb": 1.0432100296020508,
+        "journal_records": 2051,
+        "allocations": 4000
+      },
+      "compute_repetitions": 20,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 3000
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 1000
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 2000
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 1000
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 1000,
+      "run": 5,
+      "seed": 821005,
+      "metrics": {
+        "register_producers_ms": 405.947561,
+        "compute_ms": 0.8320434999999999,
+        "compute_p95_ms": 1.488136,
+        "settle_and_distribute_ms": 9.546488,
+        "trade_without_policy_ms": 1.09804,
+        "revocation_freeze_ms": 29.715722,
+        "affected_producers_ms": 6.535617,
+        "statement_ms": 1.082819,
+        "resume_unfreeze_ms": 50.714996,
+        "prepare_payouts_ms": 176.303746,
+        "execute_payouts_ms": 25.430124,
+        "delist_adjustment_ms": 12.836141,
+        "concurrent_http_ms": 54.040093,
+        "invariants_ms": 49.053607,
+        "replay_ms": 486.920073,
+        "heap_mb": 37.53112030029297,
+        "journal_mb": 1.0431976318359375,
+        "journal_records": 2051,
+        "allocations": 4000
+      },
+      "compute_repetitions": 20,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 3000
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 1000
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 2000
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 1000
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 10000,
+      "run": 1,
+      "seed": 830001,
+      "metrics": {
+        "register_producers_ms": 3763.577594,
+        "compute_ms": 4.934535,
+        "compute_p95_ms": 8.549202,
+        "settle_and_distribute_ms": 90.868087,
+        "trade_without_policy_ms": 1.556922,
+        "revocation_freeze_ms": 312.220294,
+        "affected_producers_ms": 28.700393,
+        "statement_ms": 1.08552,
+        "resume_unfreeze_ms": 499.364098,
+        "prepare_payouts_ms": 1425.574729,
+        "execute_payouts_ms": 303.737274,
+        "delist_adjustment_ms": 174.692178,
+        "concurrent_http_ms": 140.274674,
+        "invariants_ms": 493.492185,
+        "replay_ms": 5766.318191,
+        "heap_mb": 280.71934509277344,
+        "journal_mb": 9.824310302734375,
+        "journal_records": 20051,
+        "allocations": 40000
+      },
+      "compute_repetitions": 5,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 30000
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 10000
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 20000
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 10000
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 10000,
+      "run": 2,
+      "seed": 830002,
+      "metrics": {
+        "register_producers_ms": 3485.072168,
+        "compute_ms": 5.059926,
+        "compute_p95_ms": 8.71478,
+        "settle_and_distribute_ms": 88.38555,
+        "trade_without_policy_ms": 0.972383,
+        "revocation_freeze_ms": 246.092922,
+        "affected_producers_ms": 26.780887,
+        "statement_ms": 0.836141,
+        "resume_unfreeze_ms": 479.000071,
+        "prepare_payouts_ms": 1443.234851,
+        "execute_payouts_ms": 249.336664,
+        "delist_adjustment_ms": 157.135973,
+        "concurrent_http_ms": 225.27665,
+        "invariants_ms": 565.304771,
+        "replay_ms": 5294.465087,
+        "heap_mb": 280.7528762817383,
+        "journal_mb": 9.824310302734375,
+        "journal_records": 20051,
+        "allocations": 40000
+      },
+      "compute_repetitions": 5,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 30000
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 10000
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 20000
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 10000
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 10000,
+      "run": 3,
+      "seed": 830003,
+      "metrics": {
+        "register_producers_ms": 3068.710314,
+        "compute_ms": 4.78666,
+        "compute_p95_ms": 7.793264,
+        "settle_and_distribute_ms": 79.336099,
+        "trade_without_policy_ms": 0.908129,
+        "revocation_freeze_ms": 300.193033,
+        "affected_producers_ms": 22.984951,
+        "statement_ms": 6.597572,
+        "resume_unfreeze_ms": 509.85902,
+        "prepare_payouts_ms": 1541.818188,
+        "execute_payouts_ms": 274.829314,
+        "delist_adjustment_ms": 207.879731,
+        "concurrent_http_ms": 234.705056,
+        "invariants_ms": 502.177911,
+        "replay_ms": 5685.143188,
+        "heap_mb": 280.75238037109375,
+        "journal_mb": 9.824310302734375,
+        "journal_records": 20051,
+        "allocations": 40000
+      },
+      "compute_repetitions": 5,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 30000
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 10000
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 20000
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 10000
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 10000,
+      "run": 4,
+      "seed": 830004,
+      "metrics": {
+        "register_producers_ms": 3030.12457,
+        "compute_ms": 8.032059,
+        "compute_p95_ms": 11.197427,
+        "settle_and_distribute_ms": 93.380498,
+        "trade_without_policy_ms": 1.0839,
+        "revocation_freeze_ms": 259.274746,
+        "affected_producers_ms": 43.165917,
+        "statement_ms": 1.031977,
+        "resume_unfreeze_ms": 468.147793,
+        "prepare_payouts_ms": 1430.487203,
+        "execute_payouts_ms": 289.769611,
+        "delist_adjustment_ms": 182.91409,
+        "concurrent_http_ms": 346.002403,
+        "invariants_ms": 645.682704,
+        "replay_ms": 5258.177334,
+        "heap_mb": 280.6059036254883,
+        "journal_mb": 9.824310302734375,
+        "journal_records": 20051,
+        "allocations": 40000
+      },
+      "compute_repetitions": 5,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 30000
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 10000
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 20000
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 10000
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "n_producers": 10000,
+      "run": 5,
+      "seed": 830005,
+      "metrics": {
+        "register_producers_ms": 2738.089339,
+        "compute_ms": 5.063846,
+        "compute_p95_ms": 7.830414,
+        "settle_and_distribute_ms": 65.140346,
+        "trade_without_policy_ms": 0.920175,
+        "revocation_freeze_ms": 232.475272,
+        "affected_producers_ms": 21.436311,
+        "statement_ms": 1.017901,
+        "resume_unfreeze_ms": 444.98219,
+        "prepare_payouts_ms": 1320.638539,
+        "execute_payouts_ms": 308.055824,
+        "delist_adjustment_ms": 115.69653,
+        "concurrent_http_ms": 146.076074,
+        "invariants_ms": 509.324448,
+        "replay_ms": 5016.208369,
+        "heap_mb": 280.5850524902344,
+        "journal_mb": 9.824310302734375,
+        "journal_records": 20051,
+        "allocations": 40000
+      },
+      "compute_repetitions": 5,
+      "gates": [
+        {
+          "name": "runs created",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "conservation per run (exact)",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "every unpaid allocation of the asset frozen",
+          "pass": true,
+          "detail": 30000
+        },
+        {
+          "name": "unrelated asset untouched",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "affected producers identified",
+          "pass": true,
+          "detail": 10000
+        },
+        {
+          "name": "unfrozen after resume",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "payouts created and sent",
+          "pass": true,
+          "detail": 20000
+        },
+        {
+          "name": "delisting adjustment reversed every unpaid allocation",
+          "pass": true,
+          "detail": 10000
+        },
+        {
+          "name": "concurrent requests all answered 200",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "invariants",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "replay reproduces the state",
+          "pass": true,
+          "detail": null
+        }
+      ]
+    }
+  ]
+}

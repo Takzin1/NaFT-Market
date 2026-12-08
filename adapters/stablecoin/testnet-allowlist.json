@@ -1,0 +1,5 @@
+{
+  "schema": "nftm-testnet-token-allowlist/1",
+  "note": "Intentionally empty. An entry may be added only after the chain ID, contract address, decimals, issuer and terms of use were checked against the issuer's current official documentation, with the URL and date recorded. Adding an entry does not enable sending: the testnet adapter contains no RPC or signing code.",
+  "tokens": []
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "nftm-continuum-baseline/1",
+  "recorded_at": "2026-12-06",
+  "purpose": "P82 baseline fixed before Project CONTINUUM (P83-P84). Values measured on the code, not copied from reports.",
+  "source": {"repository": "Takzin1/Natural-Fungible-Token-Market", "branch": "feat/p82-producer-distribution-japan-settlement", "commit": "2ffb0524190a27cba0a3a758061e999188f11969",
+    "stack": ["#3 P81 (76e6617, base main a51566f)", "#4 P81.5 (4646291)", "#5 P82 (2ffb052)"], "all_open_unmerged": true,
+    "ci_pr5": "test (20), test (22), test (24), e2e: success on 2ffb052"},
+  "naft_core": {"repository": "Takzin1/NaFT", "evidence_intelligence_commit": "28c5edcb9b249eb37ac0351dbcaaea22a5259f0b", "pr136": "open, base main (24177fd)", "pr137": "open, base claude/confident-knuth-4zv6wi"},
+  "environment": {"node": "v22.23.4", "python": "3.13.18", "playwright": "1.63.0", "os": "Linux 6.18.44-fc-v1252"},
+  "measured": {"npm_test": {"tests": 117, "pass": 117, "fail": 0, "skipped": 0, "oracle_required": true},
+    "python_oracle_cases": 1503, "http_routes": 65, "routes_with_commands": 30, "public_routes": 11, "service_commands": 32, "web_screens": 9,
+    "browser_e2e_steps": {"p81": 16, "p82": 13, "total": 29}},
+  "known_issues": [
+    "bench:quick B stops with PIN_CONFLICT when ../NaFT is not at 28c5edc (pre-existing; documented in docs/TEST_REPORT.md)",
+    "journal has no snapshot; replay at 10,000 producers took about 5.3 s (docs/P82_BENCHMARK_REPORT.md)",
+    "NaFT analyzeImpact was not faster than full recompile in P81 (2,433 ms vs 2,388 ms median, 1,000 claims)",
+    "market receives claim-level classifications only; node-level control (design D) not implemented in P82",
+    "trusted pins are produced by the same export as the bundle (no independent trust path)"
+  ],
+  "licenses": {"NaFT": "MIT (Copyright (c) 2026 NaFT Project (PoC))", "NaFT-IEEE_Climate_Hackathon_Edition": "MIT (same notice)", "NaFT_BlueCarbon_MRV_Edition": "All rights reserved (public repository)",
+    "NaFT-SAF-Edition": "private repository; no license file", "Natural-Fungible-Token-Market": "no LICENSE file on purpose (public visibility is not an open-source license)", "NaFT-Market": "README only (13 bytes)"}
+}
