@@ -154,6 +154,13 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
     'GET /api/v1/retirement-requests': ctx => ({retirement_requests: market.listRetirementRequests(ctx.auth.actor)}),
     'GET /api/v1/institutional/me': ctx => market.institutionalView(ctx.auth.actor),
     'GET /api/v1/institutional/cases': () => ({cases: [...market.s.complianceCases.values()].reverse()}),
+    'GET /api/v1/institutional/cases/:id': ctx => {
+      const record = market.s.complianceCases.get(ctx.params[0]);
+      ensure(record, 'CASE_NOT_FOUND', 404);
+      return {case: record, risk: market.s.institutionalDecisions.get(record.risk_evaluation_ref) ?? null};
+    },
+    'GET /api/v1/institutional/policies': () => ({activations: [...market.s.institutionalPolicyLog.values()],
+      active_policy_hash: market.activeInstitutionalPolicy(market.clock())?.policy_hash ?? null}),
     'POST /api/v1/institutional/participants/:id/mock-verification': async (ctx, body) => {
       const p = market.s.participants.get(ctx.params[0]);
       ensure(p && p.tenant_id !== ctx.auth.actor.tenant_id, 'PARTICIPANT_NOT_FOUND', 404);

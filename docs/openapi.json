@@ -5006,6 +5006,286 @@
         }
       }
     },
+    "/api/v1/institutional/cases/{id}": {
+      "get": {
+        "summary": "One case and the recorded risk evaluation",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "get_api_v1_institutional_cases_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/policies": {
+      "get": {
+        "summary": "Policy activation history and active policy hash",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "get_api_v1_institutional_policies",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      },
+      "post": {
+        "summary": "Publish a versioned policy",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_policies",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rules": {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "pattern": "^SYN-POLICY-[A-Z0-9][A-Z0-9-]{0,63}$"
+                      },
+                      "risk_classes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 3
+                      },
+                      "max_quantity_atoms": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,23}$"
+                      },
+                      "review_quantity_atoms": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,23}$"
+                      },
+                      "max_frequency": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "max_notional_minor": {
+                        "type": "object",
+                        "properties": {
+                          "SIM-USDC": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          },
+                          "SIM-JPYC": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          },
+                          "SIM-JPY": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          }
+                        },
+                        "required": [
+                          "SIM-USDC",
+                          "SIM-JPYC",
+                          "SIM-JPY"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "review_notional_minor": {
+                        "type": "object",
+                        "properties": {
+                          "SIM-USDC": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          },
+                          "SIM-JPYC": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          },
+                          "SIM-JPY": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          }
+                        },
+                        "required": [
+                          "SIM-USDC",
+                          "SIM-JPYC",
+                          "SIM-JPY"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "reference_deviation_bps": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000
+                      },
+                      "review_score": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "recent_authority_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 604800000
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "risk_classes",
+                      "max_quantity_atoms",
+                      "review_quantity_atoms",
+                      "max_frequency",
+                      "max_notional_minor",
+                      "review_notional_minor",
+                      "reference_deviation_bps",
+                      "review_score",
+                      "recent_authority_ms"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "effective_at_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "rules",
+                  "effective_at_ms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
     "/api/v1/institutional/organizations": {
       "post": {
         "summary": "Register a synthetic organization",
@@ -5258,191 +5538,6 @@
                   "permissions",
                   "expires_at_ms",
                   "reason"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "sandboxSession": []
-          }
-        ],
-        "x-roles": [
-          "MARKET_ADMIN"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Invalid input"
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Role or tenant blocked"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict (state, idempotency or fail-closed rule)"
-          },
-          "422": {
-            "description": "Verification failed"
-          },
-          "429": {
-            "description": "Rate limited"
-          }
-        }
-      }
-    },
-    "/api/v1/institutional/policies": {
-      "post": {
-        "summary": "Publish a versioned policy",
-        "tags": [
-          "Compliance"
-        ],
-        "operationId": "post_api_v1_institutional_policies",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "rules": {
-                    "type": "object",
-                    "properties": {
-                      "version": {
-                        "type": "string",
-                        "pattern": "^SYN-POLICY-[A-Z0-9][A-Z0-9-]{0,63}$"
-                      },
-                      "risk_classes": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": [
-                            "LOW",
-                            "MEDIUM",
-                            "HIGH"
-                          ]
-                        },
-                        "minItems": 1,
-                        "maxItems": 3
-                      },
-                      "max_quantity_atoms": {
-                        "type": "string",
-                        "pattern": "^[1-9][0-9]{0,23}$"
-                      },
-                      "review_quantity_atoms": {
-                        "type": "string",
-                        "pattern": "^[1-9][0-9]{0,23}$"
-                      },
-                      "max_frequency": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 1000
-                      },
-                      "max_notional_minor": {
-                        "type": "object",
-                        "properties": {
-                          "SIM-USDC": {
-                            "type": "string",
-                            "pattern": "^[1-9][0-9]{0,30}$"
-                          },
-                          "SIM-JPYC": {
-                            "type": "string",
-                            "pattern": "^[1-9][0-9]{0,30}$"
-                          },
-                          "SIM-JPY": {
-                            "type": "string",
-                            "pattern": "^[1-9][0-9]{0,30}$"
-                          }
-                        },
-                        "required": [
-                          "SIM-USDC",
-                          "SIM-JPYC",
-                          "SIM-JPY"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "review_notional_minor": {
-                        "type": "object",
-                        "properties": {
-                          "SIM-USDC": {
-                            "type": "string",
-                            "pattern": "^[1-9][0-9]{0,30}$"
-                          },
-                          "SIM-JPYC": {
-                            "type": "string",
-                            "pattern": "^[1-9][0-9]{0,30}$"
-                          },
-                          "SIM-JPY": {
-                            "type": "string",
-                            "pattern": "^[1-9][0-9]{0,30}$"
-                          }
-                        },
-                        "required": [
-                          "SIM-USDC",
-                          "SIM-JPYC",
-                          "SIM-JPY"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "reference_deviation_bps": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 10000
-                      },
-                      "review_score": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 100
-                      },
-                      "recent_authority_ms": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 604800000
-                      }
-                    },
-                    "required": [
-                      "version",
-                      "risk_classes",
-                      "max_quantity_atoms",
-                      "review_quantity_atoms",
-                      "max_frequency",
-                      "max_notional_minor",
-                      "review_notional_minor",
-                      "reference_deviation_bps",
-                      "review_score",
-                      "recent_authority_ms"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "effective_at_ms": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "rules",
-                  "effective_at_ms"
                 ],
                 "additionalProperties": false
               }

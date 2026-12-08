@@ -85,6 +85,12 @@ test('API E2E: mock provider faults, verification signature purpose and webhook 
   assert.equal(bodyResult(await webhook(verificationSigningKey(secret))).status, 'STALE');
   assert.equal(bodyResult(await webhook(verificationSigningKey(secret))).idempotent_replay, true);
   assert.equal(market.participantFor({tenant_id: 'T-FOOD', user_id: 'u-buyer-food'}).checks.KYC.sequence, 2);
+  assert.equal(bodyResult(await mutate(path + '/mock-verification', {...call('FLAG'), sequence: 3}, reviewer)).status, 'APPLIED');
+  const queue = await req('GET', '/api/v1/institutional/cases', undefined, {token: reviewer});
+  assert.equal(queue.json.cases.length, 1);
+  const casePath = '/api/v1/institutional/cases/' + queue.json.cases[0].case_id;
+  assert.equal((await req('GET', casePath, undefined, {token: buyer})).status, 403);
+  assert.equal((await req('GET', casePath, undefined, {token: reviewer})).json.case.participant_id, buyerId);
 });
 
 test('API E2E: strict mode preserves fixed-price buying, board fills and registry-confirmed retirement', async t => {

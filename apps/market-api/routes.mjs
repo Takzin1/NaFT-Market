@@ -99,6 +99,8 @@ export const ROUTES = Object.freeze([
   // Institutional trust and compliance (synthetic only)
   R('GET', '/api/v1/institutional/me', {auth: 'user', summary: 'Own institutional participant record and cases', tag: 'Compliance'}),
   R('GET', '/api/v1/institutional/cases', {auth: 'user', roles: ['RISK_OFFICER'], summary: 'Compliance review queue (risk staff)', tag: 'Compliance'}),
+  R('GET', '/api/v1/institutional/cases/:id', {auth: 'user', roles: ['RISK_OFFICER'], summary: 'One case and the recorded risk evaluation', tag: 'Compliance'}),
+  R('GET', '/api/v1/institutional/policies', {auth: 'user', roles: ['RISK_OFFICER', 'MARKET_ADMIN'], summary: 'Policy activation history and active policy hash', tag: 'Compliance'}),
   ...[
     ['organizations', 'REGISTER_ORGANIZATION', 'Register a synthetic organization'],
     ['participants', 'REGISTER_PARTICIPANT', 'Register an unverified synthetic participant'],
