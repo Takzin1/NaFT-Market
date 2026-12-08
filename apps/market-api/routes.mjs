@@ -9,6 +9,7 @@
  * through MarketService.execute (role check, validation, transaction, audit, journal).
  */
 import {commandSchema} from '../../packages/market-core/market-service.mjs';
+import {commandSecurity} from '../../packages/market-core/institutional-service.mjs';
 import {S} from '../../packages/shared/schema.mjs';
 
 const R = (method, path, spec) => Object.assign({method, path}, spec);
@@ -95,6 +96,33 @@ export const ROUTES = Object.freeze([
   R('GET', '/api/v1/risk/frozen-allocations', {auth: 'user', roles: ['RISK_OFFICER', 'MARKET_ADMIN'], summary: 'Frozen producer allocations by asset, with reasons and resume conditions', tag: 'Risk'}),
   R('GET', '/api/v1/settlement/rails', {auth: 'public', summary: 'Simulated payout rails and their properties (no bank or chain connection)', tag: 'Settlement'}),
   R('GET', '/api/v1/settlement/calendar', {auth: 'public', summary: 'Synthetic business-day calendar (versioned offline data)', tag: 'Settlement', query: ['from', 'days']}),
+  // Institutional trust and compliance (synthetic only)
+  R('GET', '/api/v1/institutional/me', {auth: 'user', summary: 'Own institutional participant record and cases', tag: 'Compliance'}),
+  R('GET', '/api/v1/institutional/cases', {auth: 'user', roles: ['RISK_OFFICER'], summary: 'Compliance review queue (risk staff)', tag: 'Compliance'}),
+  ...[
+    ['organizations', 'REGISTER_ORGANIZATION', 'Register a synthetic organization'],
+    ['participants', 'REGISTER_PARTICIPANT', 'Register an unverified synthetic participant'],
+    ['authority', 'SET_PARTICIPANT_AUTHORITY', 'Delegate or revoke organization authority'],
+    ['policies', 'PUBLISH_INSTITUTIONAL_POLICY', 'Publish a versioned policy'],
+    ['policies/rollback', 'ROLLBACK_INSTITUTIONAL_POLICY', 'Schedule a prior policy version']
+  ].map(([path, command, summary]) => R('POST', '/api/v1/institutional/' + path, {auth: 'user', roles: ['MARKET_ADMIN'], command, summary, tag: 'Compliance'})),
+  ...[
+    ['review', 'START_PARTICIPANT_REVIEW', 'Start a new verification generation'],
+    ['decision', 'DECIDE_PARTICIPANT', 'Record human participant review']
+  ].map(([path, command, summary]) => R('POST', '/api/v1/institutional/participants/:id/' + path,
+    {auth: 'user', roles: ['RISK_OFFICER'], command, param: 'participant_id', summary, tag: 'Compliance'})),
+  R('POST', '/api/v1/institutional/participants/:id/mock-verification', {auth: 'user', roles: ['RISK_OFFICER'],
+    summary: 'Run one synthetic check through the verification adapter', tag: 'Compliance', body: {type: 'object',
+      required: ['kind', 'generation', 'sequence', 'scenario'], properties: {
+        kind: commandSchema('INGEST_VERIFICATION_EVENT').properties.body.properties.kind,
+        generation: {type: 'integer', minimum: 1}, sequence: {type: 'integer', minimum: 1},
+        scenario: {type: 'string', enum: ['CLEAR', 'FLAG', 'OUTAGE', 'TIMEOUT', 'MALFORMED', 'EXPIRED']}
+      }}}),
+  R('POST', '/api/v1/institutional/approvals', {auth: 'user', roles: ['TRADER'], command: 'PROPOSE_INSTITUTIONAL_APPROVAL', summary: 'Propose a command hash for maker-checker approval', tag: 'Compliance'}),
+  R('POST', '/api/v1/institutional/approvals/:id/sign', {auth: 'user', roles: ['TRADER'], command: 'SIGN_INSTITUTIONAL_APPROVAL', param: 'approval_id', summary: 'Approve a command hash as an independent checker', tag: 'Compliance'}),
+  R('POST', '/api/v1/institutional/cases/:id/action', {auth: 'user', roles: ['TRADER', 'RISK_OFFICER'], command: 'ACT_ON_COMPLIANCE_CASE', param: 'case_id', summary: 'Assign, restrict, resolve, escalate, or appeal a case', tag: 'Compliance'}),
+  R('POST', '/api/v1/internal/verification-events', {auth: 'internal', command: 'INGEST_VERIFICATION_EVENT', body: commandSchema('INGEST_VERIFICATION_EVENT').properties.body,
+    summary: 'Mock verification result, signed with the verification-specific HMAC key', tag: 'Internal', internal: true}),
   // Administration
   R('POST', '/api/v1/admin/feeds/fx', {auth: 'user', roles: ['MARKET_ADMIN'], command: 'SET_FX', summary: 'Set the USD/JPY assumption feed', tag: 'Admin'}),
   R('POST', '/api/v1/admin/rfqs/sweep', {auth: 'user', roles: ['MARKET_ADMIN'], command: 'SWEEP_EXPIRED_RFQS', summary: 'Close expired RFQs and quotes and release their reservations', tag: 'Admin'}),
@@ -140,6 +168,7 @@ export function buildOpenApi() {
     const params = [...r.path.matchAll(/:([a-z_]+)/g)].map(m => ({name: m[1], in: 'path', required: true, schema: {type: 'string'}}));
     for (const q of r.query || []) params.push({name: q, in: 'query', required: false, schema: {type: 'string'}});
     if (r.command) params.push({name: 'Idempotency-Key', in: 'header', required: true, schema: {type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$'}});
+    if (r.command && commandSecurity[r.command]?.kind === 'EXPOSURE') params.push({name: 'X-NaFT-Approval', in: 'header', required: false, schema: {type: 'string', pattern: '^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$'}});
     if (r.auth === 'internal') params.push({name: 'X-NFTM-Timestamp', in: 'header', required: true, schema: {type: 'string'}}, {name: 'X-NFTM-Signature', in: 'header', required: true, schema: {type: 'string'}});
     if (params.length) op.parameters = params;
     let body = r.body || (r.command ? commandSchema(r.command) : null);

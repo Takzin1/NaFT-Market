@@ -5,6 +5,10 @@
 import {readFileSync, existsSync} from 'node:fs';
 import {readBundle, readPinsFile} from '../../adapters/naft-core/evidence-bundle.mjs';
 import {readNodeDeltaBundle} from '../../adapters/naft-core/node-delta.mjs';
+import {hashObject} from '../../packages/shared/canonical.mjs';
+import {CHECKS} from '../../packages/participant-trust-engine/trust.mjs';
+import {BASE_POLICY} from '../../packages/participant-trust-engine/policy.mjs';
+import {createMockProviders} from '../../adapters/verification/mock-providers.mjs';
 import {DEFAULT_SANDBOX_FEEDS} from '../../adapters/fx/assumption-fx.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -21,6 +25,8 @@ export const TENANTS = Object.freeze([
 export const USERS = Object.freeze([
   {user_id: 'u-seller-farm', display_name: '出品者：みどり生産者組合', tenant_id: 'T-FARM', roles: ['TRADER', 'SELLER']},
   {user_id: 'u-buyer-food', display_name: '購入者：あおば食品', tenant_id: 'T-FOOD', roles: ['TRADER']},
+  {user_id: 'u-buyer-food-checker', display_name: 'あおば食品の承認担当（合成）', tenant_id: 'T-FOOD', roles: ['TRADER']},
+  {user_id: 'u-risk-appeal', display_name: '再審査担当（合成）', tenant_id: 'T-OPS', roles: ['RISK_OFFICER']},
   {user_id: 'u-buyer-trade', display_name: '購入者：しおかぜ商事', tenant_id: 'T-TRADE', roles: ['TRADER']},
   {user_id: 'u-risk', display_name: 'リスク管理者', tenant_id: 'T-OPS', roles: ['RISK_OFFICER']},
   {user_id: 'u-admin', display_name: '市場管理者', tenant_id: 'T-OPS', roles: ['MARKET_ADMIN']},
@@ -97,4 +103,31 @@ export function seedSandbox(service, {level = 'demo', fixtures = loadNaftFixture
   ex(seller, 'PLACE_ORDER', {asset_id: assets[3].asset_id, side: 'SELL', currency: 'SIM-USDC', price: lots[3].price, quantity: '60'});
   ex(seller, 'PLACE_ORDER', {asset_id: assets[4].asset_id, side: 'SELL', currency: 'SIM-JPYC', price: '3100', quantity: '25'});
   return {assets};
+}
+
+/** Seed synthetic personas through the same review and authority commands used by the API. */
+export async function seedInstitutionalSandbox(market, {approvalCounts = {}} = {}) {
+  const admin = actorOf('u-admin'), reviewer = actorOf('u-risk'), providers = createMockProviders();
+  const source = {...RELAY_ACTOR, user_id: 'internal:verification-mock'};
+  const at = market.clock();
+  let serial = 0;
+  const ex = (actor, type, payload) => market.execute(actor, {type, payload, idempotency_key: 'institutional-seed-' + ++serial}, {at});
+  ex(admin, 'PUBLISH_INSTITUTIONAL_POLICY', {rules: BASE_POLICY, effective_at_ms: at});
+  for (const tenant of ['T-FARM', 'T-FOOD', 'T-TRADE']) {
+    const organization_id = 'SYN-ORG-' + tenant;
+    ex(admin, 'REGISTER_ORGANIZATION', {organization_id, tenant_id: tenant, approval_count: approvalCounts[tenant] ?? 0, quantity_limit_atoms: '100000'});
+    for (const user of USERS.filter(u => u.tenant_id === tenant)) {
+      const participant_id = 'SYN-P-' + user.user_id.toUpperCase();
+      ex(admin, 'REGISTER_PARTICIPANT', {participant_id, organization_id, user_id: user.user_id});
+      ex(admin, 'SET_PARTICIPANT_AUTHORITY', {participant_id, role: 'BOTH', permissions: ['TRADE', 'ISSUE', 'RETIRE', 'PAYOUT'],
+        expires_at_ms: at + 7 * 86400000, reason: 'SYNTHETIC_SCENARIO'});
+      const {generation} = ex(reviewer, 'START_PARTICIPANT_REVIEW', {participant_id, reason: 'SYNTHETIC_SCENARIO'});
+      for (const check of CHECKS) {
+        const body = await providers[check].verify({participant_id, generation, sequence: 1, scenario: 'CLEAR'}, {signal: new AbortController().signal, now: at});
+        ex(source, 'INGEST_VERIFICATION_EVENT', {body});
+      }
+      ex(reviewer, 'DECIDE_PARTICIPANT', {participant_id, action: 'VERIFY', reason: 'SYNTHETIC_SCENARIO',
+        risk_classification: 'LOW', evidence_reference: hashObject(['synthetic-seed', participant_id])});
+    }
+  }
 }

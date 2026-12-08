@@ -9,7 +9,7 @@
  * never a user token.
  */
 import http from 'node:http';
-import {randomBytes} from 'node:crypto';
+import {createHmac, randomBytes} from 'node:crypto';
 import {readFileSync, readdirSync} from 'node:fs';
 import {join, extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -17,6 +17,8 @@ import {ROUTES, buildOpenApi} from './routes.mjs';
 import {USERS, RELAY_ACTOR} from './sandbox-config.mjs';
 import {MarketError, fail, ensure} from '../../packages/shared/errors.mjs';
 import {sha256Hex} from '../../packages/shared/canonical.mjs';
+import {createMockProviders, MOCK_PROVIDER_ID, verifyWithDeadline} from '../../adapters/verification/mock-providers.mjs';
+import {commandSchema} from '../../packages/market-core/market-service.mjs';
 import {validate} from '../../packages/shared/schema.mjs';
 import {signBody, SIGNATURE_BOUNDARY} from '../../packages/evidence-gateway/signed-transport.mjs';
 import {verifyEventSignature, signEvent} from '../../packages/risk-engine/risk.mjs';
@@ -34,8 +36,11 @@ const SECURITY_HEADERS = {
 };
 const SANDBOX_HEADER = {'x-nftm-sandbox': 'research-sandbox; synthetic-assets; simulated-settlement; no-real-value'};
 
-export function createMarketApp({market, bundle, nodeDelta = null, research = null, evidenceSigner = null, internalSecret, clock = () => Date.now(), rateLimit = {capacity: 120, refill_per_sec: 40}, sessionTtlMs = 8 * 3600 * 1000, maxBodyBytes = 4 * 1024 * 1024} = {}) {
+export const verificationSigningKey = secret => createHmac('sha256', secret).update('naft:mock-verification:v1').digest('hex');
+
+export function createMarketApp({market, bundle, nodeDelta = null, research = null, evidenceSigner = null, internalSecret, clock = () => Date.now(), rateLimit = {capacity: 120, refill_per_sec: 40}, sessionTtlMs = 8 * 3600 * 1000, maxBodyBytes = 4 * 1024 * 1024, verificationProviders = createMockProviders(), verificationTimeoutMs = 1000} = {}) {
   ensure(typeof internalSecret === 'string' && internalSecret.length >= 32, 'INTERNAL_EVENT_SECRET_NOT_CONFIGURED', 500);
+  const verificationSecret = verificationSigningKey(internalSecret);
   const sessions = new Map(), buckets = new Map(), openapi = buildOpenApi();
   const staticFiles = new Map(readdirSync(WEB_DIR).filter(f => MIME[extname(f)]).map(f => ['/' + f, join(WEB_DIR, f)]));
   staticFiles.set('/', join(WEB_DIR, 'index.html'));
@@ -92,11 +97,14 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
 
   /** Shared by the HTTP internal endpoint and the admin relay: same verification either way. */
   function ingestSigned({timestamp_ms, signature, body}, command = 'INGEST_IMPACT_EVENT') {
-    verifyEventSignature(internalSecret, {timestamp_ms, signature, body}, clock());
+    const verification = command === 'INGEST_VERIFICATION_EVENT';
+    verifyEventSignature(verification ? verificationSecret : internalSecret, {timestamp_ms, signature, body}, clock());
     ensure(body && typeof body.event_id === 'string', 'INVALID_INPUT:event.event_id:REQUIRED', 400);
-    const prefix = {INGEST_IMPACT_EVENT: 'evt-', INGEST_NODE_DELTA_EVENT: 'nde-', INGEST_REGISTRY_EVENT: 'reg-'}[command];
+    const prefix = {INGEST_IMPACT_EVENT: 'evt-', INGEST_NODE_DELTA_EVENT: 'nde-', INGEST_REGISTRY_EVENT: 'reg-', INGEST_VERIFICATION_EVENT: 'ver-'}[command];
     ensure(prefix, 'UNKNOWN_INTERNAL_COMMAND', 500);
-    return market.execute(RELAY_ACTOR, {type: command, payload: {body}, idempotency_key: prefix + sha256Hex(body.event_id).slice(0, 40)});
+    if (verification) validate(commandSchema(command).properties.body, body, 'body');
+    const actor = verification ? {...RELAY_ACTOR, user_id: 'internal:verification-mock'} : RELAY_ACTOR;
+    return market.execute(actor, {type: command, payload: {body}, idempotency_key: prefix + sha256Hex(body.event_id).slice(0, 40)});
   }
   function nextSequence() {
     const src = market.s.sources.get('naft-core:Takzin1/NaFT');
@@ -144,6 +152,23 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
     'GET /api/v1/market/listings': ctx => ({listings: market.listListings({asset_id: ctx.query.get('asset_id') || undefined}), note: 'Sandbox listings of synthetic assets; not offers of certified credits.'}),
     'GET /api/v1/rfqs': ctx => ({rfqs: market.listRfqs(ctx.auth.actor)}),
     'GET /api/v1/retirement-requests': ctx => ({retirement_requests: market.listRetirementRequests(ctx.auth.actor)}),
+    'GET /api/v1/institutional/me': ctx => market.institutionalView(ctx.auth.actor),
+    'GET /api/v1/institutional/cases': () => ({cases: [...market.s.complianceCases.values()].reverse()}),
+    'POST /api/v1/institutional/participants/:id/mock-verification': async (ctx, body) => {
+      const p = market.s.participants.get(ctx.params[0]);
+      ensure(p && p.tenant_id !== ctx.auth.actor.tenant_id, 'PARTICIPANT_NOT_FOUND', 404);
+      ensure(body.generation === p.generation, 'VERIFICATION_GENERATION_UNKNOWN', 409);
+      const provider = verificationProviders[body.kind];
+      ensure(provider, 'VERIFICATION_PROVIDER_NOT_CONFIGURED', 503);
+      const event = await verifyWithDeadline(provider, {...body, participant_id: p.participant_id}, clock(), verificationTimeoutMs);
+      ensure(event?.kind === body.kind && event.provider_id === MOCK_PROVIDER_ID && event.participant_id === p.participant_id
+        && event.generation === body.generation && event.sequence === body.sequence, 'VERIFICATION_PROVIDER_RESPONSE_INVALID', 502);
+      try { validate(commandSchema('INGEST_VERIFICATION_EVENT').properties.body, event, 'body'); }
+      catch { fail('VERIFICATION_PROVIDER_RESPONSE_INVALID', 502); }
+      ensure(sessions.get(ctx.auth.token)?.expires_at >= clock(), 'UNAUTHENTICATED', 401);
+      const ts = clock();
+      return {result: ingestSigned({timestamp_ms: ts, signature: signEvent(verificationSecret, ts, event), body: event}, 'INGEST_VERIFICATION_EVENT')};
+    },
     'GET /api/v1/audit/export': () => market.auditExport(),
     'POST /api/v1/admin/registry/mock-retirement-decision': (ctx, body) => {
       const event = mockRetirementDecision(body.request_id, body.decision, body.reason), ts = clock();
@@ -209,7 +234,8 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
     }
     const match = compiled.find(c => c.route.method === req.method && c.re.test(path));
     if (!match) return send(res, compiled.some(c => c.re.test(path)) ? 405 : 404, {error: {code: compiled.some(c => c.re.test(path)) ? 'METHOD_NOT_ALLOWED' : 'ROUTE_NOT_FOUND'}});
-    const r = match.route, params = match.re.exec(path).slice(1), auth = authenticate(req);
+    const r = match.route, params = match.re.exec(path).slice(1);
+    let auth = authenticate(req);
     if (limited(auth ? 'tok:' + auth.token : 'ip:' + req.socket.remoteAddress)) return send(res, 429, {error: {code: 'RATE_LIMITED'}}, {'retry-after': '1'});
     try {
       if (r.auth === 'user' && !auth) fail('UNAUTHENTICATED', 401);
@@ -220,6 +246,11 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
         const origin = req.headers.origin;
         if (origin !== undefined && origin !== 'http://' + host) fail('CROSS_ORIGIN_MUTATION_REFUSED', 403);
         body = await readBody(req);
+        if (r.auth === 'user') {
+          auth = authenticate(req);
+          if (!auth) fail('UNAUTHENTICATED', 401);
+          if (r.roles && !r.roles.some(role => auth.actor.roles.includes(role))) fail('ROLE_BLOCKED', 403);
+        }
         if (!body || typeof body !== 'object' || Array.isArray(body)) fail('JSON_OBJECT_BODY_REQUIRED', 400);
       }
       if (r.auth === 'internal') {
@@ -239,11 +270,24 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
           ensure(p, 'BUNDLE_PACKAGE_NOT_FOUND', 404);
           payload = {kind: 'NAFT_COMPILER_PACKAGE', envelope: p.envelope, source_repository: bundle.source_repository, source_commit: bundle.source_commit};
         }
-        return send(res, 200, {result: market.execute(auth.actor, {type: r.command, payload, idempotency_key: key})});
+        return send(res, 200, {result: market.execute(auth.actor, {type: r.command, payload, idempotency_key: key,
+          approval_id: req.headers['x-naft-approval']})});
       }
-      return send(res, 200, HANDLERS[r.method + ' ' + r.path](ctx, body));
+      return send(res, 200, await HANDLERS[r.method + ' ' + r.path](ctx, body));
     } catch (error) { return sendError(res, error); }
   }
   const server = http.createServer((req, res) => { handle(req, res).catch(error => sendError(res, error)); });
+  let maintenance;
+  server.on('listening', () => {
+    maintenance = setInterval(() => {
+      if (market.journal.status().writable) {
+        try { market.runMaintenance(); } catch (error) {
+          console.error('Market maintenance failed:', error.code ?? error.message);
+        }
+      }
+    }, 250);
+    maintenance.unref();
+  });
+  server.on('close', () => clearInterval(maintenance));
   return {server, sessions, relayBundleEvent, relayNodeDelta, ingestSigned};
 }

@@ -18,8 +18,10 @@ test('OpenAPI is generated from the same route table the server uses', async () 
       '/api/v1/portfolio', '/api/v1/wallet/balance', '/api/v1/settlements/simulate', '/api/v1/settlements/{id}', '/api/v1/evidence/import', '/api/v1/evidence/{id}', '/api/v1/internal/impact-events',
       '/api/v1/risk/alerts', '/api/v1/retirements/simulate', '/api/v1/audit/events']) assert.ok(spec.paths[required], required);
     const commandsWithRoutes = new Set(ROUTES.filter(r => r.command).map(r => r.command));
-    assert.deepEqual(COMMAND_NAMES.filter(c => !commandsWithRoutes.has(c) && c !== 'PIN_EVIDENCE' && c !== 'SOURCE_HEARTBEAT' && c !== 'RECORD_CHECKPOINT'), [], 'every user command reachable over HTTP');
+    const expectedInternalOnly = ['MAINTAIN_MARKET', 'PIN_EVIDENCE', 'RECORD_CHECKPOINT', 'SOURCE_HEARTBEAT'];
+    assert.deepEqual(COMMAND_NAMES.filter(c => !commandsWithRoutes.has(c)).sort(), expectedInternalOnly, 'every user command reachable over HTTP');
     assert.ok(COMMAND_NAMES.includes('RECORD_CHECKPOINT') && !commandsWithRoutes.has('RECORD_CHECKPOINT'), 'checkpoints are recorded by the process only, never over HTTP');
+    assert.ok(!commandsWithRoutes.has('MAINTAIN_MARKET'), 'automatic maintenance is process-only');
     assert.ok(!JSON.stringify(spec).toLowerCase().includes('production'), 'no production endpoint');
   } finally { await t.close(); }
 });

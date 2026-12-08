@@ -543,6 +543,15 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
             }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
           }
         ],
         "requestBody": {
@@ -642,6 +651,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -829,6 +847,15 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
             }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
           }
         ],
         "requestBody": {
@@ -906,6 +933,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -1058,6 +1094,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -1216,6 +1261,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -1441,6 +1495,15 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
             }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
           }
         ],
         "requestBody": {
@@ -1524,6 +1587,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -1722,6 +1794,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -1941,6 +2022,15 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
             }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
           }
         ],
         "requestBody": {
@@ -2121,6 +2211,15 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
             }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
           }
         ],
         "requestBody": {
@@ -2272,6 +2371,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -3287,6 +3395,15 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
             }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
           }
         ],
         "requestBody": {
@@ -3516,6 +3633,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -3757,6 +3883,15 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
             }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
           }
         ],
         "requestBody": {
@@ -3839,6 +3974,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -4015,6 +4159,15 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
             }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
           }
         ],
         "requestBody": {
@@ -4089,6 +4242,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -4227,6 +4389,15 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
             }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
           }
         ],
         "requestBody": {
@@ -4302,6 +4473,15 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
             }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
           }
         ],
         "requestBody": {
@@ -4375,6 +4555,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
             }
           }
         ],
@@ -4706,6 +4895,1407 @@
           }
         ],
         "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/me": {
+      "get": {
+        "summary": "Own institutional participant record and cases",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "get_api_v1_institutional_me",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/cases": {
+      "get": {
+        "summary": "Compliance review queue (risk staff)",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "get_api_v1_institutional_cases",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/organizations": {
+      "post": {
+        "summary": "Register a synthetic organization",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_organizations",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "pattern": "^SYN-ORG-[A-Z0-9][A-Z0-9-]{0,63}$"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,79}$"
+                  },
+                  "approval_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "quantity_limit_atoms": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,23}$"
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "tenant_id",
+                  "approval_count",
+                  "quantity_limit_atoms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/participants": {
+      "post": {
+        "summary": "Register an unverified synthetic participant",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_participants",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "participant_id": {
+                    "type": "string",
+                    "pattern": "^SYN-P-[A-Z0-9][A-Z0-9-]{0,63}$"
+                  },
+                  "organization_id": {
+                    "type": "string",
+                    "pattern": "^SYN-ORG-[A-Z0-9][A-Z0-9-]{0,63}$"
+                  },
+                  "user_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,79}$"
+                  }
+                },
+                "required": [
+                  "participant_id",
+                  "organization_id",
+                  "user_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/authority": {
+      "post": {
+        "summary": "Delegate or revoke organization authority",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_authority",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "participant_id": {
+                    "type": "string",
+                    "pattern": "^SYN-P-[A-Z0-9][A-Z0-9-]{0,63}$"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "MAKER",
+                      "CHECKER",
+                      "BOTH",
+                      "REVOKED"
+                    ]
+                  },
+                  "permissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "TRADE",
+                        "RETIRE",
+                        "ISSUE",
+                        "PAYOUT"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "expires_at_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "ONBOARDING",
+                      "REVIEW_COMPLETE",
+                      "SIGNAL_REVIEW",
+                      "PERIODIC_REVIEW",
+                      "POLICY_BREACH",
+                      "DOCUMENT_EXPIRY",
+                      "APPEAL",
+                      "AUTHORITY_WITHDRAWN",
+                      "SYNTHETIC_SCENARIO"
+                    ]
+                  }
+                },
+                "required": [
+                  "participant_id",
+                  "role",
+                  "permissions",
+                  "expires_at_ms",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/policies": {
+      "post": {
+        "summary": "Publish a versioned policy",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_policies",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rules": {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "pattern": "^SYN-POLICY-[A-Z0-9][A-Z0-9-]{0,63}$"
+                      },
+                      "risk_classes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 3
+                      },
+                      "max_quantity_atoms": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,23}$"
+                      },
+                      "review_quantity_atoms": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,23}$"
+                      },
+                      "max_frequency": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "max_notional_minor": {
+                        "type": "object",
+                        "properties": {
+                          "SIM-USDC": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          },
+                          "SIM-JPYC": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          },
+                          "SIM-JPY": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          }
+                        },
+                        "required": [
+                          "SIM-USDC",
+                          "SIM-JPYC",
+                          "SIM-JPY"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "review_notional_minor": {
+                        "type": "object",
+                        "properties": {
+                          "SIM-USDC": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          },
+                          "SIM-JPYC": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          },
+                          "SIM-JPY": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,30}$"
+                          }
+                        },
+                        "required": [
+                          "SIM-USDC",
+                          "SIM-JPYC",
+                          "SIM-JPY"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "reference_deviation_bps": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000
+                      },
+                      "review_score": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "recent_authority_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 604800000
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "risk_classes",
+                      "max_quantity_atoms",
+                      "review_quantity_atoms",
+                      "max_frequency",
+                      "max_notional_minor",
+                      "review_notional_minor",
+                      "reference_deviation_bps",
+                      "review_score",
+                      "recent_authority_ms"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "effective_at_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "rules",
+                  "effective_at_ms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/policies/rollback": {
+      "post": {
+        "summary": "Schedule a prior policy version",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_policies_rollback",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "pattern": "^SYN-POLICY-[A-Z0-9][A-Z0-9-]{0,63}$"
+                  },
+                  "effective_at_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "ONBOARDING",
+                      "REVIEW_COMPLETE",
+                      "SIGNAL_REVIEW",
+                      "PERIODIC_REVIEW",
+                      "POLICY_BREACH",
+                      "DOCUMENT_EXPIRY",
+                      "APPEAL",
+                      "AUTHORITY_WITHDRAWN",
+                      "SYNTHETIC_SCENARIO"
+                    ]
+                  }
+                },
+                "required": [
+                  "version",
+                  "effective_at_ms",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/participants/{id}/review": {
+      "post": {
+        "summary": "Start a new verification generation",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_participants_id_review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "ONBOARDING",
+                      "REVIEW_COMPLETE",
+                      "SIGNAL_REVIEW",
+                      "PERIODIC_REVIEW",
+                      "POLICY_BREACH",
+                      "DOCUMENT_EXPIRY",
+                      "APPEAL",
+                      "AUTHORITY_WITHDRAWN",
+                      "SYNTHETIC_SCENARIO"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/participants/{id}/decision": {
+      "post": {
+        "summary": "Record human participant review",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_participants_id_decision",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "VERIFY",
+                      "RESTRICT",
+                      "RELEASE",
+                      "REJECT",
+                      "REVOKE"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "ONBOARDING",
+                      "REVIEW_COMPLETE",
+                      "SIGNAL_REVIEW",
+                      "PERIODIC_REVIEW",
+                      "POLICY_BREACH",
+                      "DOCUMENT_EXPIRY",
+                      "APPEAL",
+                      "AUTHORITY_WITHDRAWN",
+                      "SYNTHETIC_SCENARIO"
+                    ]
+                  },
+                  "evidence_reference": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "risk_classification": {
+                    "type": "string",
+                    "enum": [
+                      "LOW",
+                      "MEDIUM",
+                      "HIGH"
+                    ]
+                  }
+                },
+                "required": [
+                  "action",
+                  "reason",
+                  "evidence_reference",
+                  "risk_classification"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/participants/{id}/mock-verification": {
+      "post": {
+        "summary": "Run one synthetic check through the verification adapter",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_participants_id_mock_verification",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "generation",
+                  "sequence",
+                  "scenario"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "KYC",
+                      "KYB",
+                      "AML",
+                      "SANCTIONS",
+                      "PEP",
+                      "BENEFICIAL_OWNERSHIP"
+                    ]
+                  },
+                  "generation": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sequence": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "scenario": {
+                    "type": "string",
+                    "enum": [
+                      "CLEAR",
+                      "FLAG",
+                      "OUTAGE",
+                      "TIMEOUT",
+                      "MALFORMED",
+                      "EXPIRED"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/approvals": {
+      "post": {
+        "summary": "Propose a command hash for maker-checker approval",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_approvals",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "approval_id": {
+                    "type": "string",
+                    "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+                  },
+                  "command_type": {
+                    "type": "string",
+                    "enum": [
+                      "PLACE_ORDER",
+                      "BUY_LISTING",
+                      "CREATE_RFQ",
+                      "RESPOND_RFQ",
+                      "ACCEPT_RFQ_RESPONSE",
+                      "RETIRE",
+                      "REQUEST_RETIREMENT"
+                    ]
+                  },
+                  "command_hash": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "expires_at_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "approval_id",
+                  "command_type",
+                  "command_hash",
+                  "expires_at_ms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "TRADER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/approvals/{id}/sign": {
+      "post": {
+        "summary": "Approve a command hash as an independent checker",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_approvals_id_sign",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "TRADER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/institutional/cases/{id}/action": {
+      "post": {
+        "summary": "Assign, restrict, resolve, escalate, or appeal a case",
+        "tags": [
+          "Compliance"
+        ],
+        "operationId": "post_api_v1_institutional_cases_id_action",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "ASSIGN",
+                      "ESCALATE",
+                      "RESTRICT",
+                      "CLEAR",
+                      "UPHOLD",
+                      "APPEAL",
+                      "ADD_EVIDENCE"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "ONBOARDING",
+                      "REVIEW_COMPLETE",
+                      "SIGNAL_REVIEW",
+                      "PERIODIC_REVIEW",
+                      "POLICY_BREACH",
+                      "DOCUMENT_EXPIRY",
+                      "APPEAL",
+                      "AUTHORITY_WITHDRAWN",
+                      "SYNTHETIC_SCENARIO"
+                    ]
+                  },
+                  "evidence_reference": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "restriction_expires_at_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "action",
+                  "reason",
+                  "evidence_reference"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "TRADER",
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/internal/verification-events": {
+      "post": {
+        "summary": "Mock verification result, signed with the verification-specific HMAC key",
+        "tags": [
+          "Internal"
+        ],
+        "operationId": "post_api_v1_internal_verification_events",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NFTM-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-NFTM-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^SYN-VER-[A-Z0-9][A-Z0-9-]{0,63}$"
+                  },
+                  "provider_id": {
+                    "type": "string",
+                    "enum": [
+                      "SYN-MOCK-V1"
+                    ]
+                  },
+                  "participant_id": {
+                    "type": "string",
+                    "pattern": "^SYN-P-[A-Z0-9][A-Z0-9-]{0,63}$"
+                  },
+                  "generation": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "sequence": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "KYC",
+                      "KYB",
+                      "AML",
+                      "SANCTIONS",
+                      "PEP",
+                      "BENEFICIAL_OWNERSHIP"
+                    ]
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "CLEAR",
+                      "REVIEW",
+                      "ADVERSE"
+                    ]
+                  },
+                  "evidence_reference": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "expires_at_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "event_id",
+                  "provider_id",
+                  "participant_id",
+                  "generation",
+                  "sequence",
+                  "kind",
+                  "outcome",
+                  "evidence_reference",
+                  "expires_at_ms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "internalHmac": []
+          }
+        ],
+        "x-internal": true,
         "responses": {
           "200": {
             "description": "OK"

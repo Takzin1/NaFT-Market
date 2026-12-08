@@ -15,6 +15,8 @@
  * right before the fill, and again by every settlement attempt. A quote made under an earlier
  * eligibility epoch is refused, like an expired one.
  */
+import {DeadlineIndex} from './deadline-index.mjs';
+import {Tx} from './transaction.mjs';
 import {fail, ensure} from '../shared/errors.mjs';
 import {makeId} from '../shared/ids.mjs';
 import {hashObject} from '../shared/canonical.mjs';
@@ -32,13 +34,6 @@ export const RFQ_LIMITS = Object.freeze({min_ttl_ms: 60 * 1000, max_ttl_ms: 7 * 
 export function exchangeState() { return {rfqs: new Map(), rfqResponses: new Map(), retirementRequests: new Map(), registryEvents: new Map()}; }
 export const EXCHANGE_COUNTERS = Object.freeze({rfq: 0, rfq_response: 0, retirement_request: 0});
 
-/**
- * Listing id -> order id. Derived from the orders, kept outside the state (not hashed, not snapshotted),
- * one cache per orders Map so a recovered or replayed state starts with its own. A hit is re-checked
- * against the order, and a miss rescans, so a stale entry is never used.
- */
-const listingCache = new WeakMap();
-
 export const exchangeMethods = {
   /** Checks shared by every way of buying: market open, asset tradable now, pricing healthy. */
   assertCanTrade(asset, currency, now) {
@@ -54,7 +49,7 @@ export const exchangeMethods = {
     const id = makeId('order_id', this.next(tx, 'order')), seq = this.next(tx, 'orderSeq');
     try { this.s.ledger.transfer(tx, {at: iso(now), ref: id, memo: 'reserve funds for ' + venue.toLowerCase() + ' purchase', from: ACCOUNTS.available(actor.tenant_id), to: ACCOUNTS.reserved(actor.tenant_id), instrument: maker.currency, amount: reserved}); }
     catch (e) { if (e.code === 'INSUFFICIENT_BALANCE') fail('INSUFFICIENT_FUNDS', 409); throw e; }
-    tx.put(this.s.orders, id, {order_id: id, listing_id: null, asset_id: asset.asset_id, currency: maker.currency, side: 'BUY', price, quantity, remaining: quantity, tenant: actor.tenant_id, user_id: actor.user_id,
+    this.addOrder(tx, {order_id: id, listing_id: null, asset_id: asset.asset_id, currency: maker.currency, side: 'BUY', price, quantity, remaining: quantity, tenant: actor.tenant_id, user_id: actor.user_id,
       seq, status: 'OPEN', cancel_reason: null, created_at_ms: now, reserved, spent: 0n, cum_notional: 0n, fees_charged: 0n, trade_ids: [], asset_epoch: this.epochOf(asset.asset_id), venue});
     const trade = this.applyFill(tx, asset, id, {maker_order_id: maker.order_id, price, quantity}, now);
     return {order_id: id, trade};
@@ -62,14 +57,8 @@ export const exchangeMethods = {
 
   // ------------------------------------------------------------------ fixed price
   orderOfListing(listingId) {
-    let cache = listingCache.get(this.s.orders);
-    if (!cache) { cache = new Map(); listingCache.set(this.s.orders, cache); }
-    const hit = cache.get(listingId), o = hit && this.s.orders.get(hit);
-    if (o && o.listing_id === listingId) return o;
-    cache.clear();
-    for (const x of this.s.orders.values()) if (x.listing_id) cache.set(x.listing_id, x.order_id);
-    const again = cache.get(listingId);
-    return again ? this.s.orders.get(again) : null;
+    const orderId = this.orderIndexes.listings.get(listingId);
+    return orderId ? this.s.orders.get(orderId) : null;
   },
   buyListing(tx, actor, p, now) {
     const maker = this.orderOfListing(p.listing_id);
@@ -81,7 +70,6 @@ export const exchangeMethods = {
     ensure(qty > 0n && qty <= maker.remaining, 'QUANTITY_EXCEEDS_LISTING', 409);
     if (!asset.divisible) ensure(qty === maker.remaining, 'INDIVISIBLE_LOT_REQUIRES_FULL_QUANTITY', 409);
     this.assertCanTrade(asset, maker.currency, now);
-    this.assertParticipant?.(actor, 'TRADE', now);
     const {order_id, trade} = this.takeAgainst(tx, actor, asset, maker, qty, 'LISTING', now);
     return {subject: order_id, listing_id: p.listing_id, trade, venue: 'FIXED_PRICE', audit_summary: {asset_id: asset.asset_id, listing_id: p.listing_id, quantity: p.quantity}};
   },
@@ -95,11 +83,11 @@ export const exchangeMethods = {
     const invited = p.invited_tenants ? [...new Set(p.invited_tenants)].sort() : null;
     if (invited) for (const t of invited) { ensure(this.tenants.has(t), 'UNKNOWN_TENANT', 404); ensure(t !== actor.tenant_id, 'SELF_TRADE_PREVENTED', 409); }
     this.assertCanTrade(asset, p.currency, now);
-    this.assertParticipant?.(actor, 'TRADE', now);
     const id = makeId('rfq_id', this.next(tx, 'rfq'));
     tx.put(this.s.rfqs, id, {rfq_id: id, asset_id: asset.asset_id, currency: p.currency, quantity: qty, buyer_tenant: actor.tenant_id, buyer_user: actor.user_id,
       invited_tenants: invited, mode: invited && invited.length === 1 ? 'BILATERAL' : 'RFQ', status: 'OPEN', created_at_ms: now, expires_at_ms: now + p.expires_in_ms,
       note: p.note || null, response_ids: [], accepted_response_id: null, closed_at_ms: null, close_reason: null});
+    this.rfqExpiry.requests.update(tx, id, now + p.expires_in_ms + 1);
     return {subject: id, rfq: this.rfqView(this.s.rfqs.get(id), actor), audit_summary: {asset_id: asset.asset_id, mode: invited && invited.length === 1 ? 'BILATERAL' : 'RFQ'}};
   },
   respondRfq(tx, actor, p, now) {
@@ -113,29 +101,33 @@ export const exchangeMethods = {
     if (!asset.divisible) ensure(rfq.quantity === BigInt(asset.quantity_total) - BigInt(asset.retired_quantity), 'INDIVISIBLE_LOT_REQUIRES_FULL_QUANTITY', 409);
     const validUntil = Math.min(rfq.expires_at_ms, now + p.valid_for_ms);
     this.assertCanTrade(asset, rfq.currency, now);
-    this.assertParticipant?.(actor, 'TRADE', now);
+    if (this.executionVersion === 2) this.assertParticipant({tenant_id: rfq.buyer_tenant, user_id: rfq.buyer_user}, 'TRADE', now);
     // Firm quote: the units leave the seller's available balance now (no double commitment).
     const orderId = makeId('order_id', this.next(tx, 'order')), seq = this.next(tx, 'orderSeq');
     try { this.s.ledger.transfer(tx, {at: iso(now), ref: orderId, memo: 'reserve asset for rfq response', from: ACCOUNTS.available(actor.tenant_id), to: ACCOUNTS.reserved(actor.tenant_id), instrument: 'ASSET:' + asset.asset_id, amount: rfq.quantity}); }
     catch (e) { if (e.code === 'INSUFFICIENT_BALANCE') fail('INSUFFICIENT_ASSET_BALANCE', 409); throw e; }
-    tx.put(this.s.orders, orderId, {order_id: orderId, listing_id: null, asset_id: asset.asset_id, currency: rfq.currency, side: 'SELL', price, quantity: rfq.quantity, remaining: rfq.quantity,
+    this.addOrder(tx, {order_id: orderId, listing_id: null, asset_id: asset.asset_id, currency: rfq.currency, side: 'SELL', price, quantity: rfq.quantity, remaining: rfq.quantity,
       tenant: actor.tenant_id, user_id: actor.user_id, seq, status: 'OPEN', cancel_reason: null, created_at_ms: now, reserved: rfq.quantity, spent: 0n, cum_notional: 0n, fees_charged: 0n, trade_ids: [],
       asset_epoch: this.epochOf(asset.asset_id), venue: 'RFQ'});
     const id = makeId('rfq_response_id', this.next(tx, 'rfq_response'));
     tx.put(this.s.rfqResponses, id, {response_id: id, rfq_id: rfq.rfq_id, seller_tenant: actor.tenant_id, seller_user: actor.user_id, price, order_id: orderId, status: 'OPEN',
       created_at_ms: now, valid_until_ms: validUntil, asset_epoch: this.epochOf(asset.asset_id), closed_reason: null});
+    this.rfqExpiry.responses.update(tx, id, validUntil + 1);
     tx.update(this.s.rfqs, rfq.rfq_id, {response_ids: rfq.response_ids.concat([id])});
     return {subject: id, response: this.rfqResponseView(this.s.rfqResponses.get(id), actor), audit_summary: {rfq_id: rfq.rfq_id, asset_id: asset.asset_id}};
   },
   /** Close one open response and release its reserved units. */
   closeRfqResponse(tx, responseId, status, reason, now) {
     const r = this.s.rfqResponses.get(responseId);
-    if (r.status !== 'OPEN') return;
+    if (!r || r.status !== 'OPEN') return;
+    this.rfqExpiry.responses.remove(tx, responseId);
     if (live(this.s.orders.get(r.order_id))) this.closeOrder(tx, r.order_id, 'CANCELLED', 'RFQ_' + status, now);
     tx.update(this.s.rfqResponses, responseId, {status, closed_reason: reason, closed_at_ms: now});
   },
   closeRfq(tx, rfqId, status, reason, now, keepResponse = null) {
     const rfq = this.s.rfqs.get(rfqId);
+    if (!rfq || rfq.status !== 'OPEN') return;
+    this.rfqExpiry.requests.remove(tx, rfqId);
     for (const rid of rfq.response_ids) if (rid !== keepResponse) this.closeRfqResponse(tx, rid, 'LAPSED', reason, now);
     tx.update(this.s.rfqs, rfqId, {status, closed_at_ms: now, close_reason: reason});
   },
@@ -152,21 +144,39 @@ export const exchangeMethods = {
     ensure(r.asset_epoch === this.epochOf(rfq.asset_id), 'RFQ_RESPONSE_STALE_EPOCH', 409);
     const asset = this.s.assets.get(rfq.asset_id);
     this.assertCanTrade(asset, rfq.currency, now);
-    this.assertParticipant?.(actor, 'TRADE', now);
     const {order_id, trade} = this.takeAgainst(tx, actor, asset, maker, rfq.quantity, 'RFQ', now);
+    this.rfqExpiry.responses.remove(tx, r.response_id);
     tx.update(this.s.rfqResponses, r.response_id, {status: 'ACCEPTED', closed_at_ms: now, closed_reason: 'ACCEPTED'});
     tx.update(this.s.rfqs, rfq.rfq_id, {accepted_response_id: r.response_id});
     this.closeRfq(tx, rfq.rfq_id, 'FILLED', 'ANOTHER_RESPONSE_ACCEPTED', now, r.response_id);
     return {subject: rfq.rfq_id, rfq_id: rfq.rfq_id, response_id: r.response_id, order_id, trade, venue: rfq.mode, audit_summary: {asset_id: rfq.asset_id, response_id: r.response_id, mode: rfq.mode}};
   },
-  /** Expired RFQs and expired responses release their reservations. Running it twice changes nothing more. */
-  sweepExpiredRfqs(tx, now) {
-    const closed = {rfqs: [], responses: []};
-    for (const rfq of [...this.s.rfqs.values()]) {
-      if (rfq.status === 'OPEN' && now > rfq.expires_at_ms) { this.closeRfq(tx, rfq.rfq_id, 'EXPIRED', 'RFQ_EXPIRED', now); closed.rfqs.push(rfq.rfq_id); }
+  rebuildRfqExpiryIndex() {
+    this.rfqExpiry = {requests: new DeadlineIndex(), responses: new DeadlineIndex()};
+    const tx = new Tx();
+    for (const rfq of this.s.rfqs.values()) {
+      if (rfq.status === 'OPEN') this.rfqExpiry.requests.update(tx, rfq.rfq_id, rfq.expires_at_ms + 1);
     }
-    for (const r of [...this.s.rfqResponses.values()]) {
-      if (r.status === 'OPEN' && now > r.valid_until_ms) { this.closeRfqResponse(tx, r.response_id, 'LAPSED', 'RESPONSE_EXPIRED', now); closed.responses.push(r.response_id); }
+    for (const response of this.s.rfqResponses.values()) {
+      if (response.status === 'OPEN') this.rfqExpiry.responses.update(tx, response.response_id, response.valid_until_ms + 1);
+    }
+    tx.commit();
+  },
+  hasExpiredRfqs(now) {
+    return this.rfqExpiry.requests.due(now) || this.rfqExpiry.responses.due(now);
+  },
+  /** Phase II treated the deadline itself as valid. Expiry starts at deadline + 1 ms. */
+  sweepExpiredRfqs(tx, now) {
+    const due = index => index.takeDue(tx, now)
+      .sort((a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0));
+    const closed = {rfqs: [], responses: []};
+    for (const id of due(this.rfqExpiry.requests)) {
+      this.closeRfq(tx, id, 'EXPIRED', 'RFQ_EXPIRED', now);
+      closed.rfqs.push(id);
+    }
+    for (const id of due(this.rfqExpiry.responses)) {
+      this.closeRfqResponse(tx, id, 'LAPSED', 'RESPONSE_EXPIRED', now);
+      closed.responses.push(id);
     }
     return closed;
   },
@@ -204,7 +214,6 @@ export const exchangeMethods = {
     const qty = parseScaled(p.quantity, a.quantity_decimals, 'INVALID_QUANTITY');
     ensure(qty > 0n, 'INVALID_QUANTITY', 400);
     if (!a.divisible) ensure(qty === BigInt(a.quantity_total), 'INDIVISIBLE_LOT_REQUIRES_FULL_QUANTITY', 409);
-    this.assertParticipant?.(actor, 'RETIRE', now);
     const id = makeId('retirement_request_id', this.next(tx, 'retirement_request'));
     try { this.s.ledger.transfer(tx, {at: iso(now), ref: id, memo: 'units held for registry retirement', from: ACCOUNTS.available(actor.tenant_id), to: ACCOUNTS.retirementPending(id), instrument: 'ASSET:' + a.asset_id, amount: qty}); }
     catch (e) { if (e.code === 'INSUFFICIENT_BALANCE') fail('INSUFFICIENT_ASSET_BALANCE', 409); throw e; }
@@ -237,7 +246,9 @@ export const exchangeMethods = {
       const r = this.s.retirementRequests.get(b.retirement_request_id);
       ensure(r, 'RETIREMENT_REQUEST_NOT_FOUND', 404);
       ensure(r.status === 'PENDING_REGISTRY', 'RETIREMENT_REQUEST_NOT_PENDING', 409);
-      if (b.type === 'RETIREMENT_CONFIRMED') { ensure(typeof b.registry_reference === 'string', 'REGISTRY_REFERENCE_REQUIRED', 400); this.closeRetirementRequest(tx, r, 'REGISTRY_CONFIRMED', now, 'Mock registry confirmation', {registry_reference: b.registry_reference}); }
+      if (b.type === 'RETIREMENT_CONFIRMED') {
+        if (this.executionVersion === 2) this.assertParticipant({user_id: r.user_id, tenant_id: r.tenant}, 'RETIRE', now);
+        ensure(typeof b.registry_reference === 'string', 'REGISTRY_REFERENCE_REQUIRED', 400); this.closeRetirementRequest(tx, r, 'REGISTRY_CONFIRMED', now, 'Mock registry confirmation', {registry_reference: b.registry_reference}); }
       else this.closeRetirementRequest(tx, r, 'REGISTRY_REJECTED', now, b.reason || 'Rejected by the registry (mock)');
       outcome = {retirement_request: this.retirementRequestView(this.s.retirementRequests.get(r.request_id))};
     } else outcome = this.applyRegistryStatusEvent?.(tx, b, now) ?? fail('UNKNOWN_REGISTRY_EVENT_TYPE', 400);
@@ -271,8 +282,10 @@ export const exchangeMethods = {
   /** Listings a fixed-price buyer can take (resting SELL orders in the book). */
   listListings({asset_id} = {}) {
     const out = [];
-    for (const o of this.s.orders.values()) {
-      if (!o.listing_id || !live(o) || (asset_id && o.asset_id !== asset_id)) continue;
+    const ids = asset_id ? this.orderIndexes.byAsset.get(asset_id)?.keys() ?? [] : this.orderIndexes.liveListings.values();
+    const candidates = [...ids].map(id => this.s.orders.get(id)).sort((a, b) => a.seq - b.seq);
+    for (const o of candidates) {
+      if (!o.listing_id) continue;
       const listingId = o.listing_id;
       const a = this.s.assets.get(o.asset_id);
       out.push({listing_id: listingId, asset_id: o.asset_id, title: a.title, currency: o.currency, price: formatAmount(o.price, o.currency), remaining: formatScaled(o.remaining, a.quantity_decimals),

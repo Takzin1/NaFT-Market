@@ -14,6 +14,7 @@
     "bench": "node scripts/bench/run-benchmarks.mjs",
     "bench:repeat": "node scripts/bench/run-repeated.mjs --runs 5",
     "bench:quick": "node scripts/bench/run-benchmarks.mjs --quick",
+    "bench:institutional": "node scripts/bench/institutional-bench.mjs",
     "openapi": "node scripts/write-openapi.mjs",
     "lint:ja": "node scripts/lint-ja.mjs",
     "bench:p82": "node scripts/bench/p82-distribution-bench.mjs --runs 5",
