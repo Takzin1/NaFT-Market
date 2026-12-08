@@ -7,6 +7,18 @@
 | 参照するコード | `tests/`、`scripts/run-tests.mjs`、`.github/workflows/ci.yml` |
 | 検証の範囲 | Carbon Exchange の Phase II の節は 2026-12-08 の実行結果です。P83、P84 の節は 2026-12-07 の実行結果です。P82 の節は 2026-12-01 の実行結果です。「結果」以降の節は P81 の時点（2026-11-30）の記録で、P81.5 では画面の文言を変えたため、E2E の期待値を更新し、全件を再実行しました |
 
+## Carbon Exchange の Phase III（2026-12-08）
+
+| 検査 | 結果 |
+| --- | --- |
+| Node.js 20.20.2 / 22.23.5 / 24.22.3 | 各209/209（既存192件、新規17件、失敗・スキップ0） |
+| HTTP API E2E（上の209件に含まれる） | 4/4。相対取引と競合、RFQ期限の自動解除、確認の通知と障害、固定価格・板・償却の回帰 |
+| ブラウザーE2E（別実行） | 16/16、13/13、7/7。Playwright 1.63.0、Chromium 153.0.8010.12 |
+| ベンチマーク | A・B・C・DおよびP82の正しさの検査に成功。Phase IIIの測定条件と数値は実装報告に記載 |
+| デモとOpenAPI | 既存CLIデモ2件が成功、OpenAPI再生成の差分なし |
+
+参加者の状態遷移、コマンドの適格性、法人の承認、ポリシーの再生と異議申立て、期限索引、fsync障害、混在ジャーナルを検証しました。OpenAPIの回帰テストでは、従来の内部コマンドに加え、新しいプロセス内の期限処理もHTTPに出ていないことを確認します。[実装報告](PHASE_III_IMPLEMENTATION_REPORT.md) · [GitHub Actions](https://github.com/Takzin1/NaFT-Market/actions)
+
 ## Carbon Exchange の Phase II（2026-12-08）
 
 | | 転記の直後（`324482b`） | Phase II（このブランチ） |

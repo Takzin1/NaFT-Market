@@ -35,3 +35,11 @@ Phase II で状態に RFQ、見積もり、償却の申請、登録簿の通知�
 - `324482b` で作ったジャーナルとスナップショット（`tests/recovery/fixtures/pre-cx2-journal`）が、このバージョンで復旧できることをテストで確かめています。
 - 中身のある RFQ の記録を削ったスナップショットは、ハッシュを計算し直しても、ジャーナルのチェックポイントと合わないため拒否されます。
 - 状態に部分を足すたびに、この一覧の扱いを決める必要があります。忘れると、旧バージョンのジャーナルの互換のテストが失敗します。
+
+## Phase IIIの追加
+
+`participants`、`participantSubjects`、`organizations`、`verificationEvents`、`institutionalPolicies`、`institutionalPolicyLog`、`institutionalApprovals`、`complianceCases`、`institutionalDecisions`、`institutionalActivity` を空の場合に省略できる状態に追加しました。中身を持つ部分はチェックポイントに結び付きます。スナップショットの形式は引き続き `nftm-state-snapshot/1` です。
+
+ジャーナル行に `execution_version: 2` を記録します。版がない行はPhase II以前の規則で再生し、版2の行は適格性、法人承認、リスクと期限処理を当時の時刻で再計算します。スキーマやロールで拒否した入力は、版2では要求ハッシュと拒否コードを持つ監査行にします。再生時に入力本文は使いません。
+
+出品ID、資産ごとの有効注文、注文のテナント索引、参加者とRFQの期限ヒープは派生情報です。スナップショットから復旧したときに再構築し、以後は状態と同じトランザクションで更新します。期限の解放はプロセス専用コマンドで記録します。壁時計は再生で使用しません。

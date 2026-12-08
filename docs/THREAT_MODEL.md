@@ -58,3 +58,14 @@
 - 外部のセキュリティ審査
 
 これらは本番に移るための条件です（[LEGAL_AND_COMPLIANCE_BOUNDARIES](LEGAL_AND_COMPLIANCE_BOUNDARIES.md)）。
+
+## Phase III controls and remaining exposure
+
+| Threat | Control and test evidence | Remaining exposure |
+| --- | --- | --- |
+| Privilege escalation and tenant IDOR | Principal bound to tenant, role/membership checks, ownership checked for cancellation and appeals, separate makers and checkers. The command classification test and HTTP invitation tests exercise these boundaries. | The sandbox login chooses a synthetic persona. A real identity and session system is outside this phase. |
+| TOCTOU, concurrent spend and duplicate settlement | Session rechecked after request-body I/O, synchronous decision-and-write under the journal's single writer, exact deadline checks, maker revision on new orders, held settlement on ineligible parties. | Processes sharing a filesystem must respect the existing lock. There is no distributed matching. |
+| Approval bypass and replay | Approval hash includes principal, command, payload and final idempotency key. At execution, the membership versions, policy hash, quorum and expiry are checked together with one-time consumption. | Corporate approval signatures and a broader multi-operator governance model are future work. |
+| Verification spoofing and forged webhooks | Verification-specific HMAC, timestamp, loopback, schema, provider identity, generation and sequence checks. Tests exercise wrong purpose, duplicate delivery, timeout and stale notification. | Real providers, separate production secrets and their rotation are outside this phase. |
+| State manipulation and journal tampering | Version 2 outcomes re-execute, the original chain and checkpoints verify, and derived indexes rebuild. Fault injection checks rollback after fsync failure. | A full journal replacement with recomputed hashes needs an independently pinned head to detect. |
+| Denial of service | Existing HTTP rate/body limits, bounded adapter call, O(1) listing lookup and deadline checks, bounded recent trade samples. | Long-lived journal, case history and audit export require resource quotas and retention planning. |
