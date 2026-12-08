@@ -86,3 +86,20 @@ test('API E2E: mock provider faults, verification signature purpose and webhook 
   assert.equal(bodyResult(await webhook(verificationSigningKey(secret))).idempotent_replay, true);
   assert.equal(market.participantFor({tenant_id: 'T-FOOD', user_id: 'u-buyer-food'}).checks.KYC.sequence, 2);
 });
+
+test('API E2E: strict mode preserves fixed-price buying, board fills and registry-confirmed retirement', async t => {
+  const {buyer, mutate, req, login, market} = await fixture(t);
+  const {json} = await req('GET', '/api/v1/market/listings');
+  const listing = json.listings.find(row => row.asset_id === rfqRequest.asset_id && row.currency === rfqRequest.currency);
+  const purchase = bodyResult(await mutate(`/listings/${listing.listing_id}/buy`, {quantity: '2', expected_price: listing.price}, buyer));
+  assert.equal(purchase.venue, 'FIXED_PRICE');
+  const placed = bodyResult(await mutate('/orders', {asset_id: listing.asset_id, side: 'BUY', currency: listing.currency, price: listing.price, quantity: '2'}, buyer));
+  assert.equal(placed.trades.length, 1);
+  const requested = bodyResult(await mutate('/retirement-requests', {asset_id: listing.asset_id, quantity: '1', beneficiary_note: 'Synthetic retirement'}, buyer));
+  const admin = await login('u-admin');
+  const confirmed = await mutate('/admin/registry/mock-retirement-decision', {request_id: requested.subject, decision: 'CONFIRM'}, admin);
+  assert.equal(confirmed.status, 200, confirmed.text);
+  assert.equal(confirmed.json.relayed.retirement_request.status, 'REGISTRY_CONFIRMED');
+  assert.equal(market.s.trades.size, 2);
+  assert.equal(market.invariants().ok, true);
+});

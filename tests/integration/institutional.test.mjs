@@ -40,6 +40,10 @@ async function environment({approvalCounts, journal, snapshots} = {}) {
 test('all commands have explicit security classification; exposure operations refuse unverified callers', async () => {
   assert.deepEqual(Object.keys(commandSecurity).sort(), [...COMMAND_NAMES].sort());
   const {execute, market} = await environment();
+  assert.equal(codeOf(() => execute({...A.buyer, roles: ['MARKET_ADMIN']}, 'MINT_SIM_FUNDS',
+    {tenant_id: A.buyer.tenant_id, currency: 'SIM-USDC', amount: '1000'})), 'OPERATOR_TENANT_REQUIRED');
+  assert.equal(codeOf(() => execute({...A.buyer, roles: ['RISK_OFFICER']}, 'DECIDE_PARTICIPANT',
+    {...review, participant_id: sellerId})), 'OPERATOR_TENANT_REQUIRED');
   const listings = market.listListings();
   const rejectionPayload = {
     PLACE_ORDER: order, REQUEST_QUOTE: quote, BUY_LISTING: {listing_id: listings[0].listing_id, expected_price: '14.2', quantity: '1'},

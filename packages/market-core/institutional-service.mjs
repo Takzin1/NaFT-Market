@@ -343,6 +343,9 @@ export const institutionalMethods = {
   checkInstitutionalCommand(tx, actor, type, payload, key, approvalId, now) {
     const guard = commandSecurity[type];
     ensure(guard, 'COMMAND_SECURITY_CLASSIFICATION_REQUIRED', 500);
+    if (actor.roles.some(role => role === 'MARKET_ADMIN' || role === 'RISK_OFFICER')) {
+      ensure(this.tenants.get(actor.tenant_id)?.kind === 'OPERATOR', 'OPERATOR_TENANT_REQUIRED', 403);
+    }
     const policy = this.activeInstitutionalPolicy(now);
     if (guard.kind !== 'EXPOSURE' || (type === 'RETRY_SETTLEMENT' && actor.roles.includes('MARKET_ADMIN'))) {
       if (policy && guard.kind !== 'CONTROL') this.recordPolicyDecision(tx, actor, type, key, now, policy, null, guard.kind);
