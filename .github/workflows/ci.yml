@@ -52,6 +52,8 @@ jobs:
         run: node tests/e2e/p82-distribution.e2e.mjs
       - name: Browser E2E of the P83 reviewer demo (five scenarios, incl. the settlement race and the restart)
         run: node tests/e2e/reviewer-demo.e2e.mjs
+      - name: Browser E2E of institutional trading and compliance
+        run: node tests/e2e/institutional-web.e2e.mjs
   research-gates:
     # Correctness gates of the P84 experiments in quick mode. No timing thresholds: timings vary by machine.
     runs-on: ubuntu-latest

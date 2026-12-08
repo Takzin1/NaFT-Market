@@ -208,3 +208,18 @@ button.method-tab.active { background: var(--navy-900); color: #fff; border-colo
   button.method-tab { flex: 1 1 40%; }
 }
 .label-diff { text-decoration: underline wavy var(--danger); text-underline-offset: 3px; color: var(--danger); font-weight: 700; }
+
+/* Phase III workflow forms and review records */
+.stack-layout { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.stack-layout > :is(h2, h3, p, dl) { margin: 0; }
+.market-response { padding: 12px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.market-response[open] > summary { margin-bottom: 12px; }
+.exchange-subnav { margin-block: 12px 18px; }
+.exchange-subnav a[aria-current="page"] { font-weight: 700; border-color: currentColor; }
+.phase3-form { margin: 0; align-items: end; }
+.phase3-form [hidden] { display: none; }
+.phase3-form fieldset { border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+@media (max-width: 600px) {
+  .phase3-form, .stack-layout { max-width: 100%; }
+  .phase3-form input, .phase3-form select { max-width: 100%; }
+}

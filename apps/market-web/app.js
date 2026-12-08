@@ -5,7 +5,12 @@ import {CODE_JA, REASON_JA, STOP_GUIDE_JA, EVENT_JA, ALERT_JA, LEVEL_JA, LIQUIDI
   DIST_STATUS_JA, ALLOCATION_KIND_JA, ADJUSTMENT_KIND_JA, VALUE_RULE_JA, RAIL_ERROR_JA, HOLDBACK_STATE_JA,
   DECISION_JA, CONTROL_REASON_JA, RESUME_JA, NODE_TYPE_JA, TOUCH_JA, METHOD_JA, TRUTH_JA, FAMILY_JA} from './messages-ja.js';
 
-const state = {token: null, user: null, display: 'JPY', personas: [], status: null, timer: null};
+import {exchangeViews} from './exchange-ui.js';
+import {institutionalView} from './institutional-ui.js';
+import {phase3Forms} from './phase3-forms.js';
+import {INSTITUTIONAL_JA as INSTITUTIONAL} from './messages-ja.js';
+
+const state = {sessionVersion: 0, token: null, user: null, display: 'JPY', personas: [], status: null, timer: null};
 const reasonJa = code => { const base = String(code).split(':')[0]; return (REASON_JA[code] || REASON_JA[base] || code) + (REASON_JA[code] || REASON_JA[base] ? '（' + code + '）' : ''); };
 const reasonsJa = list => list.map(reasonJa).join('、');
 /** The first stop reason with a user guide sentence, else a general one. */
@@ -68,21 +73,27 @@ function newKey() {
   if (crypto.randomUUID) return 'ui-' + crypto.randomUUID();
   const b = new Uint8Array(16); crypto.getRandomValues(b); return 'ui-' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
 }
-async function api(method, path, body) {
+async function api(method, path, body, {key} = {}) {
   const headers = {accept: 'application/json'};
   if (state.token) headers.authorization = 'Bearer ' + state.token;
-  if (method === 'POST') { headers['content-type'] = 'application/json'; headers['idempotency-key'] = newKey(); }
+  if (method === 'POST') { headers['content-type'] = 'application/json'; headers['idempotency-key'] = key ?? newKey(); }
   const res = await fetch(path, {method, headers, body: method === 'POST' ? JSON.stringify(body || {}) : undefined});
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) { const err = new Error((data.error && data.error.code) || 'HTTP_' + res.status); err.code = data.error && data.error.code; err.detail = data.error && data.error.detail; throw err; }
+  if (!res.ok) { const err = new Error((data.error && data.error.code) || 'HTTP_' + res.status); err.status = res.status; err.code = data.error && data.error.code; err.detail = data.error && data.error.detail; throw err; }
   return data;
 }
 /** Runs an action with the button disabled (prevents double submission) and reports the outcome. */
 async function act(button, fn, okMessage) {
+  const session = state.sessionVersion;
   if (button) button.disabled = true;
   let r;
   try { r = await fn(); }
-  catch (e) { toast(errorText(e), true); if (button) button.disabled = false; return null; }
+  catch (e) {
+    if (session === state.sessionVersion) toast(errorText(e), true);
+    if (button) button.disabled = false;
+    return null;
+  }
+  if (session !== state.sessionVersion) return null;
   let message = '完了しました';
   try { if (okMessage) message = typeof okMessage === 'function' ? okMessage(r) : okMessage; } catch { /* the action succeeded; only the summary text failed */ }
   toast(message);
@@ -91,6 +102,34 @@ async function act(button, fn, okMessage) {
 }
 const has = role => !!state.user && state.user.roles.includes(role);
 const needLogin = what => h('div', {class: 'notice warn'}, what + 'には上部の「利用者」からサンドボックスの利用者を選んでください。');
+
+const pendingTradeKeys = new Map();
+async function submitTrade(type, path, payload) {
+  const session = state.sessionVersion;
+  const {organization} = await api('GET', '/api/v1/institutional/me');
+  if (session !== state.sessionVersion) throw new Error('SESSION_CHANGED');
+  if (!organization?.approval_count) {
+    const basis = JSON.stringify([state.user.tenant_id, state.user.user_id, type, payload]);
+    const key = pendingTradeKeys.get(basis) ?? newKey();
+    pendingTradeKeys.set(basis, key);
+    try {
+      const response = await api('POST', path, payload, {key});
+      pendingTradeKeys.delete(basis);
+      return response;
+    } catch (error) {
+      if (error.status < 500 && error.code !== 'TRANSACTION_RISK_HUMAN_REVIEW') pendingTradeKeys.delete(basis);
+      throw error;
+    }
+  }
+  const approval_id = 'SYN-APP-' + newKey().slice(3).toUpperCase();
+  await api('POST', '/api/v1/institutional/approvals', {approval_id, command_type: type,
+    command_payload: payload, expires_at_ms: Date.now() + 60 * 60 * 1000});
+  if (session === state.sessionVersion) location.hash = '#/institutional';
+  return {proposal: approval_id};
+}
+const phase3Ui = {h, api, act, has, needLogin, state, fmtTime, badge, table, submitTrade, ...phase3Forms(h, act)};
+const tradingViews = exchangeViews(phase3Ui);
+const showInstitutional = institutionalView(phase3Ui);
 
 // ------------------------------------------------------------------ status strip
 async function renderStatus() {
@@ -187,8 +226,8 @@ async function renderTrade(view, assetId) {
   const orderBtn = h('button', {class: 'buy', id: 'btn-order', type: 'button', onclick: e => act(e.target, async () => {
     const body = {asset_id: assetId, side, currency, price: price.value.trim(), quantity: qty.value.trim()};
     if (quote && quote.side === side && quote.quantity === body.quantity && quote.currency === currency) body.quote_id = quote.quote_id;
-    return api('POST', '/api/v1/orders', body);
-  }, r => r.result.trades.length ? r.result.trades.length + '件約定しました（' + r.result.trades.map(t => t.price + '×' + t.quantity + ' ' + ja(t.settlement_status)).join('、') + '）' : '注文を受け付けました（' + ja(r.result.order.status) + '）')}, 'この内容で注文する');
+    return submitTrade('PLACE_ORDER', '/api/v1/orders', body);
+  }, r => r.proposal ? INSTITUTIONAL.proposalSent : r.result.trades.length ? r.result.trades.length + '件約定しました（' + r.result.trades.map(t => t.price + '×' + t.quantity + ' ' + ja(t.settlement_status)).join('、') + '）' : '注文を受け付けました（' + ja(r.result.order.status) + '）')}, 'この内容で注文する');
   const bookTable = (rows, cls) => table([{label: '価格', num: true}, {label: '数量', num: true}, ''], rows.map(r => h('tr', null, h('td', {class: 'num price'}, num(r.price)), h('td', {class: 'num'}, r.remaining), h('td', null, r.own ? badge('自社', 'info') : ''))), {class: cls, empty: '注文なし'});
   put(view, 
     h('h1', null, '取引'),
@@ -212,7 +251,8 @@ async function renderTrade(view, assetId) {
 }
 
 async function renderAsset(view, assetId) {
-  const {asset: a} = await api('GET', '/api/v1/market/assets/' + assetId);
+  const path = '/api/v1/market/assets/' + encodeURIComponent(assetId);
+  const [{asset: a}, {profile}] = await Promise.all([api('GET', path), api('GET', path + '/profile')]);
   const row = (label, explain, value) => [h('dt', null, term(label, explain)), h('dd', null, value)];
   put(view, h('h1', null, a.title), h('p', {class: 'lead'}, a.asset_id + ' ・ ', badge('合成資産（研究用サンドボックス）', 'syn'), ' ', statusBadge(a.market_status)),
     h('div', {class: 'notice'}, h('b', null, '研究用推計値と取引可能な合成資産は別物です。'), ' この資産の数量は登録者が宣言した合成の数量で、NaFT の研究推計値から作られていません（research_estimate：' + a.research_estimate.status + '）。正式な認証・登録簿上の発行・法的権利を示すものではありません。'),
@@ -244,6 +284,18 @@ async function renderAsset(view, assetId) {
       row('証憑のエポック', '取引の可否に関わる変更のたびに1つ進みます。古いエポックで出した見積もりや注文は使えません', h('span', {class: 'mono', 'data-testid': 'evidence-epoch'}, String(a.evidence_epoch ?? 0) + '（来歴 ' + String(a.provenance_epoch ?? 0) + '）')),
       h('p', {class: 'explain'}, 'ハッシュの一致は、取り込んだバイト列が独立に固定した値と同じであることだけを示します。観測の真正性・科学的妥当性・権利保有の証明ではありません。')),
     h('p', null, h('a', {href: '#/trade/' + a.asset_id}, 'この資産を取引する →'), (has('RISK_OFFICER') || has('MARKET_ADMIN')) ? h('span', null, '　', h('a', {href: '#/impact/' + a.asset_id}, '証憑の変更がこの資産に届く経路を見る →')) : null));
+  const labels = {credit_serial_number: '合成の登録番号', methodology_id: '方法論', methodology_version: '方法論の版',
+    verification_status: '認証状態', registry_status: '模擬登録簿の状態', rights_status: '模擬の権利確認',
+    ownership_status: '模擬台帳の保有状態', retirement_status: '模擬償却の状態', trading_eligibility: '取引の可否'};
+  const source = {MARKET_INTERNAL: '市場の内部記録', SYNTHETIC_REGISTRY_MOCK: '模擬登録簿', NAFT_INTERNAL_RESEARCH: 'NaFTの研究評価'};
+  put(view, h('section', {class: 'card'},
+    h('h2', null, '制度・登録簿の参照'), h('p', {class: 'muted'}, '模擬台帳と登録簿の参照です。実際の認証や権利を証明する記録ではありません。'),
+    table(['項目', '値', '出所'], profile.attributes.filter(attr => Object.hasOwn(labels, attr.key)).map(attr =>
+      h('tr', null, h('td', null, labels[attr.key]), h('td', {class: 'mono'}, STATUS_JA[attr.value] ?? attr.value ?? '—'), h('td', null, source[attr.source]))),
+    {stack: true}),
+    h('div', {class: 'row-actions'}, h('a', {class: 'btn-link', href: '#/exchange/' + a.asset_id}, INSTITUTIONAL.fixed),
+      h('a', {class: 'btn-link', href: '#/rfq/' + a.asset_id}, INSTITUTIONAL.rfq))));
+
 }
 
 async function renderSeller(view) {
@@ -305,7 +357,7 @@ async function renderPortfolio(view) {
       h('td', {class: 'num'}, x.available + ' ' + x.unit), h('td', {class: 'num'}, x.reserved), h('td', null, statusBadge(x.market_status)))), {testid: 'holdings', empty: '保有資産はありません', stack: true})),
     h('div', {class: 'card'}, h('h2', null, '模擬償却'), h('p', {class: 'small muted'}, 'サンドボックス内の償却記録です。登録簿上の償却ではありません。'),
       p.holdings.some(x => x.available !== '0') ? h('div', {class: 'toolbar'}, h('label', {class: 'field'}, '資産', assetSel), h('label', {class: 'field'}, '数量', retireQty), h('label', {class: 'field'}, '受益者メモ', note),
-        h('button', {onclick: e => act(e.target, () => api('POST', '/api/v1/retirements/simulate', {asset_id: assetSel.value, quantity: retireQty.value.trim(), beneficiary_note: note.value}), r => r.result.retirement.retirement_id + '（模擬償却）を記録しました')}, '模擬償却する')) : h('div', {class: 'empty'}, '償却できる保有はありません'),
+        h('button', {onclick: e => act(e.target, () => submitTrade('RETIRE', '/api/v1/retirements/simulate', {asset_id: assetSel.value, quantity: retireQty.value.trim(), beneficiary_note: note.value}), r => r.proposal ? INSTITUTIONAL.proposalSent : r.result.retirement.retirement_id + '（模擬償却）を記録しました')}, '模擬償却する')) : h('div', {class: 'empty'}, '償却できる保有はありません'),
       table(['償却ID', '資産', {label: '数量', num: true}, 'メモ', '状態'], p.retirements.map(r => h('tr', null, h('td', {class: 'mono'}, r.retirement_id), h('td', null, r.asset_id), h('td', {class: 'num'}, r.quantity), h('td', null, r.beneficiary_note), h('td', {class: 'small'}, r.status))), {empty: '償却履歴はありません'})),
     h('div', {class: 'card'}, h('h2', null, '約定履歴'), table(['約定ID', '資産', '自社', {label: '価格', num: true}, {label: '数量', num: true}, '決済', '日時'], p.trades.map(t => h('tr', null, h('td', {class: 'mono id'}, t.trade_id), h('td', {class: 'nowrap'}, t.asset_id), h('td', null, t.my_side === 'BUY' ? '買い' : '売り'),
       h('td', {class: 'num nowrap'}, num(t.price) + ' ' + t.currency), h('td', {class: 'num'}, t.quantity), h('td', null, statusBadge(t.settlement_status)), h('td', null, fmtTime(t.executed_at)))), {testid: 'my-trades', empty: '約定はありません', stack: true})),
@@ -740,30 +792,50 @@ async function renderResearch(view) {
 
 // ------------------------------------------------------------------ routing
 const ROUTES = {market: renderMarket, trade: renderTrade, asset: renderAsset, seller: renderSeller, portfolio: renderPortfolio, evidence: renderEvidence, risk: renderRisk, producer: renderProducer, coop: renderCoop,
-  impact: renderImpact, research: renderResearch};
+  impact: renderImpact, research: renderResearch, ...tradingViews, institutional: showInstitutional};
 const TITLES = PAGE_JA;
 let navigated = false;
+let renderVersion = 0;
 async function render() {
+  const version = ++renderVersion;
   const [, rawName = 'market', rawArg] = (location.hash || '#/market').split('?')[0].split('/');
-  const name = rawName || 'market', arg = rawArg;
-  const fn = ROUTES[name] || renderMarket;
-  document.title = (TITLES[name] || TITLES.market) + (arg ? ' ' + decodeURIComponent(arg).slice(0, 20) : '') + ' — NaFT Market（研究用サンドボックス）';
+  const name = Object.hasOwn(ROUTES, rawName) ? rawName : 'market';
+  let arg;
+  try { arg = rawArg ? decodeURIComponent(rawArg) : undefined; } catch { arg = undefined; }
+  const fn = ROUTES[name];
+  document.title = TITLES[name] + (arg ? ' ' + arg.slice(0, 20) : '') + ' — NaFT Market（研究用サンドボックス）';
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === name));
   const view = document.getElementById('view'), next = document.createElement('div');
-  try { await fn(next, arg ? decodeURIComponent(arg) : undefined); }
+  try { await fn(next, arg); }
   catch (e) { next.replaceChildren(h('div', {class: 'notice danger'}, '読み込みに失敗しました：' + errorText(e))); }
+  if (version !== renderVersion) return;
   view.replaceChildren(next);
   if (navigated) { navigated = false; view.focus({preventScroll: true}); window.scrollTo(0, 0); }   // screen readers start at the new page
   renderStatus();
 }
 async function login(userId) {
-  if (!userId) { if (state.token) await api('POST', '/api/v1/session/logout', {}).catch(() => {}); state.token = null; state.user = null; try { sessionStorage.removeItem('nftm-token'); } catch {} return render(); }
-  const r = await api('POST', '/api/v1/session/demo-login', {user_id: userId});
-  state.token = r.token; state.user = r.user;
-  try { sessionStorage.setItem('nftm-token', r.token); } catch {}
-  toast(r.user.display_name + ' としてサンドボックスに入りました');
-  return render();
+  state.sessionVersion++;
+  renderVersion++;
+  const selector = document.getElementById('persona');
+  selector.disabled = true;
+  document.getElementById('view').replaceChildren();
+  try {
+    if (state.token) await api('POST', '/api/v1/session/logout', {}).catch(() => {});
+    state.token = null;
+    state.user = null;
+    try { sessionStorage.removeItem('nftm-token'); } catch {}
+    if (!userId) return;
+    const r = await api('POST', '/api/v1/session/demo-login', {user_id: userId});
+    state.token = r.token;
+    state.user = r.user;
+    try { sessionStorage.setItem('nftm-token', r.token); } catch {}
+    toast(r.user.display_name + ' としてサンドボックスに入りました');
+  } finally {
+    selector.value = state.user?.user_id ?? '';
+    selector.disabled = false;
+    await render();
+  }
 }
 async function boot() {
   const {personas} = await api('GET', '/api/v1/sandbox/personas');

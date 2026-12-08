@@ -4,6 +4,21 @@
 
 /** API error codes → what happened and what the user can do next. */
 export const CODE_JA = {
+  PARTICIPANT_UNVERIFIED: '参加資格が確認されていません',
+  PARTICIPANT_PENDING: '参加資格の確認を待っています',
+  PARTICIPANT_REVIEW_REQUIRED: '参加資格の再審査が必要です',
+  PARTICIPANT_EXPIRED: '参加資格の有効期限が切れました',
+  PARTICIPANT_RESTRICTED: '市場内の取引が制限されています',
+  PARTICIPANT_CASE_RESTRICTED: '審査案件に基づく一時制限が有効です',
+  MEMBERSHIP_NOT_AUTHORIZED: '所属権限が無効か期限切れです',
+  DELEGATED_PERMISSION_BLOCKED: 'この操作の委任を受けていません',
+  APPROVAL_QUORUM_REQUIRED: '必要な人数の承認がそろっていません',
+  APPROVAL_NOT_OPEN: '承認依頼の期限または前提が変わりました',
+  APPROVAL_COMMAND_MISMATCH: '承認した取引内容と一致しません',
+  RFQ_NOT_OPEN: 'この見積依頼は受付を終了しました',
+  RFQ_RESPONSE_NOT_OPEN: 'この見積もりは現在受諾できません',
+  LISTING_PRICE_CHANGED: '出品の単価が変わりました。最新の状態を取得してください',
+  TRANSACTION_RISK_HUMAN_REVIEW: '審査担当者の確認が必要です。参加資格と審査の画面で案件を確認できます',
   ASSET_NOT_TRADABLE: 'この資産は現在取引できません。資産の詳細で停止の理由を確認してください',
   PRICING_HALTED: '価格の前提（為替とペッグの仮定値）が期限切れか異常なため、新しい注文と決済を止めています。市場管理者が仮定値を更新するまでお待ちください',
   MARKET_HALTED: '市場は緊急停止中です。市場管理者が再開するまで注文と決済を受け付けません',
@@ -134,7 +149,7 @@ export const CAT_JA = {AGRI_CARBON: '農業由来カーボン', RICE_METHANE: '�
 
 /** Page names (navigation, headings and the browser tab title). */
 export const PAGE_JA = {market: 'マーケット', trade: '取引', asset: '資産の詳細', seller: '出品管理', portfolio: '保有と残高', evidence: '証憑を確認', risk: 'リスク管理と監査',
-  producer: '収益明細', coop: '分配の管理', impact: '証憑の影響', research: '研究コンソール'};
+  producer: '収益明細', coop: '分配の管理', impact: '証憑の影響', research: '研究コンソール', exchange: '固定価格', rfq: '見積依頼', retirement: '模擬償却', institutional: '参加資格と審査'};
 
 /** P83: per-asset decisions of the node-level control engine (codes unchanged in the API). */
 export const DECISION_JA = {STOP: '停止', FOLLOW_UP: '追跡（取引は続ける）', CONTINUE: '継続'};
@@ -189,3 +204,44 @@ export const ALLOCATION_KIND_JA = {PRIMARY: '売却代金の分配', HOLDBACK_RE
 export const ADJUSTMENT_KIND_JA = {DELIST_REVERSAL: '上場廃止の調整', POLICY_CORRECTION: 'ポリシーの訂正'};
 export const VALUE_RULE_JA = {T0: '当日（T+0）', T1: '翌営業日（T+1）', IMMEDIATE: '即時（内部台帳）'};
 export const RAIL_ERROR_JA = {NOT_A_BUSINESS_DAY: '営業日ではない', PRICING_HALTED: '1 SIM-JPYC = 1円の仮定が使えない（ペッグか為替の仮定値の問題）', SIMULATED_FAILURE_INJECTED: '模擬障害の注入'};
+
+export const INSTITUTIONAL_JA = {
+  tradeForms: '取引方式', fixed: '固定価格', rfq: '見積依頼', bilateral: '相対取引', retirement: '模擬償却', institution: '参加資格と審査',
+  asset: '資産', amount: '数量', currency: '決済通貨', unitPrice: '単価', counterparty: '招待する組織', openRfq: '招待なし（公開見積依頼）',
+  listing: '出品', available: '購入可能な数量', buy: '固定価格で購入', request: '見積もりを依頼', respond: '見積もりを提出', accept: '見積もりを受諾',
+  withdraw: '見積もりを取り下げる', cancelRfq: '依頼を取り消す', submitRetirement: '償却を申請', cancelRetirement: '申請を取り消す',
+  confirmRegistry: '模擬登録簿で確認', rejectRegistry: '模擬登録簿で却下', refresh: '最新の状態を取得', expiry: '有効期限',
+  minutes: '有効期間（分）', approve: '承認する', execute: '承認済みの取引を実行', proposalSent: '法人の承認を依頼しました',
+  noApprovals: '確認できる承認依頼はありません', approvalQueue: '法人の承認依頼', reviewQueue: '審査案件', directory: '参加者の管理',
+  me: '自分の参加資格', notEnrolled: '参加資格が登録されていません', noCases: '表示できる審査案件はありません',
+  evidence: '合成の証拠ハッシュ（64桁）', reviewReason: '判断の理由', decision: '判断', membership: '所属権限', policies: '適用ポリシー',
+  details: '詳細を見る', approvals: '有効な承認数', noListings: '購入できる出品はありません', noRfqs: '表示できる見積依頼はありません',
+  noHoldings: '償却できる利用可能な保有残高がありません', noRetirements: '償却申請はありません',
+  fixedHelp: '出品時の単価で数量を指定して購入します。法人承認が必要なら、購入の前に承認を依頼します。',
+  rfqHelp: '招待先を1社選ぶと相対取引になります。売り手が見積もりを出すと、数量を受諾または期限まで取り置きます。',
+  retireHelp: '申請した数量は模擬登録簿の応答まで保留します。記録はサンドボックス内でのみ有効です。',
+  caseHelp: '審査中の制限は市場内の取引に適用します。合成の証拠ハッシュを入力してください。',
+  noDirectory: '登録された参加者はいません', registerOrg: '合成組織を登録', registerParticipant: '参加者を登録',
+  grant: '所属権限を設定', review: '確認を開始', runCheck: '合成の確認を実行', recordDecision: '確認結果を判断',
+  holdMinutes: '一時制限（分）', reasonLabel: '理由コード', checks: '確認項目', scenario: '模擬応答', none: '未記録'
+};
+export const INSTITUTIONAL_STATUS_JA = {
+  UNVERIFIED: '未確認', PENDING: '確認待ち', VERIFIED: '確認済み', REVIEW_REQUIRED: '再審査が必要', RESTRICTED: '取引制限中',
+  EXPIRED: '期限切れ', REJECTED: '却下', REVOKED: '権限取消済み', OPEN: '受付中', FILLED: '約定済み', CANCELLED: '取消済み',
+  WITHDRAWN: '取下げ済み', ACCEPTED: '受諾済み', LAPSED: '失効', PENDING_REGISTRY: '模擬登録簿の確認待ち',
+  REGISTRY_CONFIRMED: '模擬登録簿で確認済み', REGISTRY_REJECTED: '模擬登録簿で却下', CONSUMED: '実行済み',
+  APPROVED: '承認済み', INVALIDATED: '再申請が必要', ASSIGNED: '担当者を割当済み', ESCALATED: '上位審査へ移管',
+  RESOLVED: '判断済み', APPEALED: '異議審査中', CLEAR: '問題なし', REVIEW: '要確認', ADVERSE: '懸念あり'
+};
+export const INSTITUTIONAL_ACTION_JA = {
+  PLACE_ORDER: '板注文', BUY_LISTING: '固定価格購入', CREATE_RFQ: '見積依頼', RESPOND_RFQ: '見積提出',
+  ACCEPT_RFQ_RESPONSE: '見積受諾', RETIRE: '模擬償却', REQUEST_RETIREMENT: '模擬償却申請',
+  OPEN: '受付', ASSIGN: '自分に割り当てる', ESCALATE: '上位審査へ移管', RESTRICT: '一時制限する', CLEAR: '制限を解除する',
+  UPHOLD: '制限を維持する', APPEAL: '異議を申し立てる', ADD_EVIDENCE: '証拠参照を追加',
+  VERIFY: '適格と判断', RELEASE: '制限を解除する', REJECT: '却下する', REVOKE: '資格を取り消す'
+};
+export const INSTITUTIONAL_FIELD_JA = {
+  asset_id: '資産ID', listing_id: '出品ID', rfq_id: '見積依頼ID', response_id: '見積回答ID', quantity: '数量',
+  currency: '決済通貨', price: '単価', expected_price: '確認した単価', side: '売買方向', quote_id: '板見積ID', expires_in_ms: '依頼の有効期間（ミリ秒）',
+  valid_for_ms: '見積の有効期間（ミリ秒）', invited_tenants: '招待先', note: '備考', beneficiary_note: '合成の受益者参照', purpose: '利用目的'
+};
