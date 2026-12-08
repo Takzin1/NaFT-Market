@@ -7,6 +7,16 @@
 | 参照するコード | `tests/`、`scripts/run-tests.mjs`、`.github/workflows/ci.yml` |
 | 検証の範囲 | Carbon Exchange の Phase II の節は 2026-12-08 の実行結果です。P83、P84 の節は 2026-12-07 の実行結果です。P82 の節は 2026-12-01 の実行結果です。「結果」以降の節は P81 の時点（2026-11-30）の記録で、P81.5 では画面の文言を変えたため、E2E の期待値を更新し、全件を再実行しました |
 
+### Phase III追補　画面と承認内容の照合
+
+| 検査 | 結果 |
+| --- | --- |
+| Node.js 24.22.3 のローカル全体テスト | 210/210件。HTTP API E2Eは5/5件 |
+| 既存と追加のブラウザーE2E | 既存36/36項目、追補7/7項目。Playwright 1.63.0 |
+| 既存CLIデモ、A〜DとP82の正しさの検査、OpenAPI | 成功。OpenAPIの再生成後の差分なし |
+
+ブラウザーで、固定価格と相対取引の法人承認、模擬登録簿による償却確認、ポリシーの予約と再適用、異議申立て、審査後の同一注文の再試行、375px幅での表示を検証しました。[Phase III実装報告](PHASE_III_IMPLEMENTATION_REPORT.md) · [CIの実行結果](https://github.com/Takzin1/NaFT-Market/pull/1/checks)
+
 ## Carbon Exchange の Phase III（2026-12-08）
 
 | 検査 | 結果 |

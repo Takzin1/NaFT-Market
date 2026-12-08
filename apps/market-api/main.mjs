@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Start the NaFT Market sandbox: node apps/market-api/main.mjs [--port 8790] [--data-dir .nftm-data] [--seed demo|base|none] [--memory]
+ * Start the NaFT Market sandbox: node apps/market-api/main.mjs [--port 8790] [--data-dir .nftm-data] [--seed demo|base|institutional|none] [--memory]
  *
  * Binds to 127.0.0.1 only. State is the append-only journal in --data-dir (replayed on
  * start); --memory keeps everything in memory. The internal-event HMAC secret is generated
@@ -18,7 +18,7 @@ import {TENANTS, seedSandbox, loadNaftFixtures, loadResearchSummary, seedInstitu
 const args = process.argv.slice(2), opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : fallback; };
 const port = Number(opt('--port', '8790')), seed = opt('--seed', 'demo'), memory = args.includes('--memory'), dataDir = opt('--data-dir', '.nftm-data');
 if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('INVALID_PORT');
-if (!['demo', 'base', 'none'].includes(seed)) throw new Error('INVALID_SEED_LEVEL');
+if (!['demo', 'base', 'institutional', 'none'].includes(seed)) throw new Error('INVALID_SEED_LEVEL');
 
 let secret;
 if (memory) secret = randomBytes(32).toString('hex');
@@ -46,8 +46,9 @@ if (recovery && recovery.torn_tail) console.log('Quarantined a torn final journa
 if (market.recovery.mode !== 'EMPTY') console.log('Recovery: ' + market.recovery.mode + (market.recovery.snapshot ? ' from ' + market.recovery.snapshot : '') + ', ' + market.recovery.replayed + ' commands replayed'
   + (market.recovery.refused.length ? ', refused snapshots: ' + market.recovery.refused.map(r => r.snapshot + ' ' + r.code).join(', ') : '') + '.');
 if (journal.count === 0 && seed !== 'none') {
-  await seedInstitutionalSandbox(market);
-  seedSandbox(market, {level: seed, fixtures});
+  const approvalCounts = seed === 'institutional' ? {'T-FOOD': 1} : {};
+  await seedInstitutionalSandbox(market, {approvalCounts});
+  seedSandbox(market, {level: seed === 'institutional' ? 'demo' : seed, fixtures});
 }
 const app = createMarketApp({market, bundle: fixtures.bundle, nodeDelta: fixtures.nodeDelta, research: loadResearchSummary(), internalSecret: secret});
 app.server.listen(port, '127.0.0.1', () => {
