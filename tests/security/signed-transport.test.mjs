@@ -47,7 +47,13 @@ test('signature: verification refuses every changed field, a foreign key, and ke
   const forged = signBody(body, {privateKey: other, signedAtMs: T0 + 10});
   assert.equal(v(Object.assign({}, forged, {key_id: rec.key_id})), 'EVIDENCE_SIGNATURE_INVALID', 'another key cannot sign under this key id');
   assert.equal(v(forged), 'EVIDENCE_SIGNATURE_UNKNOWN_KEY');
-  assert.equal(v(Object.assign({}, sig, {signature: sig.signature.slice(0, -2) + 'AA'})), 'EVIDENCE_SIGNATURE_INVALID');
+  // Flip one bit in the first and in the last byte. (Replacing the last two characters with 'AA' left the
+  // signature unchanged whenever its last byte was 0, about one run in 256 with a random key.)
+  for (const i of [0, 63]) {
+    const bytes = Buffer.from(sig.signature, 'base64url');
+    bytes[i] ^= 0x01;
+    assert.equal(v(Object.assign({}, sig, {signature: bytes.toString('base64url')})), 'EVIDENCE_SIGNATURE_INVALID');
+  }
   assert.equal(v(signBody(body, {privateKey: priv, signedAtMs: T0 - 1})), 'EVIDENCE_SIGNATURE_BEFORE_KEY_VALID');
   assert.equal(v(signBody(body, {privateKey: priv, signedAtMs: T0 + 2e6}), body, [rec], T0 + 2e6), 'EVIDENCE_SIGNATURE_KEY_EXPIRED');
   assert.equal(v(signBody(body, {privateKey: priv, signedAtMs: T0 + 20 + MAX_FUTURE_SKEW_MS + 1})), 'EVIDENCE_SIGNATURE_FROM_FUTURE');

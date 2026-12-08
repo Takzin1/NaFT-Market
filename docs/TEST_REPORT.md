@@ -1,11 +1,39 @@
-# Test Report（P81〜P84）
+# Test Report（P81〜P84、Carbon Exchange）
 
 | 項目 | 内容 |
 | --- | --- |
 | 読み手 | 品質の根拠を確かめるエンジニア、審査員 |
 | 目的 | 実行したテストと結果、テストで見つけて直した不具合、確かめていないことを示す |
 | 参照するコード | `tests/`、`scripts/run-tests.mjs`、`.github/workflows/ci.yml` |
-| 検証の範囲 | P83、P84 の節は 2026-12-07 の実行結果です。P82 の節は 2026-12-01 の実行結果です。「結果」以降の節は P81 の時点（2026-11-30）の記録で、P81.5 では画面の文言を変えたため、E2E の期待値を更新し、全件を再実行しました |
+| 検証の範囲 | Carbon Exchange の Phase II の節は 2026-12-08 の実行結果です。P83、P84 の節は 2026-12-07 の実行結果です。P82 の節は 2026-12-01 の実行結果です。「結果」以降の節は P81 の時点（2026-11-30）の記録で、P81.5 では画面の文言を変えたため、E2E の期待値を更新し、全件を再実行しました |
+
+## Carbon Exchange の Phase II（2026-12-08）
+
+| | 転記の直後（`324482b`） | Phase II（このブランチ） |
+| --- | ---: | ---: |
+| `npm test`（node:test のテストケース） | 170 passed | 192 passed / 0 failed |
+| ブラウザの E2E（`npm run test:e2e`） | 16、13、7 | 16/16、13/13、7/7。新しいコマンドの画面はまだないため、E2E は新しいコマンドを通らない |
+| `bench:quick`、`bench:p82:quick` | 合格 | 合格（`bench:quick` は NaFT の `28c5edc` の作業ツリーを `--naft` で渡した） |
+| `npm run demo` / `demo:connected` | 成功 | 成功 |
+| OpenAPI の文書 | — | 新しいルートを足して再生成し、コミットした |
+
+| Node.js | ローカル（このマシン） |
+| --- | --- |
+| 20.20.2 | `npm test` 192/192（`npx node@20` で実行） |
+| 22.23.4 | `npm test` 192/192、E2E、`bench:quick`、`bench:p82:quick`、デモ |
+| 24.22.1 | `npm test` 192/192 |
+
+足したテストは22件です。内容は [PHASE2_MARKET_FOUNDATION](carbon-exchange/PHASE2_MARKET_FOUNDATION.md) の11章にあります。
+
+| ファイル | 件数 |
+| --- | ---: |
+| `tests/integration/exchange.test.mjs` | 16 |
+| `tests/integration/exchange-http.test.mjs` | 4 |
+| `tests/recovery/version-upgrade.test.mjs` | 2 |
+
+既存のテストで変えたのは `tests/security/signed-transport.test.mjs` の1か所です。署名の最後の2文字を `AA` に置き換える改ざんは、署名の最後のバイトが0のとき改ざんにならず、ランダムな鍵ではおよそ256回に1回失敗していました。Node.js 24.22.1 で1回失敗して気づき、最初と最後のバイトの1ビットを反転させる形に変えました。検査は残し、条件は緩めていません。
+
+新しいコマンドの処理時間と処理量はまだ測っていません。
 
 ## P83、P84（2026-12-07）
 

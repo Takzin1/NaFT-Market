@@ -31,11 +31,14 @@ import {createSettlementAdapter, assertMarketCanSettleWith, fillAmounts, buyRese
 import {validateEventBody, sequenceDecision, resolveImpact} from '../risk-engine/risk.mjs';
 import {distributionState, DISTRIBUTION_COUNTERS, distributionMethods, DISTRIBUTION_COMMANDS} from './distribution-service.mjs';
 import {evidenceControlState, EVIDENCE_CONTROL_COUNTERS, evidenceControlMethods, EVIDENCE_CONTROL_COMMANDS} from './evidence-control-service.mjs';
+import {exchangeState, EXCHANGE_COUNTERS, exchangeMethods, EXCHANGE_COMMANDS} from './exchange-service.mjs';
 
 export const ROLES = Object.freeze(['TRADER', 'SELLER', 'RISK_OFFICER', 'MARKET_ADMIN', 'INTERNAL_EVENT_SOURCE', 'COOP_ADMIN', 'PRODUCER', 'SYSTEM_CHECKPOINT']);
 /** The process itself, recording a checkpoint. No persona, session or HTTP route carries this role. */
 export const CHECKPOINT_ACTOR = Object.freeze({user_id: 'system:checkpoint', tenant_id: 'SYSTEM', roles: Object.freeze(['SYSTEM_CHECKPOINT'])});
-export const MARKET_DEFAULTS = Object.freeze({buyer_fee_bps: 30, seller_fee_bps: 30, quote_ttl_ms: PRICING_DEFAULTS.quote_ttl_ms, field_ref_key: 'nftm-sandbox-field-pseudonymisation', source_max_silence_ms: null});
+export const MARKET_DEFAULTS = Object.freeze({buyer_fee_bps: 30, seller_fee_bps: 30, quote_ttl_ms: PRICING_DEFAULTS.quote_ttl_ms, field_ref_key: 'nftm-sandbox-field-pseudonymisation', source_max_silence_ms: null,
+  // The order book is an add-on: false refuses new BUY limit orders; listings, fixed-price purchase and RFQ continue.
+  order_book_enabled: true});
 const SANDBOX = 'Research sandbox. Synthetic assets and simulated settlement units only; no real value, no certified credit, no chain transaction.';
 
 const ORDER_SCHEMA = {type: 'object', required: ['asset_id', 'side', 'currency', 'price', 'quantity'], properties: {
@@ -44,6 +47,35 @@ const ORDER_SCHEMA = {type: 'object', required: ['asset_id', 'side', 'currency',
 const QUOTE_SCHEMA = {type: 'object', required: ['asset_id', 'side', 'currency', 'quantity'], properties: {
   asset_id: S.id('AST'), side: {type: 'string', enum: ['BUY', 'SELL']}, currency: {type: 'string', enum: SETTLEMENT_CURRENCIES}, quantity: S.decimal(3), limit_price: S.decimal(18)}};
 
+/**
+ * State parts added after journaled checkpoints and snapshots existed (Carbon Exchange, Phase II).
+ * A journal or snapshot written before them cannot hold data in them, so:
+ *   - an empty later part (and a later counter still at 0) is left out of the checkpoint state hash,
+ *     which keeps checkpoints recorded by the earlier version verifiable on replay;
+ *   - a later part absent from a snapshot decodes as empty, which is exactly what it was.
+ * A part that holds data is hashed like every other part. Any other missing part refuses the snapshot.
+ */
+const LATER_PARTS = Object.freeze(Object.keys(exchangeState()));
+const LATER_COUNTERS = Object.freeze(Object.keys(EXCHANGE_COUNTERS));
+function hashableState(s) {
+  const out = Object.assign({}, s), counters = Object.assign({}, s.counters);
+  for (const k of LATER_PARTS) if (out[k] instanceof Map && out[k].size === 0) delete out[k];
+  for (const k of LATER_COUNTERS) if (counters[k] === 0) delete counters[k];
+  out.counters = counters;
+  return out;
+}
+/** Refusal code when an encoded snapshot lacks a state part or counter that is not a later one, else null. */
+function stateShapeRefusal(encoded, fresh) {
+  if (!encoded || typeof encoded !== 'object' || !encoded.counters || typeof encoded.counters !== 'object') return 'SNAPSHOT_STATE_SHAPE_MISMATCH';
+  const missing = Object.keys(fresh).filter(k => !(k in encoded) && !LATER_PARTS.includes(k))
+    .concat(Object.keys(fresh.counters).filter(k => !(k in encoded.counters) && !LATER_COUNTERS.includes(k)));
+  return missing.length ? 'SNAPSHOT_STATE_SHAPE_MISMATCH' : null;
+}
+function withLaterParts(state, fresh) {
+  for (const k of LATER_PARTS) if (!(k in state)) state[k] = fresh[k];
+  for (const k of LATER_COUNTERS) if (!(k in state.counters)) state.counters[k] = fresh.counters[k];
+  return state;
+}
 function plain(x) { return JSON.parse(JSON.stringify(x, (k, v) => typeof v === 'bigint' ? v.toString() : v)); }
 function iso(ms) { return new Date(ms).toISOString(); }
 
@@ -69,14 +101,15 @@ export class MarketService {
   }
   initialState() {
     return {
-      counters: Object.assign({asset: 0, listing: 0, order: 0, trade: 0, settlement: 0, retirement: 0, quote: 0, reverification: 0, alert: 0, orderSeq: 0}, DISTRIBUTION_COUNTERS, EVIDENCE_CONTROL_COUNTERS),
+      counters: Object.assign({asset: 0, listing: 0, order: 0, trade: 0, settlement: 0, retirement: 0, quote: 0, reverification: 0, alert: 0, orderSeq: 0}, DISTRIBUTION_COUNTERS, EVIDENCE_CONTROL_COUNTERS, EXCHANGE_COUNTERS),
       assets: new Map(), orders: new Map(), books: new Map(), trades: new Map(), settlements: new Map(), retirements: new Map(), quotes: new Map(),
       serialIndex: new Map(), claimIndex: new Map(),   // registry indexes: serial -> asset, claim key -> latest asset
       evidence: new Map(), pins: new Map(), alerts: new Map(), reverifications: new Map(), sources: new Map(), events: new Map(), idempotency: new Map(),
       market: {halted: false, halt_reason: null, halted_at_ms: null}, failure: Object.fromEntries(SETTLEMENT_CURRENCIES.map(c => [c, 0])),
       ledger: new Ledger(), audit: new AuditLog(), pricing: newPricingState(),
       ...distributionState(),
-      ...evidenceControlState()
+      ...evidenceControlState(),
+      ...exchangeState()
     };
   }
   /**
@@ -91,8 +124,10 @@ export class MarketService {
       try { snap = this.snapshots.read(name); } catch { refused.push({snapshot: name, code: 'SNAPSHOT_UNREADABLE'}); continue; }
       const code = snapshotRefusal(snap, records, JOURNAL_GENESIS);
       if (code) { refused.push({snapshot: name, code}); continue; }
+      const fresh = this.initialState(), shape = stateShapeRefusal(snap.state, fresh);
+      if (shape) { refused.push({snapshot: name, code: shape}); continue; }
       try {
-        this.s = decodeState(snap.state);
+        this.s = withLaterParts(decodeState(snap.state), fresh);
         this.replay(records.slice(snap.journal_seq));
         this.recovery = {mode: 'SNAPSHOT', snapshot: name, snapshot_seq: snap.journal_seq, replayed: records.length - snap.journal_seq, refused};
         return;
@@ -112,7 +147,7 @@ export class MarketService {
    */
   checkpoint() {
     ensure(!this.replaying, 'CHECKPOINT_DURING_REPLAY', 409);
-    const state = encodeState(this.s), hash = hashObject(state), seq = this.journal.count, head = this.journal.head;
+    const state = encodeState(hashableState(this.s)), hash = hashObject(state), seq = this.journal.count, head = this.journal.head;
     this.execute(CHECKPOINT_ACTOR, {type: 'RECORD_CHECKPOINT', payload: {state_hash: hash, after_seq: seq}, idempotency_key: 'checkpoint-' + String(seq + 1).padStart(10, '0')});
     const snap = {schema: SNAPSHOT_SCHEMA, journal_seq: seq, journal_head: head, state_hash: hash, state};
     const name = this.snapshots ? this.snapshots.write(snap) : null;
@@ -217,6 +252,7 @@ export class MarketService {
   // ---------------------------------------------------------------- ordering and matching
   placeOrder(tx, actor, p, now) {
     ensure(!this.s.market.halted, 'MARKET_HALTED', 409);
+    if (p.side === 'BUY') ensure(this.config.order_book_enabled, 'ORDER_BOOK_DISABLED', 409);
     const asset = this.getAssetOr404(p.asset_id), cur = settlementCurrency(p.currency);
     const t = this.tradabilityOf(asset, now);
     if (!t.tradable) fail('ASSET_NOT_TRADABLE', 409, t.reasons);
@@ -433,6 +469,8 @@ export class MarketService {
     for (const o of [...this.s.orders.values()]) {
       if (o.asset_id === asset.asset_id && (o.status === 'OPEN' || o.status === 'PARTIALLY_FILLED')) { this.closeOrder(tx, o.order_id, 'CANCELLED', 'ASSET_SUSPENDED:' + body.event_id, now); summary.cancelled_orders.push(o.order_id); }
     }
+    // Firm RFQ quotes on the asset lapse with their (just cancelled) reservations; the RFQ itself stays open.
+    this.lapseRfqResponsesForAsset(tx, asset.asset_id, 'ASSET_SUSPENDED:' + body.event_id, now);
     for (const st of [...this.s.settlements.values()]) {
       if (st.asset_id !== asset.asset_id) continue;
       if (st.status === 'PENDING' || st.status === 'FAILED_RETRYABLE') { tx.update(this.s.settlements, st.settlement_id, {status: 'ON_HOLD', attempts: st.attempts.concat([{at: iso(now), status: 'ON_HOLD', reason: 'ASSET_SUSPENDED:' + body.event_id}])}); summary.held_settlements.push(st.settlement_id); }
@@ -551,6 +589,7 @@ export class MarketService {
     const v = {order_id: o.order_id, listing_id: o.listing_id, asset_id: o.asset_id, side: o.side, currency: o.currency, price: formatAmount(o.price, o.currency),
       quantity: formatScaled(o.quantity, asset.quantity_decimals), remaining: formatScaled(o.remaining, asset.quantity_decimals), status: o.status, cancel_reason: o.cancel_reason, created_at: iso(o.created_at_ms)};
     if (own) Object.assign(v, {reserved: o.side === 'BUY' ? formatAmount(o.reserved, o.currency) : formatScaled(o.reserved, asset.quantity_decimals), trade_ids: o.trade_ids});
+    if (o.venue) v.venue = o.venue;                         // LISTING or RFQ; order-book orders carry no venue field
     return v;
   }
   tradeView(t, includeParties = false) {
@@ -618,7 +657,8 @@ export class MarketService {
       .map(t => Object.assign(this.tradeView(t, true), {my_side: t.buyer_tenant === actor.tenant_id ? 'BUY' : 'SELL'})).reverse();
     const retirements = [...this.s.retirements.values()].filter(r => r.tenant === actor.tenant_id).map(r => this.retirementView(r)).reverse();
     const settlements = [...this.s.settlements.values()].filter(s => s.buyer_tenant === actor.tenant_id || s.seller_tenant === actor.tenant_id).map(s => this.settlementView(s)).reverse();
-    return {tenant_id: actor.tenant_id, holdings, orders, trades, settlements, retirements, wallet: this.wallet(actor).balances, sandbox: SANDBOX};
+    const retirement_requests = [...this.s.retirementRequests.values()].filter(r => r.tenant === actor.tenant_id).map(r => this.retirementRequestView(r)).reverse();
+    return {tenant_id: actor.tenant_id, holdings, orders, trades, settlements, retirements, retirement_requests, wallet: this.wallet(actor).balances, sandbox: SANDBOX};
   }
   settlementView(s) {
     return {settlement_id: s.settlement_id, trade_id: s.trade_id, asset_id: s.asset_id, currency: s.currency, mode: s.mode, status: s.status, buyer_pays: formatAmount(s.buyer_pays, s.currency),
@@ -631,7 +671,12 @@ export class MarketService {
     if (!s || !(staff || s.buyer_tenant === actor.tenant_id || s.seller_tenant === actor.tenant_id)) fail('SETTLEMENT_NOT_FOUND', 404);
     return this.settlementView(s);
   }
-  retirementView(r) { const a = this.s.assets.get(r.asset_id); return {retirement_id: r.retirement_id, asset_id: r.asset_id, quantity: formatScaled(r.quantity, a.quantity_decimals), beneficiary_note: r.beneficiary_note, at: iso(r.at_ms), status: 'SIMULATED_RETIREMENT_NOT_REGISTRY_RETIREMENT'}; }
+  retirementView(r) {
+    const a = this.s.assets.get(r.asset_id), v = {retirement_id: r.retirement_id, asset_id: r.asset_id, quantity: formatScaled(r.quantity, a.quantity_decimals), beneficiary_note: r.beneficiary_note, at: iso(r.at_ms),
+      status: r.request_id ? 'MOCK_REGISTRY_CONFIRMED_NOT_REAL_RETIREMENT' : 'SIMULATED_RETIREMENT_NOT_REGISTRY_RETIREMENT'};
+    if (r.request_id) Object.assign(v, {request_id: r.request_id, registry_reference: r.registry_reference});
+    return v;
+  }
   /** Assets whose evidence lineage contains `hash` (the package itself or one of its predecessors). */
   linkedAssets(hash) { return [...this.s.assets.values()].filter(a => this.packageInLineage(a.evidence.package_hash, hash) || a.evidence.package_hash === hash).map(a => a.asset_id); }
   /**
@@ -676,6 +721,7 @@ export class MarketService {
     const health = {};
     for (const code of SETTLEMENT_CURRENCIES) health[code] = pricingHealth(this.s.pricing, code, now, PRICING_DEFAULTS);
     return {market_id: 'NFTM-SIMULATION-ONLY', halted: this.s.market.halted, halt_reason: this.s.market.halt_reason, settlement_mode: this.settlement.mode, real_value_transfer: false,
+      order_book_enabled: this.config.order_book_enabled, trading_forms: ['FIXED_PRICE_LISTING', 'RFQ', 'BILATERAL_RFQ'].concat(this.config.order_book_enabled ? ['ORDER_BOOK'] : []),
       pricing_health: health, feeds: {fx: feedView(this.s.pricing.fx.get('USD/JPY')), pegs: SETTLEMENT_CURRENCIES.map(c => feedView(this.s.pricing.pegs.get(c)))},
       fees: {buyer_bps: this.config.buyer_fee_bps, seller_bps: this.config.seller_fee_bps}, sources: [...this.s.sources].map(([id, s]) => ({source: id, next_expected: s.next_expected, gap_open: s.gap_open, missing: s.missing || [], last_contact: iso(s.last_contact_ms)})),
       sandbox: SANDBOX};
@@ -692,6 +738,7 @@ export class MarketService {
     const checks = this.stateInvariants(problems);
     checks.distribution = this.distributionInvariants(problems);
     checks.epochs = this.epochInvariants(problems);
+    checks.exchange = this.exchangeInvariants(problems);
     return {ledger: tb, audit, problems, checks, ok: tb.balanced && audit.status === 'VALID' && problems.length === 0};
   }
   /**
@@ -739,7 +786,7 @@ export class MarketService {
       for (const [side, list] of [['BUY', b.bids], ['SELL', b.asks]]) {
         for (let i = 0; i < list.length; i++) {
           const e = list[i], o = this.s.orders.get(e.order_id);
-          if (!o || !live(o) || o.side !== side || o.asset_id !== b.asset_id || o.currency !== b.currency || o.price !== e.price || o.seq !== e.seq) problems.push('BOOK_ENTRY_INVALID:' + e.order_id);
+          if (!o || !live(o) || o.venue || o.side !== side || o.asset_id !== b.asset_id || o.currency !== b.currency || o.price !== e.price || o.seq !== e.seq) problems.push('BOOK_ENTRY_INVALID:' + e.order_id);
           if (inBook.has(e.order_id)) problems.push('BOOK_ENTRY_DUPLICATE:' + e.order_id);
           inBook.add(e.order_id);
           const prev = list[i - 1];
@@ -749,7 +796,9 @@ export class MarketService {
       if (b.bids[0] && b.asks[0] && b.bids[0].price >= b.asks[0].price) problems.push('BOOK_CROSSED:' + b.asset_id + '|' + b.currency);
     }
     for (const o of this.s.orders.values()) {
-      if (live(o) && !inBook.has(o.order_id)) problems.push('LIVE_ORDER_NOT_IN_BOOK:' + o.order_id);
+      // Off-book orders: an RFQ response's reservation (checked in exchangeInvariants); fixed-price takers close in their command.
+      if (live(o) && !o.venue && !inBook.has(o.order_id)) problems.push('LIVE_ORDER_NOT_IN_BOOK:' + o.order_id);
+      if (live(o) && o.venue && o.venue !== 'RFQ') problems.push('OFF_BOOK_ORDER_LEFT_OPEN:' + o.order_id);
       if (live(o) && this.s.assets.get(o.asset_id).market_status !== 'LISTABLE') problems.push('LIVE_ORDER_ON_STOPPED_ASSET:' + o.order_id);
     }
     // 5. Every executed or rejected command left exactly one audit entry and one journal line.
@@ -826,6 +875,7 @@ const COMMANDS = {
       const o = this.s.orders.get(p.order_id);
       if (!o || o.tenant !== actor.tenant_id) fail('ORDER_NOT_FOUND', 404);         // no existence leak across tenants (IDOR)
       ensure(o.status === 'OPEN' || o.status === 'PARTIALLY_FILLED', 'ORDER_NOT_CANCELLABLE', 409);
+      ensure(!o.venue, 'RFQ_RESPONSE_USE_WITHDRAW', 409);                                // keeps the response and its reservation in step
       this.closeOrder(tx, o.order_id, 'CANCELLED', 'USER', now);
       return {subject: o.order_id, order: this.orderView(this.s.orders.get(o.order_id))};
     }},
@@ -907,15 +957,16 @@ const COMMANDS = {
     properties: {state_hash: {type: 'string', pattern: '^[0-9a-f]{64}$'}, after_seq: {type: 'integer', minimum: 0, maximum: 1e12}}},
     // Runs before this command changes anything, so it sees exactly the state that was hashed. On replay
     // it checks the hash again: every full replay re-verifies every checkpoint on the way.
-    run(tx, actor, p) { ensure(stateHash(this.s) === p.state_hash, 'CHECKPOINT_STATE_MISMATCH', 500); return {subject: 'checkpoint', state_hash: p.state_hash, after_seq: p.after_seq}; }},
+    run(tx, actor, p) { ensure(stateHash(hashableState(this.s)) === p.state_hash, 'CHECKPOINT_STATE_MISMATCH', 500); return {subject: 'checkpoint', state_hash: p.state_hash, after_seq: p.after_seq}; }},
   INGEST_IMPACT_EVENT: {roles: ['INTERNAL_EVENT_SOURCE'], schema: {type: 'object', required: ['body'], properties: {body: {type: 'object', additionalProperties: true}}},
     run(tx, actor, p, now) { return this.ingestImpactEvent(tx, actor, p, now); }},
   SOURCE_HEARTBEAT: {roles: ['INTERNAL_EVENT_SOURCE'], schema: {type: 'object', required: ['source'], properties: {source: {type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._:/-]{2,80}$'}}},
     run(tx, actor, p, now) { const s = this.s.sources.get(p.source) || {next_expected: 1, received: [], gap_open: false, missing: []}; tx.put(this.s.sources, p.source, Object.assign({}, s, {last_contact_ms: now})); return {subject: p.source, last_contact: iso(now)}; }},
   ...DISTRIBUTION_COMMANDS,
-  ...EVIDENCE_CONTROL_COMMANDS
+  ...EVIDENCE_CONTROL_COMMANDS,
+  ...EXCHANGE_COMMANDS
 };
-Object.assign(MarketService.prototype, distributionMethods, evidenceControlMethods);
+Object.assign(MarketService.prototype, distributionMethods, evidenceControlMethods, exchangeMethods);
 export const COMMAND_NAMES = Object.freeze(Object.keys(COMMANDS));
 export function commandRoles(name) { return COMMANDS[name].roles.slice(); }
 export function commandSchema(name) { return COMMANDS[name].schema; }

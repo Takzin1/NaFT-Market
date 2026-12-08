@@ -131,7 +131,7 @@ For the E2E run, install Playwright outside the repository dependencies: `npm in
 
 | Check | Result | Conditions |
 | --- | --- | --- |
-| `npm test` | 170 of 170 pass (including the 21 tests that predate P81, the 86 of P81 and the 53 of P83) | Node.js 20.20.2, 22.23.4, 24.22.3 (local) |
+| `npm test` | 192 of 192 pass (including the 21 tests that predate P81, the 86 of P81, the 53 of P83 and the 22 of Carbon Exchange Phase II) | Node.js 20.20.2, 22.23.4, 24.22.1 (local, 2026-12-08) |
 | Python oracle for distribution | 1,503 cases agree with the JavaScript engine | Python 3 `fractions` |
 | Python oracle for P84 | Ground-truth labels and every reported confusion matrix are recounted and agree | Python 3 standard library |
 | `npm run test:e2e` | 16 of 16 P81 steps, 13 of 13 P82 steps and 7 of 7 reviewer-demo checks pass | Chromium (Playwright 1.63.0), desktop and 375 px widths |

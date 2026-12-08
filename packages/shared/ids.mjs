@@ -31,10 +31,15 @@ export const ID_KINDS = Object.freeze({
   payout_id: {pattern: /^PAY-[0-9]{6,}$/, issued_by: 'NFTM distribution engine', meaning: 'Simulated payout instruction (no real payment)'},
   clawback_id: {pattern: /^CLB-[0-9]{6,}$/, issued_by: 'NFTM distribution engine', meaning: 'Simulated recovery claim record (never collected)'},
   // P83 evidence-aware control.
-  control_decision_id: {pattern: /^CDR-[0-9]{6,}$/, issued_by: 'NFTM evidence control engine', meaning: 'Record of one node-level control decision (reasons, paths, effects, hash)'}
+  control_decision_id: {pattern: /^CDR-[0-9]{6,}$/, issued_by: 'NFTM evidence control engine', meaning: 'Record of one node-level control decision (reasons, paths, effects, hash)'},
+  // Carbon Exchange (Phase II): request-for-quote trading and registry-confirmed retirement.
+  rfq_id: {pattern: /^RFQ-[0-9]{6,}$/, issued_by: 'NFTM market', meaning: 'A buyer request for quotes on one asset (bilateral when one seller is invited)'},
+  rfq_response_id: {pattern: /^RFR-[0-9]{6,}$/, issued_by: 'NFTM market', meaning: 'A firm seller quote answering one RFQ, backed by reserved units'},
+  retirement_request_id: {pattern: /^RRQ-[0-9]{6,}$/, issued_by: 'NFTM market', meaning: 'A retirement request waiting for (mock) registry confirmation'}
 });
 const PREFIX = {asset_id: 'AST', listing_id: 'LST', order_id: 'ORD', trade_id: 'TRD', settlement_id: 'STL', retirement_id: 'RET', quote_id: 'QTE', reverification_id: 'RVR', alert_id: 'ALR',
-  producer_ref: 'PRD', policy_id: 'DPL', run_id: 'DRN', allocation_id: 'ALC', adjustment_id: 'ADJ', payout_id: 'PAY', clawback_id: 'CLB', control_decision_id: 'CDR'};
+  producer_ref: 'PRD', policy_id: 'DPL', run_id: 'DRN', allocation_id: 'ALC', adjustment_id: 'ADJ', payout_id: 'PAY', clawback_id: 'CLB', control_decision_id: 'CDR',
+  rfq_id: 'RFQ', rfq_response_id: 'RFR', retirement_request_id: 'RRQ'};
 
 export function makeId(kind, n) {
   if (!PREFIX[kind] || !Number.isSafeInteger(n) || n < 1) fail('INTERNAL_ID_KIND', 500);

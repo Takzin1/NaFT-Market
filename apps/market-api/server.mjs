@@ -22,6 +22,7 @@ import {signBody, SIGNATURE_BOUNDARY} from '../../packages/evidence-gateway/sign
 import {verifyEventSignature, signEvent} from '../../packages/risk-engine/risk.mjs';
 import {toImpactEvent} from '../../adapters/naft-core/evidence-bundle.mjs';
 import {toNodeDeltaEvent} from '../../adapters/naft-core/node-delta.mjs';
+import {mockRetirementDecision} from '../../adapters/registry/synthetic-registry.mjs';
 import {RAILS, DEFAULT_RAIL, RAIL_ERROR_CLASSES} from '../../adapters/settlement-rails/rails.mjs';
 import {DEFAULT_CALENDAR, calendarView, localParts} from '../../packages/settlement-engine/business-calendar.mjs';
 
@@ -93,8 +94,9 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
   function ingestSigned({timestamp_ms, signature, body}, command = 'INGEST_IMPACT_EVENT') {
     verifyEventSignature(internalSecret, {timestamp_ms, signature, body}, clock());
     ensure(body && typeof body.event_id === 'string', 'INVALID_INPUT:event.event_id:REQUIRED', 400);
-    ensure(command === 'INGEST_IMPACT_EVENT' || command === 'INGEST_NODE_DELTA_EVENT', 'UNKNOWN_INTERNAL_COMMAND', 500);
-    return market.execute(RELAY_ACTOR, {type: command, payload: {body}, idempotency_key: (command === 'INGEST_IMPACT_EVENT' ? 'evt-' : 'nde-') + sha256Hex(body.event_id).slice(0, 40)});
+    const prefix = {INGEST_IMPACT_EVENT: 'evt-', INGEST_NODE_DELTA_EVENT: 'nde-', INGEST_REGISTRY_EVENT: 'reg-'}[command];
+    ensure(prefix, 'UNKNOWN_INTERNAL_COMMAND', 500);
+    return market.execute(RELAY_ACTOR, {type: command, payload: {body}, idempotency_key: prefix + sha256Hex(body.event_id).slice(0, 40)});
   }
   function nextSequence() {
     const src = market.s.sources.get('naft-core:Takzin1/NaFT');
@@ -138,6 +140,15 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
     'GET /api/v1/market/status': () => market.marketStatus(),
     'GET /api/v1/market/assets': ctx => ({assets: market.listAssets({category: ctx.query.get('category') || undefined, status: ctx.query.get('status') || undefined, q: (ctx.query.get('q') || '').slice(0, 80) || undefined})}),
     'GET /api/v1/market/assets/:id': ctx => ({asset: market.getAsset(ctx.params[0])}),
+    'GET /api/v1/market/assets/:id/profile': ctx => ({profile: market.assetProfileOf(ctx.params[0])}),
+    'GET /api/v1/market/listings': ctx => ({listings: market.listListings({asset_id: ctx.query.get('asset_id') || undefined}), note: 'Sandbox listings of synthetic assets; not offers of certified credits.'}),
+    'GET /api/v1/rfqs': ctx => ({rfqs: market.listRfqs(ctx.auth.actor)}),
+    'GET /api/v1/retirement-requests': ctx => ({retirement_requests: market.listRetirementRequests(ctx.auth.actor)}),
+    'GET /api/v1/audit/export': () => market.auditExport(),
+    'POST /api/v1/admin/registry/mock-retirement-decision': (ctx, body) => {
+      const event = mockRetirementDecision(body.request_id, body.decision, body.reason), ts = clock();
+      return {relayed: ingestSigned({timestamp_ms: ts, signature: signEvent(internalSecret, ts, event), body: event}, 'INGEST_REGISTRY_EVENT'), registry: 'SYNTHETIC_MOCK'};
+    },
     'GET /api/v1/market/orderbook/:id': ctx => market.orderBook(ctx.params[0], ctx.query.get('currency') || 'SIM-USDC', ctx.auth ? ctx.auth.actor.tenant_id : null),
     'GET /api/v1/market/trades': ctx => ({trades: market.tradesList({asset_id: ctx.query.get('asset_id') || undefined, limit: Number.parseInt(ctx.query.get('limit') || '100', 10) || 100})}),
     'GET /api/v1/portfolio': ctx => market.portfolio(ctx.auth.actor),
