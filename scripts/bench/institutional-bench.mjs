@@ -1,9 +1,10 @@
 import {performance} from 'node:perf_hooks';
-import {cpus, platform, arch, release} from 'node:os';
-import {resolve} from 'node:path';
+import {cpus, platform, arch, release, tmpdir} from 'node:os';
+import {mkdtempSync, rmSync, statfsSync} from 'node:fs';
+import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {MarketService} from '../../packages/market-core/market-service.mjs';
-import {MemoryJournal} from '../../packages/market-core/journal.mjs';
+import {FileJournal, MemoryJournal} from '../../packages/market-core/journal.mjs';
 import {evaluateRisk} from '../../packages/participant-trust-engine/policy.mjs';
 import {assertParticipantEligible, participantKey} from '../../packages/participant-trust-engine/trust.mjs';
 import {createMockProviders} from '../../adapters/verification/mock-providers.mjs';
@@ -22,9 +23,10 @@ const baseline = baselineDir ? {
   ...(await loadBaseline('apps/market-api/sandbox-config.mjs')),
   ...(await loadBaseline('packages/market-core/journal.mjs'))
 } : null;
-const current = {MarketService, MemoryJournal, seedSandbox, fixtures};
+const current = {MarketService, FileJournal, MemoryJournal, seedSandbox, fixtures};
 const rfq = {asset_id: 'AST-000001', currency: 'SIM-USDC', quantity: '1', expires_in_ms: 60000, invited_tenants: [seller.tenant_id]};
 const results = [];
+const fileMode = process.argv.includes('--file');
 
 function sample(name, variant, dataset, iterations, operation) {
   const before = process.memoryUsage(), cpu = process.cpuUsage();
@@ -43,13 +45,43 @@ function sample(name, variant, dataset, iterations, operation) {
     heap_delta_bytes: after.heapUsed - before.heapUsed, rss_bytes: after.rss});
 }
 
-async function environment(implementation, institutional) {
+async function environment(implementation, institutional, journal = new implementation.MemoryJournal()) {
   const market = new implementation.MarketService({clock: () => at, tenants: TENANTS,
-    journal: new implementation.MemoryJournal(), config: {institutional}});
+    journal, config: {institutional}});
   if (institutional) await seedInstitutionalSandbox(market);
   implementation.seedSandbox(market, {fixtures});
   let seq = 0;
   return {market, run: (actor, type, payload) => market.execute(actor, {type, payload, idempotency_key: 'benchmark-' + ++seq})};
+}
+
+async function benchmarkFileJournal(name, implementation, strict) {
+  const directory = mkdtempSync(join(tmpdir(), 'naft-institutional-bench-'));
+  let writer;
+  try {
+    writer = new implementation.FileJournal(directory);
+    const {run} = await environment(implementation, strict, writer);
+    sample('RFQ with durable journal', name, writer.count, 18, () => {
+      const request = run(buyer, 'CREATE_RFQ', rfq).rfq;
+      const quote = run(seller, 'RESPOND_RFQ', {rfq_id: request.rfq_id, price: '14.20', valid_for_ms: 60000}).response;
+      const trade = run(buyer, 'ACCEPT_RFQ_RESPONSE', {response_id: quote.response_id, expected_price: '14.20'}).trade;
+      if (trade.quantity !== '1') throw new Error('RFQ quantity mismatch');
+    });
+    while (writer.count < 1000) run(admin, 'MINT_SIM_FUNDS', {tenant_id: buyer.tenant_id, currency: rfq.currency, amount: '1'});
+    writer.close();
+    writer = null;
+    sample('Verified file journal replay', name, 1000, 5, () => {
+      const journal = new implementation.FileJournal(directory);
+      try {
+        const recovered = new implementation.MarketService({tenants: TENANTS, config: {institutional: strict}, journal});
+        if (recovered.s.trades.size !== 18 || !recovered.invariants().ok) throw new Error('Durable replay invariant failed');
+      } finally {
+        journal.close();
+      }
+    });
+  } finally {
+    writer?.close();
+    rmSync(directory, {recursive: true, force: true});
+  }
 }
 
 for (let trial = 1; trial <= runs; trial++) {
@@ -83,6 +115,7 @@ for (let trial = 1; trial <= runs; trial++) {
 
   const variants = [['Phase II compatibility', baseline ?? current, false], ['Phase III', current, true]];
   for (const [name, implementation, strict] of variants) {
+    if (fileMode) await benchmarkFileJournal(name, implementation, strict);
     const rfqFixture = await environment(implementation, strict);
     sample('RFQ create, reserve and take', name, rfqFixture.market.journal.count, 18, () => {
       const request = rfqFixture.run(buyer, 'CREATE_RFQ', rfq).rfq;
@@ -127,7 +160,8 @@ for (let trial = 1; trial <= runs; trial++) {
   }
 }
 console.log(JSON.stringify({
-  assumptions: 'Synthetic data, wall-clock measurements, one Node process, memory journal; no disk fsync in measured samples.',
+  assumptions: 'Synthetic data, wall-clock measurements, one Node process. In --file mode the named durable samples use fsync and a FileJournal in the temporary filesystem. The other samples use a memory journal.',
+  temporary_filesystem_type: fileMode ? statfsSync(tmpdir()).type.toString(16) : null,
   environment: {node: process.version, platform: platform(), kernel: release(), architecture: arch(), cpu: cpus()[0]?.model, visible_cpus: cpus().length},
   runs, baseline: baseline ? 'External Phase II checkout' : 'Phase II compatibility rules in this checkout', results
 }, null, 2));
