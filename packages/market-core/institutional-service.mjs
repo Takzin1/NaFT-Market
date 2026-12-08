@@ -54,6 +54,7 @@ const eventSchema = schema({
   sequence: integer(), kind: choice(...CHECKS), outcome: choice('CLEAR', 'REVIEW', 'ADVERSE'),
   evidence_reference: S.hex64, expires_at_ms: integer()
 });
+const approvalExecutionKey = id => 'institutional-execute-' + id;
 const approvalCommands = ['PLACE_ORDER', 'BUY_LISTING', 'CREATE_RFQ', 'RESPOND_RFQ', 'ACCEPT_RFQ_RESPONSE', 'RETIRE', 'REQUEST_RETIREMENT'];
 
 export function institutionalState() {
@@ -137,7 +138,7 @@ const proposalCommand = {
     ensure(!this.s.institutionalApprovals.has(p.approval_id) && p.expires_at_ms > now && p.expires_at_ms - now <= 86400000, 'APPROVAL_PROPOSAL_INVALID', 409);
     const draft = p.command_payload !== undefined;
     if (draft) ensure(organization(this, maker.organization_id).approval_count > 0, 'APPROVAL_NOT_REQUIRED', 409);
-    const executionKey = 'institutional-execute-' + p.approval_id;
+    const executionKey = approvalExecutionKey(p.approval_id);
     const commandHash = draft ? approvalBinding(actor, p.command_type, p.command_payload, executionKey) : p.command_hash;
     const record = {...p, command_hash: commandHash, organization_id: maker.organization_id, maker: maker.participant_id,
       maker_revision: maker.membership.revision, maker_review_revision: maker.revision, policy_hash: this.activeInstitutionalPolicy(now).policy_hash,
@@ -367,8 +368,8 @@ export const institutionalMethods = {
   institutionalApprovalCommand(actor, approvalId) {
     const participant = this.participantFor(actor), approval = this.s.institutionalApprovals.get(approvalId);
     ensure(participant && approval?.maker === participant.participant_id && approval.command_payload !== undefined, 'APPROVAL_NOT_FOUND', 404);
-    return {type: approval.command_type, payload: approval.command_payload,
-      idempotency_key: 'institutional-execute-' + approvalId, approval_id: approvalId};
+    return {type: approval.command_type, payload: structuredClone(approval.command_payload),
+      idempotency_key: approvalExecutionKey(approvalId), approval_id: approvalId};
   },
   openComplianceCase(tx, p, actor, now, evidence, why, riskRef = null) {
     const policy = this.activeInstitutionalPolicy(now);

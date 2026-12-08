@@ -126,6 +126,9 @@ test('API E2E: a tenant can review the exact command and only its maker can exec
   const [approval] = (await env.req('GET', path, undefined, {token: checker})).json.approvals;
   assert.deepEqual(approval.command_payload, command_payload);
   assert.match(approval.command_hash, /^[0-9a-f]{64}$/);
+  const draft = env.market.institutionalApprovalCommand({tenant_id: 'T-FOOD', user_id: 'u-buyer-food'}, approval_id);
+  draft.payload.quantity = '3';
+  assert.equal(env.market.s.institutionalApprovals.get(approval_id).command_payload.quantity, '2');
   const executePath = path + '/' + approval_id + '/execute';
   assert.equal((await env.req('POST', executePath, {}, {token: checker})).status, 404);
   assert.equal((await env.req('POST', executePath, {}, {token: maker})).json.error.code, 'APPROVAL_QUORUM_REQUIRED');
