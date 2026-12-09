@@ -28,3 +28,7 @@ NaFT の dMRV（証憑・再検証基盤）をバックエンドに、環境価�
 ## Quantitative Frontier
 
 [valuation/](valuation/README.md) — 研究用の金額換算式・合成シナリオ、独立Python検証、Colab、性能比較。公式認証量・実勢価格ではない。
+
+## Edge Frontier
+
+[edge/](edge/README.md) — Cloudflare Workers/R2/D1 staging migration, content hashes and authenticated valuation API. No remote deployment yet.

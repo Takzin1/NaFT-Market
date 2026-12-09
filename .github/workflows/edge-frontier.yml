@@ -1,0 +1,23 @@
+name: Edge frontier
+on:
+  push:
+    paths: ['edge/**','valuation/**','.github/workflows/edge-frontier.yml']
+  pull_request:
+    paths: ['edge/**','valuation/**','.github/workflows/edge-frontier.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test edge/test/worker.test.mjs valuation/test/engine.test.mjs
+      - run: python3 edge/scripts/migrate.py
+      - run: python3 edge/scripts/migrate.py --apply-local
+      - run: npx --yes wrangler@4.50.0 deploy --dry-run --outdir dist
+        working-directory: edge
+        env:
+          WRANGLER_SEND_METRICS: 'false'

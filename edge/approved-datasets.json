@@ -1,0 +1,11 @@
+{
+  "schema": "naft-edge-allowlist/1",
+  "rights": "SYNTHETIC_RESEARCH_ONLY",
+  "paths": [
+    "valuation/data/formulas.v1.json",
+    "valuation/data/scenarios.v1.json",
+    "valuation/data/assumptions.example.json",
+    "valuation/data/price-observations.schema.json",
+    "ieee/fixtures/ieee-tokenization-synthetic-v1.json"
+  ]
+}
