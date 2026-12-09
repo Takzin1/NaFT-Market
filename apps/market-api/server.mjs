@@ -9,14 +9,14 @@
  * never a user token.
  */
 import http from 'node:http';
-import {createHmac, randomBytes} from 'node:crypto';
+import {createHmac, randomBytes, generateKeyPairSync} from 'node:crypto';
 import {readFileSync, readdirSync} from 'node:fs';
 import {join, extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {ROUTES, buildOpenApi} from './routes.mjs';
 import {USERS, RELAY_ACTOR} from './sandbox-config.mjs';
 import {MarketError, fail, ensure} from '../../packages/shared/errors.mjs';
-import {sha256Hex} from '../../packages/shared/canonical.mjs';
+import {sha256Hex, hashObject} from '../../packages/shared/canonical.mjs';
 import {createMockProviders, MOCK_PROVIDER_ID, verifyWithDeadline} from '../../adapters/verification/mock-providers.mjs';
 import {BASE_POLICY} from '../../packages/participant-trust-engine/policy.mjs';
 import {commandSchema} from '../../packages/market-core/market-service.mjs';
@@ -28,6 +28,11 @@ import {toNodeDeltaEvent} from '../../adapters/naft-core/node-delta.mjs';
 import {mockRetirementDecision} from '../../adapters/registry/synthetic-registry.mjs';
 import {RAILS, DEFAULT_RAIL, RAIL_ERROR_CLASSES} from '../../adapters/settlement-rails/rails.mjs';
 import {DEFAULT_CALENDAR, calendarView, localParts} from '../../packages/settlement-engine/business-calendar.mjs';
+import {SETTLEMENT_NOTICE_SOURCE, DVP_BOUNDARY} from '../../packages/market-core/settlement-service.mjs';
+import {signSettlementBundle, keyIdOf, publicKeyOf, BUNDLE_BOUNDARY} from '../../packages/settlement-engine/evidence-bundle.mjs';
+import {createMockProviderSet, createMockWalletProvider, createRefusingCustodyProvider, createMockFiatProvider, SETTLEMENT_UNIT_CANDIDATES} from '../../adapters/settlement-providers/mock-providers.mjs';
+import {PROVIDER_INTERFACES, INTEGRATION_STATES} from '../../adapters/settlement-providers/interfaces.mjs';
+import {createSettlementRelay} from '../../adapters/settlement-providers/relay.mjs';
 
 const WEB_DIR = fileURLToPath(new URL('../market-web/', import.meta.url));
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml'};
@@ -38,10 +43,17 @@ const SECURITY_HEADERS = {
 const SANDBOX_HEADER = {'x-nftm-sandbox': 'research-sandbox; synthetic-assets; simulated-settlement; no-real-value'};
 
 export const verificationSigningKey = secret => createHmac('sha256', secret).update('naft:mock-verification:v1').digest('hex');
+/** Phase IV: settlement provider notices use their own HMAC key, derived like the verification key, so neither can sign for the other. */
+export const settlementNoticeKey = secret => createHmac('sha256', secret).update('naft:settlement-notice:v1').digest('hex');
+const SETTLEMENT_SOURCE_ACTOR = Object.freeze({user_id: SETTLEMENT_NOTICE_SOURCE, tenant_id: 'INTERNAL', roles: Object.freeze(['INTERNAL_EVENT_SOURCE'])});
 
-export function createMarketApp({market, bundle, nodeDelta = null, research = null, evidenceSigner = null, internalSecret, clock = () => Date.now(), rateLimit = {capacity: 120, refill_per_sec: 40}, sessionTtlMs = 8 * 3600 * 1000, maxBodyBytes = 4 * 1024 * 1024, verificationProviders = createMockProviders(), verificationTimeoutMs = 1000} = {}) {
+export function createMarketApp({market, bundle, nodeDelta = null, research = null, evidenceSigner = null, internalSecret, clock = () => Date.now(), rateLimit = {capacity: 120, refill_per_sec: 40}, sessionTtlMs = 8 * 3600 * 1000, maxBodyBytes = 4 * 1024 * 1024, verificationProviders = createMockProviders(), verificationTimeoutMs = 1000, settlementProviders = createMockProviderSet(), settlementSigner = null} = {}) {
   ensure(typeof internalSecret === 'string' && internalSecret.length >= 32, 'INTERNAL_EVENT_SECRET_NOT_CONFIGURED', 500);
-  const verificationSecret = verificationSigningKey(internalSecret);
+  const verificationSecret = verificationSigningKey(internalSecret), settlementSecret = settlementNoticeKey(internalSecret);
+  // Ed25519 key for settlement evidence bundles: generated in memory for this process unless the caller passes one. Never written to disk.
+  const bundleKey = settlementSigner ? settlementSigner.privateKey : generateKeyPairSync('ed25519').privateKey;
+  const bundlePublicKey = publicKeyOf(bundleKey), bundleKeyId = keyIdOf(bundlePublicKey);
+  const supportProviders = {wallet: createMockWalletProvider(), custody: createRefusingCustodyProvider(), fiat: createMockFiatProvider()};
   const sessions = new Map(), buckets = new Map(), openapi = buildOpenApi();
   const staticFiles = new Map(readdirSync(WEB_DIR).filter(f => MIME[extname(f)]).map(f => ['/' + f, join(WEB_DIR, f)]));
   staticFiles.set('/', join(WEB_DIR, 'index.html'));
@@ -98,6 +110,13 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
 
   /** Shared by the HTTP internal endpoint and the admin relay: same verification either way. */
   function ingestSigned({timestamp_ms, signature, body}, command = 'INGEST_IMPACT_EVENT') {
+    if (command === 'INGEST_SETTLEMENT_NOTICE') {
+      verifyEventSignature(settlementSecret, {timestamp_ms, signature, body}, clock());
+      validate(commandSchema(command).properties.body, body, 'body');
+      // The key is derived from the whole notice: an identical redelivery returns the first result, and a different notice that
+      // reuses a notice_id reaches the command, which records the conflict instead of dropping it.
+      return market.execute(SETTLEMENT_SOURCE_ACTOR, {type: command, payload: {body}, idempotency_key: 'stn-' + hashObject(body).slice(0, 40)});
+    }
     const verification = command === 'INGEST_VERIFICATION_EVENT';
     verifyEventSignature(verification ? verificationSecret : internalSecret, {timestamp_ms, signature, body}, clock());
     ensure(body && typeof body.event_id === 'string', 'INVALID_INPUT:event.event_id:REQUIRED', 400);
@@ -135,7 +154,32 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
     return ingestSigned({timestamp_ms: ts, signature: signEvent(internalSecret, ts, body), body});
   }
 
+  const relay = createSettlementRelay({market, providers: settlementProviders, ingest: body => {
+    const ts = clock();
+    return ingestSigned({timestamp_ms: ts, signature: signEvent(settlementSecret, ts, body), body}, 'INGEST_SETTLEMENT_NOTICE');
+  }});
+  /** Outbox delivery after an execution commits and on every maintenance tick; a delivery failure never changes the committed state. */
+  function deliverInstructions() {
+    try { return relay.deliverPending(); } catch (error) { console.error('Settlement instruction delivery failed:', error.code ?? error.message); return []; }
+  }
+  const providerView = () => ({providers: Object.entries(settlementProviders).map(([method, p]) => ({method, ...p.descriptor})),
+    support: Object.values(supportProviders).map(p => p.descriptor), interfaces: PROVIDER_INTERFACES, integration_states: INTEGRATION_STATES, candidates: SETTLEMENT_UNIT_CANDIDATES,
+    evidence_signing_key: {alg: 'Ed25519', key_id: bundleKeyId, public_key: bundlePublicKey, note: 'Generated in memory for this process. Pin it through a channel you trust before verifying bundles; a key read from the same response proves nothing by itself.'},
+    boundary: DVP_BOUNDARY});
+
   const HANDLERS = {
+    'GET /api/v1/dvp-settlements': ctx => ({settlements: market.dvpList(ctx.auth.actor), overview: market.dvpOverview(ctx.auth.actor)}),
+    'GET /api/v1/dvp-settlements/:id': ctx => ({settlement: market.dvpView(market.dvpOr404(ctx.rawParam, ctx.auth.actor))}),
+    'GET /api/v1/dvp-settlements/:id/reverification': ctx => ({reverification: market.dvpReverification(ctx.rawParam, ctx.auth.actor)}),
+    'GET /api/v1/dvp-settlements/:id/evidence': ctx => ({bundle: signSettlementBundle(market.dvpEvidenceBody(ctx.rawParam, ctx.auth.actor), {privateKey: bundleKey, signedAtMs: clock()}),
+      verify_with: 'node scripts/settlement/verify-settlement-bundle.mjs <bundle.json> --trusted-keys <keys.json> [--journal <journal.jsonl>]', boundary: BUNDLE_BOUNDARY}),
+    'GET /api/v1/reconciliation': () => market.reconciliationView(),
+    'GET /api/v1/settlement/providers': () => providerView(),
+    'POST /api/v1/admin/settlement/mock-provider-step': (ctx, body) => ({result: relay.step(body.dvp_id, body.scenario), provider: 'MOCK'}),
+    'POST /api/v1/admin/settlement/reconcile-mock': (ctx, body) => {
+      const payload = relay.statements(body.method, clock());
+      return {result: market.execute(ctx.auth.actor, {type: 'RUN_SETTLEMENT_RECONCILIATION', payload, idempotency_key: 'rcn-' + hashObject(payload).slice(0, 40)}), statements: 'MOCK'};
+    },
     'GET /api/v1/sandbox/personas': () => ({personas: USERS.map(u => ({user_id: u.user_id, display_name: u.display_name, tenant_id: u.tenant_id, roles: u.roles})), note: 'Sandbox personas without passwords. Not an authentication system.'}),
     'POST /api/v1/session/demo-login': (ctx, body) => {
       const u = USERS.find(x => x.user_id === body.user_id);
@@ -285,8 +329,9 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
           ensure(p, 'BUNDLE_PACKAGE_NOT_FOUND', 404);
           payload = {kind: 'NAFT_COMPILER_PACKAGE', envelope: p.envelope, source_repository: bundle.source_repository, source_commit: bundle.source_commit};
         }
-        return send(res, 200, {result: market.execute(auth.actor, {type: r.command, payload, idempotency_key: key,
-          approval_id: req.headers['x-naft-approval']})});
+        const result = market.execute(auth.actor, {type: r.command, payload, idempotency_key: key, approval_id: req.headers['x-naft-approval']});
+        if (r.command === 'EXECUTE_DVP_SETTLEMENT') deliverInstructions();
+        return send(res, 200, {result});
       }
       return send(res, 200, await HANDLERS[r.method + ' ' + r.path](ctx, body));
     } catch (error) { return sendError(res, error); }
@@ -299,10 +344,11 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
         try { market.runMaintenance(); } catch (error) {
           console.error('Market maintenance failed:', error.code ?? error.message);
         }
+        if (market.s.dvpSettlements.size) deliverInstructions();
       }
     }, 250);
     maintenance.unref();
   });
   server.on('close', () => clearInterval(maintenance));
-  return {server, sessions, relayBundleEvent, relayNodeDelta, ingestSigned};
+  return {server, sessions, relayBundleEvent, relayNodeDelta, ingestSigned, settlementRelay: relay, settlementProviders, settlementSecret};
 }

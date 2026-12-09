@@ -7,11 +7,13 @@ import {startApp, fixtures} from '../http-helpers.mjs';
 import {ROUTES} from '../../apps/market-api/routes.mjs';
 import {USERS} from '../../apps/market-api/sandbox-config.mjs';
 import {commandRoles} from '../../packages/market-core/market-service.mjs';
+import {commandSecurity} from '../../packages/market-core/institutional-service.mjs';
+import {DVP_COMMAND_NAMES} from '../../packages/market-core/settlement-service.mjs';
 import {hashObject} from '../../packages/shared/canonical.mjs';
 import {signEvent, EVENT_SIGNATURE_WINDOW_MS} from '../../packages/risk-engine/risk.mjs';
 
 const DUMMY = {orders: 'ORD-999999', settlements: 'STL-999999', assets: 'AST-999999', alerts: 'ALR-999999', reverifications: 'RVR-999999', orderbook: 'AST-000001', evidence: 'f'.repeat(64),
-  producers: 'PRD-999999', policies: 'DPL-999999', runs: 'DRN-999999', payouts: 'PAY-999999', 'control-decisions': 'CDR-999999'};
+  producers: 'PRD-999999', policies: 'DPL-999999', runs: 'DRN-999999', payouts: 'PAY-999999', 'control-decisions': 'CDR-999999', 'dvp-settlements': 'DVP-999999', exceptions: 'RCX-999999'};
 const concretePath = path => path.replace(/\/([a-z-]+)\/:id/, (_, seg) => '/' + seg + '/' + DUMMY[seg]);
 const has = (roles, needed) => !needed || needed.some(r => roles.includes(r));
 
@@ -21,7 +23,8 @@ function stateFingerprint(market) {
   return hashObject(JSON.parse(JSON.stringify({balances: m(s.ledger.balances), orders: m(s.orders), assets: m(s.assets), settlements: m(s.settlements), trades: m(s.trades),
     evidence: m(s.evidence), pins: s.pins.size, reverifications: m(s.reverifications), alerts: m(s.alerts), events: m(s.events), sources: m(s.sources), market: s.market, failure: s.failure,
     retirements: m(s.retirements), quotes: m(s.quotes), producers: m(s.producers), policies: m(s.policies), runs: m(s.runs), allocations: m(s.allocations), payouts: m(s.payouts),
-    adjustments: m(s.adjustments), clawbacks: m(s.clawbacks), payoutFailure: s.payoutFailure, epochs: m(s.epochs), controlDecisions: m(s.controlDecisions)}, (k, v) => typeof v === 'bigint' ? v.toString() : v)));
+    adjustments: m(s.adjustments), clawbacks: m(s.clawbacks), payoutFailure: s.payoutFailure, epochs: m(s.epochs), controlDecisions: m(s.controlDecisions),
+    dvpSettlements: m(s.dvpSettlements), dvpNotices: m(s.dvpNotices), dvpExceptions: m(s.dvpExceptions), dvpReconciliations: m(s.dvpReconciliations)}, (k, v) => typeof v === 'bigint' ? v.toString() : v)));
 }
 
 test('route table: the HTTP role filter never grants more than the service command roles', () => {
@@ -55,6 +58,9 @@ test('every route × every persona (and anonymous): no success without the role,
           assert.equal(res.json.error.code, c.token ? 'USER_TOKENS_NOT_ACCEPTED_ON_INTERNAL_API' : 'EVENT_TIMESTAMP_OUTSIDE_WINDOW', label);
         } else if (r.auth === 'user' && !c.token) assert.equal(res.status, 401, label);
         else if (!allowed) assert.equal(res.status, 403, label);
+        // DvP commands always run the institutional guard (execution version 3). This sandbox has no verified participants, so a caller
+        // with the right role is refused by eligibility, not by role: only that exact code is accepted, and state must stay unchanged below.
+        else if (res.status === 403 && commandSecurity[r.command]?.kind === 'EXPOSURE' && DVP_COMMAND_NAMES.includes(r.command)) assert.equal(res.json.error.code, 'PARTICIPANT_UNVERIFIED', label);
         else assert.ok(res.status !== 401 && res.status !== 403, label);
         if (res.status === 401 || res.status === 403) assert.equal(stateFingerprint(t.market), before, 'refused call changed state: ' + label);
         if (res.status >= 200 && res.status < 300) assert.ok(allowed, 'success without permission: ' + label);

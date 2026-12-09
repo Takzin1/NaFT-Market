@@ -11,6 +11,7 @@
 import {commandSchema} from '../../packages/market-core/market-service.mjs';
 import {commandSecurity} from '../../packages/market-core/institutional-service.mjs';
 import {S} from '../../packages/shared/schema.mjs';
+import {PROVIDER_SCENARIOS} from '../../adapters/settlement-providers/mock-providers.mjs';
 
 const R = (method, path, spec) => Object.assign({method, path}, spec);
 export const ROUTES = Object.freeze([
@@ -64,8 +65,8 @@ export const ROUTES = Object.freeze([
   R('GET', '/api/v1/risk/reverifications', {auth: 'user', roles: ['RISK_OFFICER', 'MARKET_ADMIN'], summary: 'Re-verification requests with unmet preconditions', tag: 'Risk'}),
   R('GET', '/api/v1/risk/held-settlements', {auth: 'user', roles: ['RISK_OFFICER', 'MARKET_ADMIN'], summary: 'Settlements on hold waiting for a release or unwind decision', tag: 'Risk'}),
   R('POST', '/api/v1/risk/reverifications/:id/decision', {auth: 'user', roles: ['RISK_OFFICER'], command: 'DECIDE_REVERIFICATION', param: 'request_id', summary: 'Human decision: RESUME, REQUEST_MORE_EVIDENCE or DELIST', tag: 'Risk'}),
-  R('GET', '/api/v1/audit/events', {auth: 'user', roles: ['RISK_OFFICER', 'MARKET_ADMIN'], summary: 'Hash-chained audit log (latest first) with chain verification', tag: 'Audit', query: ['subject', 'action', 'limit']}),
-  R('GET', '/api/v1/audit/export', {auth: 'user', roles: ['RISK_OFFICER', 'MARKET_ADMIN'], summary: 'Whole audit chain as one JSON document, verified as it is exported', tag: 'Audit'}),
+  R('GET', '/api/v1/audit/events', {auth: 'user', roles: ['RISK_OFFICER', 'MARKET_ADMIN', 'AUDITOR'], summary: 'Hash-chained audit log (latest first) with chain verification', tag: 'Audit', query: ['subject', 'action', 'limit']}),
+  R('GET', '/api/v1/audit/export', {auth: 'user', roles: ['RISK_OFFICER', 'MARKET_ADMIN', 'AUDITOR'], summary: 'Whole audit chain as one JSON document, verified as it is exported', tag: 'Audit'}),
   R('POST', '/api/v1/internal/registry-events', {auth: 'internal', command: 'INGEST_REGISTRY_EVENT', summary: 'Registry event such as a retirement confirmation (HMAC-signed, loopback only, not for users)', tag: 'Internal', internal: true}),
   R('POST', '/api/v1/internal/impact-events', {auth: 'internal', command: 'INGEST_IMPACT_EVENT', summary: 'dMRV change event (HMAC-signed, loopback only, not for users)', tag: 'Internal', internal: true}),
   R('POST', '/api/v1/internal/node-delta-events', {auth: 'internal', command: 'INGEST_NODE_DELTA_EVENT', summary: 'Node-level evidence change event naft-node-delta-event/1 (HMAC-signed, loopback only, not for users)', tag: 'Internal', internal: true}),
@@ -129,6 +130,27 @@ export const ROUTES = Object.freeze([
   R('POST', '/api/v1/institutional/cases/:id/action', {auth: 'user', roles: ['TRADER', 'RISK_OFFICER'], command: 'ACT_ON_COMPLIANCE_CASE', param: 'case_id', summary: 'Assign, restrict, resolve, escalate, or appeal a case', tag: 'Compliance'}),
   R('POST', '/api/v1/internal/verification-events', {auth: 'internal', command: 'INGEST_VERIFICATION_EVENT', body: commandSchema('INGEST_VERIFICATION_EVENT').properties.body,
     summary: 'Mock verification result, signed with the verification-specific HMAC key', tag: 'Internal', internal: true}),
+  // Phase IV: delivery-versus-payment settlement (SIM units, mock providers, local research chain model only)
+  R('GET', '/api/v1/dvp-settlements', {auth: 'user', summary: 'DvP settlements visible to the caller (parties: own; staff and auditors: all) with an overview', tag: 'DvP'}),
+  R('GET', '/api/v1/dvp-settlements/:id', {auth: 'user', summary: 'One DvP settlement with its state history, ledger amounts and external references', tag: 'DvP'}),
+  R('POST', '/api/v1/dvp-settlements', {auth: 'user', roles: ['TRADER'], command: 'PROPOSE_DVP_SETTLEMENT', summary: 'Seller proposes a bilateral DvP settlement to a buyer tenant (units are reserved)', tag: 'DvP'}),
+  R('POST', '/api/v1/dvp-settlements/:id/accept', {auth: 'user', roles: ['TRADER'], command: 'ACCEPT_DVP_SETTLEMENT', param: 'dvp_id', summary: 'Buyer accepts; eligibility and limits are checked and funds are reserved', tag: 'DvP'}),
+  R('POST', '/api/v1/dvp-settlements/:id/cancel', {auth: 'user', roles: ['TRADER', 'MARKET_ADMIN'], command: 'CANCEL_DVP_SETTLEMENT', param: 'dvp_id', summary: 'Cancel before execution; reservations are released', tag: 'DvP'}),
+  R('POST', '/api/v1/dvp-settlements/:id/prepare', {auth: 'user', roles: ['MARKET_ADMIN'], command: 'PREPARE_DVP_SETTLEMENT', param: 'dvp_id', summary: 'Record and hash the verification context (MRV, eligibility, policy, contract version)', tag: 'DvP'}),
+  R('POST', '/api/v1/dvp-settlements/:id/execute', {auth: 'user', roles: ['MARKET_ADMIN'], command: 'EXECUTE_DVP_SETTLEMENT', param: 'dvp_id', summary: 'Re-check the conditions against the prepared context hash and execute once', tag: 'DvP'}),
+  R('GET', '/api/v1/dvp-settlements/:id/reverification', {auth: 'user', summary: 'Historical validity and current conformity under the recorded and the current policy (read-only)', tag: 'DvP'}),
+  R('GET', '/api/v1/dvp-settlements/:id/evidence', {auth: 'user', summary: 'Signed settlement evidence bundle (Ed25519 by a key generated for this process; not a certification)', tag: 'DvP'}),
+  R('GET', '/api/v1/reconciliation', {auth: 'user', roles: ['MARKET_ADMIN', 'RISK_OFFICER', 'AUDITOR'], summary: 'Reconciliation runs, exceptions and provider notices', tag: 'Reconciliation'}),
+  R('POST', '/api/v1/reconciliation/runs', {auth: 'user', roles: ['MARKET_ADMIN', 'RISK_OFFICER'], command: 'RUN_SETTLEMENT_RECONCILIATION', summary: 'Three-layer reconciliation of the journal and ledger against payment and registry statements', tag: 'Reconciliation'}),
+  R('POST', '/api/v1/reconciliation/exceptions/:id/propose', {auth: 'user', roles: ['RISK_OFFICER'], command: 'PROPOSE_SETTLEMENT_RESOLUTION', param: 'exception_id', summary: 'Propose a resolution for an exception (first of two people)', tag: 'Reconciliation'}),
+  R('POST', '/api/v1/reconciliation/exceptions/:id/approve', {auth: 'user', roles: ['RISK_OFFICER'], command: 'APPROVE_SETTLEMENT_RESOLUTION', param: 'exception_id', summary: 'Approve or reject the proposed resolution (a different risk officer)', tag: 'Reconciliation'}),
+  R('GET', '/api/v1/settlement/providers', {auth: 'user', summary: 'Settlement provider descriptors (mock and local research only) and settlement-unit candidates that are not integrated', tag: 'DvP'}),
+  R('POST', '/api/v1/internal/settlement-notices', {auth: 'internal', command: 'INGEST_SETTLEMENT_NOTICE', body: commandSchema('INGEST_SETTLEMENT_NOTICE').properties.body,
+    summary: 'Settlement provider notice, signed with the settlement-specific HMAC key (loopback only, not for users)', tag: 'Internal', internal: true}),
+  R('POST', '/api/v1/admin/settlement/mock-provider-step', {auth: 'user', roles: ['MARKET_ADMIN'], summary: 'Sandbox only: have a mock provider play one scenario and relay its notices through the signed internal path', tag: 'Admin',
+    body: {type: 'object', required: ['dvp_id', 'scenario'], properties: {dvp_id: S.id('DVP'), scenario: {type: 'string', enum: PROVIDER_SCENARIOS.slice()}}}}),
+  R('POST', '/api/v1/admin/settlement/reconcile-mock', {auth: 'user', roles: ['MARKET_ADMIN', 'RISK_OFFICER'], summary: 'Sandbox only: fetch the mock provider statements and run a reconciliation with them', tag: 'Admin',
+    body: {type: 'object', required: ['method'], properties: {method: {type: 'string', enum: ['ESCROW', 'ONCHAIN_LOCAL']}}}}),
   // Administration
   R('POST', '/api/v1/admin/feeds/fx', {auth: 'user', roles: ['MARKET_ADMIN'], command: 'SET_FX', summary: 'Set the USD/JPY assumption feed', tag: 'Admin'}),
   R('POST', '/api/v1/admin/rfqs/sweep', {auth: 'user', roles: ['MARKET_ADMIN'], command: 'SWEEP_EXPIRED_RFQS', summary: 'Close expired RFQs and quotes and release their reservations', tag: 'Admin'}),

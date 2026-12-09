@@ -34,12 +34,23 @@ import {distributionState, DISTRIBUTION_COUNTERS, distributionMethods, DISTRIBUT
 import {evidenceControlState, EVIDENCE_CONTROL_COUNTERS, evidenceControlMethods, EVIDENCE_CONTROL_COMMANDS} from './evidence-control-service.mjs';
 import {institutionalState, institutionalMethods, institutionalCommands, institutionalCommandNames, commandSecurity} from './institutional-service.mjs';
 import {exchangeState, EXCHANGE_COUNTERS, exchangeMethods, EXCHANGE_COMMANDS} from './exchange-service.mjs';
+import {dvpState, DVP_COUNTERS, settlementMethods, DVP_COMMANDS, DVP_COMMAND_NAMES} from './settlement-service.mjs';
+import {freeTextPersonalData} from '../shared/personal-data.mjs';
 
-export const ROLES = Object.freeze(['TRADER', 'SELLER', 'RISK_OFFICER', 'MARKET_ADMIN', 'INTERNAL_EVENT_SOURCE', 'COOP_ADMIN', 'PRODUCER', 'SYSTEM_CHECKPOINT', 'SYSTEM_MAINTENANCE']);
+// AUDITOR (Phase IV) is read-only: no command lists it, so it can never change state; the API grants it read routes only.
+export const ROLES = Object.freeze(['TRADER', 'SELLER', 'RISK_OFFICER', 'MARKET_ADMIN', 'INTERNAL_EVENT_SOURCE', 'COOP_ADMIN', 'PRODUCER', 'SYSTEM_CHECKPOINT', 'SYSTEM_MAINTENANCE', 'AUDITOR']);
 /** The process itself, recording a checkpoint. No persona, session or HTTP route carries this role. */
 export const CHECKPOINT_ACTOR = Object.freeze({user_id: 'system:checkpoint', tenant_id: 'SYSTEM', roles: Object.freeze(['SYSTEM_CHECKPOINT'])});
 const MAINTENANCE_ACTOR = Object.freeze({user_id: 'system:maintenance', tenant_id: 'SYSTEM', roles: Object.freeze(['SYSTEM_MAINTENANCE'])});
-const JOURNAL_EXECUTION_VERSION = 2;
+/**
+ * Execution rules recorded on each journal line. Replay applies the rules of the recorded version.
+ *   1  original market (no line field).
+ *   2  Phase III institutional rules (participants, policy, approvals, redacted rejections).
+ *   3  Phase IV: version 2 plus the free-text personal-data guard, journal sequence numbers in settlement history
+ *      and the DvP deadline sweep in maintenance. Every new institutional or DvP command is recorded as version 3.
+ */
+const JOURNAL_EXECUTION_VERSION = 3;
+const EXECUTION_VERSIONS = Object.freeze([1, 2, 3]);
 export const MARKET_DEFAULTS = Object.freeze({buyer_fee_bps: 30, seller_fee_bps: 30, quote_ttl_ms: PRICING_DEFAULTS.quote_ttl_ms, field_ref_key: 'nftm-sandbox-field-pseudonymisation', source_max_silence_ms: null,
   // The order book is an add-on: false refuses new BUY limit orders; listings, fixed-price purchase and RFQ continue.
   order_book_enabled: true});
@@ -59,8 +70,8 @@ const QUOTE_SCHEMA = {type: 'object', required: ['asset_id', 'side', 'currency',
  *   - a later part absent from a snapshot decodes as empty, which is exactly what it was.
  * A part that holds data is hashed like every other part. Any other missing part refuses the snapshot.
  */
-const LATER_PARTS = Object.freeze(Object.keys({...exchangeState(), ...institutionalState()}));
-const LATER_COUNTERS = Object.freeze(Object.keys(EXCHANGE_COUNTERS));
+const LATER_PARTS = Object.freeze(Object.keys({...exchangeState(), ...institutionalState(), ...dvpState()}));
+const LATER_COUNTERS = Object.freeze(Object.keys({...EXCHANGE_COUNTERS, ...DVP_COUNTERS}));
 function hashableState(s) {
   const out = Object.assign({}, s), counters = Object.assign({}, s.counters);
   for (const k of LATER_PARTS) if (out[k] instanceof Map && out[k].size === 0) delete out[k];
@@ -104,15 +115,16 @@ export class MarketService {
     this.recovery = {mode: 'EMPTY', snapshot: null, replayed: 0, refused: []};
     const records = journal.read();
     if (records.length) this.recover(records);
-    this.lastInstitutionalTime = records.findLast(r => r.execution_version === JOURNAL_EXECUTION_VERSION)?.at ?? 0;
+    this.lastInstitutionalTime = records.findLast(r => (r.execution_version ?? 1) >= 2)?.at ?? 0;
   }
   rebuildIndexes() {
     this.orderIndexes = buildOrderIndexes(this.s.orders);
     this.rebuildRfqExpiryIndex();
     this.rebuildParticipantExpiryIndex();
+    this.rebuildDvpIndex();
   }
   addOrder(tx, order) {
-    if (this.executionVersion === 2) {
+    if (this.executionVersion >= 2) {
       const p = this.participantFor({user_id: order.user_id, tenant_id: order.tenant});
       order.authority_revision = p.membership.revision;
     }
@@ -121,7 +133,7 @@ export class MarketService {
   }
   initialState() {
     return {
-      counters: Object.assign({asset: 0, listing: 0, order: 0, trade: 0, settlement: 0, retirement: 0, quote: 0, reverification: 0, alert: 0, orderSeq: 0}, DISTRIBUTION_COUNTERS, EVIDENCE_CONTROL_COUNTERS, EXCHANGE_COUNTERS),
+      counters: Object.assign({asset: 0, listing: 0, order: 0, trade: 0, settlement: 0, retirement: 0, quote: 0, reverification: 0, alert: 0, orderSeq: 0}, DISTRIBUTION_COUNTERS, EVIDENCE_CONTROL_COUNTERS, EXCHANGE_COUNTERS, DVP_COUNTERS),
       assets: new Map(), orders: new Map(), books: new Map(), trades: new Map(), settlements: new Map(), retirements: new Map(), quotes: new Map(),
       serialIndex: new Map(), claimIndex: new Map(),   // registry indexes: serial -> asset, claim key -> latest asset
       evidence: new Map(), pins: new Map(), alerts: new Map(), reverifications: new Map(), sources: new Map(), events: new Map(), idempotency: new Map(),
@@ -130,7 +142,8 @@ export class MarketService {
       ...distributionState(),
       ...evidenceControlState(),
       ...exchangeState(),
-      ...institutionalState()
+      ...institutionalState(),
+      ...dvpState()
     };
   }
   /**
@@ -183,24 +196,27 @@ export class MarketService {
     return this.config.institutional === true || this.s.institutionalPolicyLog.size > 0 || this.s.organizations.size > 0;
   }
   runMaintenance(now = this.clock()) {
-    if (this.replaying || !this.institutionalEnabled) return null;
+    if (this.replaying || (!this.institutionalEnabled && !this.s.dvpSettlements.size)) return null;
     const at = Math.max(now, this.lastInstitutionalTime);
-    const due = this.hasExpiredRfqs(at) || this.participantExpiry.due(at);
+    const due = this.hasExpiredRfqs(at) || this.participantExpiry.due(at) || this.dvpDeadlines.due(at);
     if (!due) return null;
     return this.execute(MAINTENANCE_ACTOR, {type: 'MAINTAIN_MARKET', payload: {},
       idempotency_key: 'market-maintenance-' + (this.journal.count + 1)}, {at});
   }
-  execute(actor, command, {at, replayVersion} = {}) {
+  execute(actor, command, {at, replayVersion, replaySeq} = {}) {
     this.assertActor(actor);
     if (!command || typeof command.type !== 'string' || !Object.hasOwn(COMMANDS, command.type)) fail('UNKNOWN_COMMAND', 400);
     const {type, idempotency_key: key, approval_id: approvalId} = command;
     if (typeof key !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$/.test(key)) fail('IDEMPOTENCY_KEY_REQUIRED', 400);
     ensure(approvalId === undefined || (typeof approvalId === 'string' && /^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$/.test(approvalId)), 'APPROVAL_ID_INVALID', 400);
-    const version = this.replaying ? replayVersion : (this.institutionalEnabled || institutionalCommandNames.includes(type) ? JOURNAL_EXECUTION_VERSION : 1);
-    ensure(version === 1 || version === JOURNAL_EXECUTION_VERSION, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
+    const version = this.replaying ? replayVersion
+      : (this.institutionalEnabled || institutionalCommandNames.includes(type) || DVP_COMMAND_NAMES.includes(type) ? JOURNAL_EXECUTION_VERSION : 1);
+    ensure(EXECUTION_VERSIONS.includes(version), 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
+    // DvP commands exist only under version 3; a line that claims otherwise was not written by this market.
+    if (this.replaying && DVP_COMMAND_NAMES.includes(type)) ensure(version >= 3, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
     const requestedAt = at === undefined ? this.clock() : at;
     ensure(Number.isSafeInteger(requestedAt) && requestedAt >= 0 && requestedAt <= 8640000000000000, 'COMMAND_TIME_INVALID', 400);
-    const now = !this.replaying && version === 2 ? Math.max(requestedAt, this.lastInstitutionalTime) : requestedAt;
+    const now = !this.replaying && version >= 2 ? Math.max(requestedAt, this.lastInstitutionalTime) : requestedAt;
     if (!this.replaying && type !== 'MAINTAIN_MARKET' && type !== 'RECORD_CHECKPOINT') this.runMaintenance(now);
     assertJsonSafe(command.payload === undefined ? {} : command.payload);
     const payload = command.payload === undefined ? {} : structuredClone(command.payload);
@@ -208,11 +224,13 @@ export class MarketService {
     const requestHash = hashObject(approvalId === undefined ? {type, payload} : {type, payload, approval_id: approvalId});
     const cacheKey = version === 1 ? actor.user_id + '|' + key : JSON.stringify([actor.tenant_id, actor.user_id, actor.roles.slice().sort(), key]);
     const spec = COMMANDS[type];
-    const tx = new Tx(), previousVersion = this.executionVersion;
+    const tx = new Tx(), previousVersion = this.executionVersion, previousSeq = this.commandSeq;
     let validated = false;
     this.executionVersion = version;
+    // The journal line this command will occupy (accepted or rejected). Recorded in settlement history as a reference.
+    this.commandSeq = version >= 3 ? (this.replaying ? replaySeq : this.journal.count + 1) : null;
     try {
-      if (version === 2 && !spec.roles.some(r => actor.roles.includes(r))) fail('ROLE_BLOCKED', 403);
+      if (version >= 2 && !spec.roles.some(r => actor.roles.includes(r))) fail('ROLE_BLOCKED', 403);
       const cached = this.s.idempotency.get(cacheKey);
       if (cached) {
         if (cached.request_hash !== requestHash) fail('IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST', 409);
@@ -221,8 +239,13 @@ export class MarketService {
       if (!spec.roles.some(r => actor.roles.includes(r))) fail('ROLE_BLOCKED', 403);
       if (spec.schema) validate(spec.schema, payload, 'payload');
       if (spec.validate) spec.validate.call(this, payload);
+      // Version 3: free text that looks like an e-mail address, a long number or a postal code is refused (and redacted).
+      if (version >= 3 && spec.schema) {
+        const draft = type === 'PROPOSE_INSTITUTIONAL_APPROVAL' && payload.command_payload !== undefined && COMMANDS[payload.command_type];
+        if (freeTextPersonalData(spec.schema, payload) || (draft && freeTextPersonalData(draft.schema, payload.command_payload, 'payload.command_payload'))) fail('PERSONAL_DATA_REFUSED', 400);
+      }
       validated = true;
-      if (version === 2) this.checkInstitutionalCommand(tx, actor, type, payload, key, approvalId, now);
+      if (version >= 2) this.checkInstitutionalCommand(tx, actor, type, payload, key, approvalId, now);
       const result = plain(spec.run.call(this, tx, actor, payload, now));
       this.s.audit.append(tx, {at: iso(now), actor: actor.user_id, action: type, subject: result && result.subject || null,
         payload: {tenant: actor.tenant_id, request_hash: requestHash, result_hash: hashObject(result), summary: result && result.audit_summary || null}});
@@ -234,28 +257,29 @@ export class MarketService {
       tx.rollback();
       if (!(error instanceof MarketError) || /^JOURNAL_/.test(error.code) || error.code === 'IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST') throw error;
       // A failed validation or role check must not retain unknown fields or their names.
-      const redacted = version === 2 && !validated;
+      const redacted = version >= 2 && !validated;
       const publicError = redacted && error.code.startsWith('INVALID_INPUT:') ? new MarketError('INSTITUTIONAL_INPUT_INVALID', 400) : error;
       this.recordRejection(actor, recorded, requestHash, publicError, now, version, redacted);
       if (['TRANSACTION_RISK_HUMAN_REVIEW', 'TRANSACTION_RISK_BLOCK'].includes(error.code)) throw new MarketError(error.code, error.status);
       throw publicError;
     } finally {
       this.executionVersion = previousVersion;
+      this.commandSeq = previousSeq;
     }
   }
   validateApprovalPayload(type, payload) {
     validate(COMMANDS[type].schema, payload, 'payload.command_payload');
   }
   appendCommand(version, now, actor, fields) {
-    this.journal.append({at: now, actor: this.journalActor(actor), ...(version === 2 ? {execution_version: version} : {}), ...fields});
-    if (version === 2) this.lastInstitutionalTime = now;
+    this.journal.append({at: now, actor: this.journalActor(actor), ...(version >= 2 ? {execution_version: version} : {}), ...fields});
+    if (version >= 2) this.lastInstitutionalTime = now;
   }
   recordRejection(actor, command, requestHash, error, now, version, redacted) {
     const tx = new Tx();
     try {
       this.s.audit.append(tx, {at: iso(now), actor: actor.user_id, action: 'REJECTED:' + command.type, subject: null,
         payload: {tenant: actor.tenant_id, request_hash: requestHash, code: error.code}});
-      if (version === 2) this.recordInstitutionalRiskRejection(tx, actor, error, now);
+      if (version >= 2) this.recordInstitutionalRiskRejection(tx, actor, error, now);
       if (!this.replaying) {
         const fields = redacted ? {command: {type: command.type}, request_hash: requestHash, redacted: true} : {command};
         this.appendCommand(version, now, actor, {...fields, rejected: error.code});
@@ -277,16 +301,16 @@ export class MarketService {
       for (const r of records) {
         const version = r.execution_version ?? 1;
         if (r.redacted) {
-          ensure(version === 2 && Object.hasOwn(COMMANDS, r.command.type)
-            && ['ROLE_BLOCKED', 'INSTITUTIONAL_INPUT_INVALID'].includes(r.rejected)
+          ensure(version >= 2 && Object.hasOwn(COMMANDS, r.command.type)
+            && (['ROLE_BLOCKED', 'INSTITUTIONAL_INPUT_INVALID'].includes(r.rejected) || (version >= 3 && r.rejected === 'PERSONAL_DATA_REFUSED'))
             && /^[0-9a-f]{64}$/.test(r.request_hash), 'JOURNAL_REJECTION_INVALID', 500);
           this.assertActor(r.actor);
           this.recordRejection(r.actor, r.command, r.request_hash, new MarketError(r.rejected), r.at, version, true);
           continue;
         }
         let outcome;
-        try { outcome = {result_hash: hashObject(this.execute(r.actor, r.command, {at: r.at, replayVersion: version}))}; }
-        catch (error) { if (!(error instanceof MarketError)) throw error; outcome = {rejected: error.code}; }
+        try { outcome = {result_hash: hashObject(this.execute(r.actor, r.command, {at: r.at, replayVersion: version, replaySeq: r.seq}))}; }
+        catch (error) { if (!(error instanceof MarketError) || /^JOURNAL_/.test(error.code)) throw error; outcome = {rejected: error.code}; }
         if (r.rejected ? outcome.rejected !== r.rejected : outcome.result_hash !== r.result_hash) fail('JOURNAL_REPLAY_DIVERGED:' + r.seq, 500);
       }
     } finally { this.replaying = false; }
@@ -359,7 +383,7 @@ export class MarketService {
       seq, status: 'OPEN', cancel_reason: null, created_at_ms: now, reserved, spent: 0n, cum_notional: 0n, fees_charged: 0n, trade_ids: [], asset_epoch: this.epochOf(asset.asset_id)};
     this.addOrder(tx, order);
     const book = this.book(tx, asset.asset_id, p.currency);
-    if (this.executionVersion === 2) {
+    if (this.executionVersion >= 2) {
       const opposite = sideList(book, p.side === 'BUY' ? 'SELL' : 'BUY');
       for (const entry of opposite.slice()) {
         if (p.side === 'BUY' ? entry.price > price : entry.price < price) break;
@@ -384,7 +408,7 @@ export class MarketService {
   applyFill(tx, asset, takerId, fill, now) {
     const taker = this.s.orders.get(takerId), maker = this.s.orders.get(fill.maker_order_id);
     const buy = taker.side === 'BUY' ? taker : maker, sell = taker.side === 'SELL' ? taker : maker;
-    if (this.executionVersion === 2) this.assertInstitutionalFill(tx, buy, sell, asset, fill, now);
+    if (this.executionVersion >= 2) this.assertInstitutionalFill(tx, buy, sell, asset, fill, now);
     const amounts = fillAmounts({price: fill.price, quantity: fill.quantity, quantityDecimals: asset.quantity_decimals, buyerFeeBps: this.config.buyer_fee_bps, sellerFeeBps: this.config.seller_fee_bps,
       buyerCumNotional: buy.cum_notional, buyerFeesCharged: buy.fees_charged, sellerCumNotional: sell.cum_notional, sellerFeesCharged: sell.fees_charged});
     if (buy.spent + amounts.buyer_pays > buy.reserved) fail('INTERNAL_RESERVATION_SHORTFALL', 500);
@@ -438,7 +462,7 @@ export class MarketService {
       this.alert(tx, now, {kind: 'SETTLEMENT_HELD', severity: 'MEDIUM', settlement_id: stlId, trade_id: st.trade_id, asset_id: st.asset_id, reasons: blocking,
         message: 'Settlement held: asset conditions no longer hold. Release after they are restored, or unwind.'});
     }
-    else if (this.executionVersion === 2 && !this.institutionalSettlementAllowed(st, now)) outcome = {status: 'ON_HOLD', reason: 'PARTICIPANT_NOT_SETTLEABLE'};
+    else if (this.executionVersion >= 2 && !this.institutionalSettlementAllowed(st, now)) outcome = {status: 'ON_HOLD', reason: 'PARTICIPANT_NOT_SETTLEABLE'};
     else if (this.s.market.halted) outcome = {status: 'FAILED_RETRYABLE', reason: 'MARKET_HALTED'};
     else if (health.status !== 'OK') outcome = {status: 'FAILED_RETRYABLE', reason: 'PRICING_HALTED:' + health.reasons.join('+')};
     else {
@@ -826,6 +850,7 @@ export class MarketService {
     checks.distribution = this.distributionInvariants(problems);
     checks.epochs = this.epochInvariants(problems);
     checks.exchange = this.exchangeInvariants(problems);
+    checks.dvp = this.dvpInvariants(problems);
     return {ledger: tb, audit, problems, checks, ok: tb.balanced && audit.status === 'VALID' && problems.length === 0};
   }
   /**
@@ -860,6 +885,7 @@ export class MarketService {
     // 3. Fees and retirements equal the records that produced them.
     const fees = new Map();
     for (const st of this.s.settlements.values()) if (st.status === 'SETTLED') fees.set(st.currency, (fees.get(st.currency) || 0n) + st.fees);
+    for (const [code, v] of this.dvpSettledFees()) fees.set(code, (fees.get(code) || 0n) + v);
     for (const code of SETTLEMENT_CURRENCIES) if (L.balance(ACCOUNTS.fees, code) !== (fees.get(code) || 0n)) problems.push('FEES_MISMATCH:' + code);
     const retired = new Map();
     for (const r of this.s.retirements.values()) retired.set(r.asset_id, (retired.get(r.asset_id) || 0n) + r.quantity);
@@ -1052,9 +1078,10 @@ const COMMANDS = {
   ...DISTRIBUTION_COMMANDS,
   ...EVIDENCE_CONTROL_COMMANDS,
   ...EXCHANGE_COMMANDS,
-  ...institutionalCommands
+  ...institutionalCommands,
+  ...DVP_COMMANDS
 };
-Object.assign(MarketService.prototype, distributionMethods, evidenceControlMethods, exchangeMethods, institutionalMethods);
+Object.assign(MarketService.prototype, distributionMethods, evidenceControlMethods, exchangeMethods, institutionalMethods, settlementMethods);
 for (const name of Object.keys(COMMANDS)) ensure(Object.hasOwn(commandSecurity, name), 'COMMAND_SECURITY_CLASSIFICATION_REQUIRED:' + name, 500);
 export const COMMAND_NAMES = Object.freeze(Object.keys(COMMANDS));
 export function commandRoles(name) { return COMMANDS[name].roles.slice(); }

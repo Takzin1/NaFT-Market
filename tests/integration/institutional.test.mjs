@@ -58,7 +58,9 @@ test('all commands have explicit security classification; exposure operations re
     APPROVE_DISTRIBUTION_POLICY: {policy_id: 'DPL-000001', reason: 'Synthetic approval'},
     DISTRIBUTE_SETTLEMENT: {settlement_id: 'STL-000001'}, PREPARE_PAYOUTS: {}, EXECUTE_DUE_PAYOUTS: {},
     CONFIRM_PAYOUT_ARRIVAL: {payout_id: 'PAY-000001'}, RELEASE_HOLDBACK: {run_id: 'DRN-000001', reason: 'Synthetic release'},
-    ADJUST_DISTRIBUTION: {run_id: 'DRN-000001', kind: 'DELIST_REVERSAL', reason: 'Synthetic policy adjustment'}
+    ADJUST_DISTRIBUTION: {run_id: 'DRN-000001', kind: 'DELIST_REVERSAL', reason: 'Synthetic policy adjustment'},
+    PROPOSE_DVP_SETTLEMENT: {asset_id: quote.asset_id, quantity: '1', buyer_tenant: 'T-FARM', currency: 'SIM-USDC', price: '14.2', method: 'INTERNAL_ATOMIC', deadline_ms: T0 + 3600000},
+    ACCEPT_DVP_SETTLEMENT: {dvp_id: 'DVP-000001'}
   };
   assert.deepEqual(Object.keys(rejectionPayload).sort(), COMMAND_NAMES.filter(type => commandSecurity[type].kind === 'EXPOSURE').sort());
   const actorFor = type => ({TRADER: A.buyer, SELLER: A.seller, COOP_ADMIN: A.coop}[commandRoles(type)[0]]);
@@ -253,7 +255,7 @@ test('fsync failure rolls back approval or admission changes and file hash tampe
   }
 });
 
-test('a Phase II RFQ and checkpoint replay under strict mode and expiry becomes a version 2 event', () => {
+test('a Phase II RFQ and checkpoint replay under strict mode and expiry becomes an event of the current institutional version (3)', () => {
   const journal = new MemoryJournal(), snapshots = new MemorySnapshotStore();
   const legacy = new MarketService({tenants: TENANTS, journal, snapshots, clock: () => T0});
   seedSandbox(legacy, {fixtures});
@@ -265,7 +267,7 @@ test('a Phase II RFQ and checkpoint replay under strict mode and expiry becomes 
   const market = new MarketService({tenants: TENANTS, journal, snapshots, config, clock: () => T0 + 60001});
   assert.equal(market.recovery.mode, 'SNAPSHOT');
   assert.deepEqual(market.runMaintenance().closed.responses, [response.response_id]);
-  assert.equal(journal.read()[checkpoint.journal_seq + 1].execution_version, 2);
+  assert.equal(journal.read()[checkpoint.journal_seq + 1].execution_version, 3);
   const replay = new MarketService({tenants: TENANTS, journal, config});
   assert.equal(replay.s.rfqResponses.get(response.response_id).status, 'LAPSED');
   assert.equal(replay.invariants().ok, true);

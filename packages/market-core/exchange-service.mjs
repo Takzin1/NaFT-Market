@@ -102,7 +102,7 @@ export const exchangeMethods = {
     if (!asset.divisible) ensure(rfq.quantity === BigInt(asset.quantity_total) - BigInt(asset.retired_quantity), 'INDIVISIBLE_LOT_REQUIRES_FULL_QUANTITY', 409);
     const validUntil = Math.min(rfq.expires_at_ms, now + p.valid_for_ms);
     this.assertCanTrade(asset, rfq.currency, now);
-    if (this.executionVersion === 2) this.assertParticipant({tenant_id: rfq.buyer_tenant, user_id: rfq.buyer_user}, 'TRADE', now);
+    if (this.executionVersion >= 2) this.assertParticipant({tenant_id: rfq.buyer_tenant, user_id: rfq.buyer_user}, 'TRADE', now);
     // Firm quote: the units leave the seller's available balance now (no double commitment).
     const orderId = makeId('order_id', this.next(tx, 'order')), seq = this.next(tx, 'orderSeq');
     try { this.s.ledger.transfer(tx, {at: iso(now), ref: orderId, memo: 'reserve asset for rfq response', from: ACCOUNTS.available(actor.tenant_id), to: ACCOUNTS.reserved(actor.tenant_id), instrument: 'ASSET:' + asset.asset_id, amount: rfq.quantity}); }
@@ -276,7 +276,7 @@ export const exchangeMethods = {
       ensure(r, 'RETIREMENT_REQUEST_NOT_FOUND', 404);
       ensure(r.status === 'PENDING_REGISTRY', 'RETIREMENT_REQUEST_NOT_PENDING', 409);
       if (b.type === 'RETIREMENT_CONFIRMED') {
-        if (this.executionVersion === 2) this.assertParticipant({user_id: r.user_id, tenant_id: r.tenant}, 'RETIRE', now);
+        if (this.executionVersion >= 2) this.assertParticipant({user_id: r.user_id, tenant_id: r.tenant}, 'RETIRE', now);
         ensure(typeof b.registry_reference === 'string', 'REGISTRY_REFERENCE_REQUIRED', 400); this.closeRetirementRequest(tx, r, 'REGISTRY_CONFIRMED', now, 'Mock registry confirmation', {registry_reference: b.registry_reference}); }
       else this.closeRetirementRequest(tx, r, 'REGISTRY_REJECTED', now, b.reason || 'Rejected by the registry (mock)');
       outcome = {retirement_request: this.retirementRequestView(this.s.retirementRequests.get(r.request_id))};

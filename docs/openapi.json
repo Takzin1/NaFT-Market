@@ -2862,7 +2862,8 @@
         ],
         "x-roles": [
           "RISK_OFFICER",
-          "MARKET_ADMIN"
+          "MARKET_ADMIN",
+          "AUDITOR"
         ],
         "responses": {
           "200": {
@@ -2906,7 +2907,8 @@
         ],
         "x-roles": [
           "RISK_OFFICER",
-          "MARKET_ADMIN"
+          "MARKET_ADMIN",
+          "AUDITOR"
         ],
         "responses": {
           "200": {
@@ -6068,7 +6070,9 @@
                       "RESPOND_RFQ",
                       "ACCEPT_RFQ_RESPONSE",
                       "RETIRE",
-                      "REQUEST_RETIREMENT"
+                      "REQUEST_RETIREMENT",
+                      "PROPOSE_DVP_SETTLEMENT",
+                      "ACCEPT_DVP_SETTLEMENT"
                     ]
                   },
                   "command_hash": {
@@ -6544,6 +6548,1441 @@
           }
         ],
         "x-internal": true,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/dvp-settlements": {
+      "get": {
+        "summary": "DvP settlements visible to the caller (parties: own; staff and auditors: all) with an overview",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "get_api_v1_dvp_settlements",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      },
+      "post": {
+        "summary": "Seller proposes a bilateral DvP settlement to a buyer tenant (units are reserved)",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "post_api_v1_dvp_settlements",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "asset_id": {
+                    "type": "string",
+                    "pattern": "^AST-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "quantity": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,3})?$",
+                    "maxLength": 60
+                  },
+                  "buyer_tenant": {
+                    "type": "string",
+                    "pattern": "^T-[A-Z0-9-]{1,40}$"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "SIM-USDC",
+                      "SIM-JPYC",
+                      "SIM-JPY"
+                    ]
+                  },
+                  "price": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,18})?$",
+                    "maxLength": 60
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "INTERNAL_ATOMIC",
+                      "ESCROW",
+                      "EXTERNAL_REGISTRY",
+                      "ONCHAIN_LOCAL"
+                    ]
+                  },
+                  "deadline_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8640000000000000
+                  }
+                },
+                "required": [
+                  "asset_id",
+                  "quantity",
+                  "buyer_tenant",
+                  "currency",
+                  "price",
+                  "method",
+                  "deadline_ms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "TRADER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/dvp-settlements/{id}": {
+      "get": {
+        "summary": "One DvP settlement with its state history, ledger amounts and external references",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "get_api_v1_dvp_settlements_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/dvp-settlements/{id}/accept": {
+      "post": {
+        "summary": "Buyer accepts; eligibility and limits are checked and funds are reserved",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "post_api_v1_dvp_settlements_id_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "TRADER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/dvp-settlements/{id}/cancel": {
+      "post": {
+        "summary": "Cancel before execution; reservations are released",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "post_api_v1_dvp_settlements_id_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "PARTY_WITHDREW",
+                      "CONDITIONS_NOT_MET",
+                      "OPERATOR_DECISION",
+                      "SYNTHETIC_SCENARIO"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "TRADER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/dvp-settlements/{id}/prepare": {
+      "post": {
+        "summary": "Record and hash the verification context (MRV, eligibility, policy, contract version)",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "post_api_v1_dvp_settlements_id_prepare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/dvp-settlements/{id}/execute": {
+      "post": {
+        "summary": "Re-check the conditions against the prepared context hash and execute once",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "post_api_v1_dvp_settlements_id_execute",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expected_context_hash": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "expected_context_hash"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/dvp-settlements/{id}/reverification": {
+      "get": {
+        "summary": "Historical validity and current conformity under the recorded and the current policy (read-only)",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "get_api_v1_dvp_settlements_id_reverification",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/dvp-settlements/{id}/evidence": {
+      "get": {
+        "summary": "Signed settlement evidence bundle (Ed25519 by a key generated for this process; not a certification)",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "get_api_v1_dvp_settlements_id_evidence",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation": {
+      "get": {
+        "summary": "Reconciliation runs, exceptions and provider notices",
+        "tags": [
+          "Reconciliation"
+        ],
+        "operationId": "get_api_v1_reconciliation",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN",
+          "RISK_OFFICER",
+          "AUDITOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/runs": {
+      "post": {
+        "summary": "Three-layer reconciliation of the journal and ledger against payment and registry statements",
+        "tags": [
+          "Reconciliation"
+        ],
+        "operationId": "post_api_v1_reconciliation_runs",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "payment_statement": {
+                    "type": "object",
+                    "properties": {
+                      "provider_id": {
+                        "type": "string",
+                        "enum": [
+                          "internal-ledger",
+                          "mock-escrow-agent",
+                          "mock-registry-transfer",
+                          "local-evm-research"
+                        ]
+                      },
+                      "as_of_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 8640000000000000
+                      },
+                      "items": {
+                        "type": "array",
+                        "maxItems": 1000,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "external_ref": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{3,129}$"
+                            },
+                            "dvp_id": {
+                              "type": "string",
+                              "pattern": "^DVP-[0-9]{6,}$",
+                              "maxLength": 40
+                            },
+                            "amount_minor": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]{0,30})$"
+                            },
+                            "quantity_atoms": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]{0,30})$"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "FINAL",
+                                "PENDING",
+                                "REVERTED",
+                                "UNKNOWN"
+                              ]
+                            },
+                            "participant_ref": {
+                              "type": "string",
+                              "pattern": "^SYN-P-[A-Z0-9][A-Z0-9-]{0,63}$"
+                            }
+                          },
+                          "required": [
+                            "external_ref",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "provider_id",
+                      "as_of_ms",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "registry_statement": {
+                    "type": "object",
+                    "properties": {
+                      "provider_id": {
+                        "type": "string",
+                        "enum": [
+                          "internal-ledger",
+                          "mock-escrow-agent",
+                          "mock-registry-transfer",
+                          "local-evm-research"
+                        ]
+                      },
+                      "as_of_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 8640000000000000
+                      },
+                      "items": {
+                        "type": "array",
+                        "maxItems": 1000,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "external_ref": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{3,129}$"
+                            },
+                            "dvp_id": {
+                              "type": "string",
+                              "pattern": "^DVP-[0-9]{6,}$",
+                              "maxLength": 40
+                            },
+                            "amount_minor": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]{0,30})$"
+                            },
+                            "quantity_atoms": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]{0,30})$"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "FINAL",
+                                "PENDING",
+                                "REVERTED",
+                                "UNKNOWN"
+                              ]
+                            },
+                            "participant_ref": {
+                              "type": "string",
+                              "pattern": "^SYN-P-[A-Z0-9][A-Z0-9-]{0,63}$"
+                            }
+                          },
+                          "required": [
+                            "external_ref",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "provider_id",
+                      "as_of_ms",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "payment_statement",
+                  "registry_statement"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN",
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/exceptions/{id}/propose": {
+      "post": {
+        "summary": "Propose a resolution for an exception (first of two people)",
+        "tags": [
+          "Reconciliation"
+        ],
+        "operationId": "post_api_v1_reconciliation_exceptions_id_propose",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "CONFIRM_SETTLED",
+                      "CONFIRM_FAILED",
+                      "REVERSE_SETTLEMENT",
+                      "ACKNOWLEDGE"
+                    ]
+                  },
+                  "evidence_reference": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "external_ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{3,129}$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "EXTERNAL_FINALITY_CONFIRMED",
+                      "EXTERNAL_NON_EXECUTION_CONFIRMED",
+                      "EXTERNAL_LEG_RETURNED",
+                      "DIFFERENCE_EXPLAINED",
+                      "SYNTHETIC_SCENARIO"
+                    ]
+                  }
+                },
+                "required": [
+                  "outcome",
+                  "evidence_reference",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/exceptions/{id}/approve": {
+      "post": {
+        "summary": "Approve or reject the proposed resolution (a different risk officer)",
+        "tags": [
+          "Reconciliation"
+        ],
+        "operationId": "post_api_v1_reconciliation_exceptions_id_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE",
+                      "REJECT"
+                    ]
+                  }
+                },
+                "required": [
+                  "decision"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/settlement/providers": {
+      "get": {
+        "summary": "Settlement provider descriptors (mock and local research only) and settlement-unit candidates that are not integrated",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "get_api_v1_settlement_providers",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/internal/settlement-notices": {
+      "post": {
+        "summary": "Settlement provider notice, signed with the settlement-specific HMAC key (loopback only, not for users)",
+        "tags": [
+          "Internal"
+        ],
+        "operationId": "post_api_v1_internal_settlement_notices",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NFTM-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-NFTM-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "notice_id": {
+                    "type": "string",
+                    "pattern": "^SYN-STN-[A-Z0-9][A-Z0-9-]{0,63}$"
+                  },
+                  "provider_id": {
+                    "type": "string",
+                    "enum": [
+                      "internal-ledger",
+                      "mock-escrow-agent",
+                      "mock-registry-transfer",
+                      "local-evm-research"
+                    ]
+                  },
+                  "dvp_id": {
+                    "type": "string",
+                    "pattern": "^DVP-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "instruction_id": {
+                    "type": "string",
+                    "pattern": "^DVI-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "sequence": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "ACCEPTED",
+                      "INCLUDED",
+                      "CONFIRMED",
+                      "FINALIZED",
+                      "REORGED_OUT",
+                      "REJECTED",
+                      "REVERTED_FINAL",
+                      "TIMEOUT",
+                      "UNKNOWN"
+                    ]
+                  },
+                  "external_ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{3,129}$"
+                  },
+                  "amount_minor": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})$"
+                  },
+                  "quantity_atoms": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})$"
+                  },
+                  "confirmations": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "observed_at_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8640000000000000
+                  }
+                },
+                "required": [
+                  "notice_id",
+                  "provider_id",
+                  "dvp_id",
+                  "instruction_id",
+                  "sequence",
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "internalHmac": []
+          }
+        ],
+        "x-internal": true,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/settlement/mock-provider-step": {
+      "post": {
+        "summary": "Sandbox only: have a mock provider play one scenario and relay its notices through the signed internal path",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_settlement_mock_provider_step",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "dvp_id",
+                  "scenario"
+                ],
+                "properties": {
+                  "dvp_id": {
+                    "type": "string",
+                    "pattern": "^DVP-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "scenario": {
+                    "type": "string",
+                    "enum": [
+                      "ACCEPT",
+                      "INCLUDE",
+                      "CONFIRM",
+                      "FINALIZE",
+                      "REJECT",
+                      "REVERT_FINAL",
+                      "TIMEOUT",
+                      "UNKNOWN",
+                      "REORG",
+                      "DUPLICATE",
+                      "REORDER",
+                      "CONFLICT",
+                      "AMOUNT_MISMATCH",
+                      "DOUBLE_PAY",
+                      "UNKNOWN_TX"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/settlement/reconcile-mock": {
+      "post": {
+        "summary": "Sandbox only: fetch the mock provider statements and run a reconciliation with them",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_settlement_reconcile_mock",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "method"
+                ],
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "ESCROW",
+                      "ONCHAIN_LOCAL"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN",
+          "RISK_OFFICER"
+        ],
         "responses": {
           "200": {
             "description": "OK"

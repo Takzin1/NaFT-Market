@@ -35,11 +35,16 @@ export const ID_KINDS = Object.freeze({
   // Carbon Exchange (Phase II): request-for-quote trading and registry-confirmed retirement.
   rfq_id: {pattern: /^RFQ-[0-9]{6,}$/, issued_by: 'NFTM market', meaning: 'A buyer request for quotes on one asset (bilateral when one seller is invited)'},
   rfq_response_id: {pattern: /^RFR-[0-9]{6,}$/, issued_by: 'NFTM market', meaning: 'A firm seller quote answering one RFQ, backed by reserved units'},
-  retirement_request_id: {pattern: /^RRQ-[0-9]{6,}$/, issued_by: 'NFTM market', meaning: 'A retirement request waiting for (mock) registry confirmation'}
+  retirement_request_id: {pattern: /^RRQ-[0-9]{6,}$/, issued_by: 'NFTM market', meaning: 'A retirement request waiting for (mock) registry confirmation'},
+  // Phase IV programmable settlement.
+  dvp_id: {pattern: /^DVP-[0-9]{6,}$/, issued_by: 'NFTM settlement engine', meaning: 'One bilateral delivery-versus-payment settlement (the agreed trade and its settlement)'},
+  dvp_instruction_id: {pattern: /^DVI-[0-9]{6,}$/, issued_by: 'NFTM settlement engine', meaning: 'The single execution instruction of one DvP settlement; never re-sent'},
+  reconciliation_run_id: {pattern: /^RCN-[0-9]{6,}$/, issued_by: 'NFTM reconciliation engine', meaning: 'One three-layer reconciliation run'},
+  reconciliation_exception_id: {pattern: /^RCX-[0-9]{6,}$/, issued_by: 'NFTM reconciliation engine', meaning: 'A difference that needs a two-person human decision'}
 });
 const PREFIX = {asset_id: 'AST', listing_id: 'LST', order_id: 'ORD', trade_id: 'TRD', settlement_id: 'STL', retirement_id: 'RET', quote_id: 'QTE', reverification_id: 'RVR', alert_id: 'ALR',
   producer_ref: 'PRD', policy_id: 'DPL', run_id: 'DRN', allocation_id: 'ALC', adjustment_id: 'ADJ', payout_id: 'PAY', clawback_id: 'CLB', control_decision_id: 'CDR',
-  rfq_id: 'RFQ', rfq_response_id: 'RFR', retirement_request_id: 'RRQ'};
+  rfq_id: 'RFQ', rfq_response_id: 'RFR', retirement_request_id: 'RRQ', dvp_id: 'DVP', dvp_instruction_id: 'DVI', reconciliation_run_id: 'RCN', reconciliation_exception_id: 'RCX'};
 
 export function makeId(kind, n) {
   if (!PREFIX[kind] || !Number.isSafeInteger(n) || n < 1) fail('INTERNAL_ID_KIND', 500);

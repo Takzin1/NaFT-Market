@@ -30,6 +30,8 @@ export const USERS = Object.freeze([
   {user_id: 'u-buyer-trade', display_name: '購入者：しおかぜ商事', tenant_id: 'T-TRADE', roles: ['TRADER']},
   {user_id: 'u-risk', display_name: 'リスク管理者', tenant_id: 'T-OPS', roles: ['RISK_OFFICER']},
   {user_id: 'u-admin', display_name: '市場管理者', tenant_id: 'T-OPS', roles: ['MARKET_ADMIN']},
+  // Phase IV: read-only auditor (settlements, reconciliation, evidence bundles, audit chain); cannot run any command.
+  {user_id: 'u-auditor', display_name: '監査担当（合成・閲覧のみ）', tenant_id: 'T-OPS', roles: ['AUDITOR']},
   // P82: the cooperative's distribution staff (the creator and the approver of a policy must be different people).
   {user_id: 'u-coop-admin', display_name: '組合の分配担当：みどり生産者組合', tenant_id: 'T-FARM', roles: ['COOP_ADMIN']},
   {user_id: 'u-coop-approver', display_name: '組合の承認者：みどり生産者組合', tenant_id: 'T-FARM', roles: ['COOP_ADMIN']},

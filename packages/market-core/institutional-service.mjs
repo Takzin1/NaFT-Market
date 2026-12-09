@@ -7,6 +7,7 @@ import {parseAmount, parseScaled, notional, SETTLEMENT_CURRENCIES} from '../shar
 import {CHECKS, participantKey, effectiveStatus, transition, assertParticipantEligible} from '../participant-trust-engine/trust.mjs';
 import {evaluateRisk, policyRecord} from '../participant-trust-engine/policy.mjs';
 import {MOCK_PROVIDER_ID} from '../../adapters/verification/mock-providers.mjs';
+import {DVP_EXPOSURE, DVP_REDUCTIONS, DVP_PRIVILEGED, DVP_INFRASTRUCTURE} from './settlement-service.mjs';
 
 const choice = (...values) => ({type: 'string', enum: values});
 const integer = (minimum = 1, maximum = Number.MAX_SAFE_INTEGER) => ({type: 'integer', minimum, maximum});
@@ -30,17 +31,18 @@ const exposure = Object.freeze({
   REGISTER_ASSET: 'ISSUE', RECONFIRM_RIGHTS: 'ISSUE', IMPORT_EVIDENCE: 'ISSUE',
   CREATE_DISTRIBUTION_POLICY: 'PAYOUT', APPROVE_DISTRIBUTION_POLICY: 'PAYOUT', DISTRIBUTE_SETTLEMENT: 'PAYOUT',
   PREPARE_PAYOUTS: 'PAYOUT', EXECUTE_DUE_PAYOUTS: 'PAYOUT', CONFIRM_PAYOUT_ARRIVAL: 'PAYOUT',
-  RELEASE_HOLDBACK: 'PAYOUT', ADJUST_DISTRIBUTION: 'PAYOUT', REGISTER_PRODUCER: 'PAYOUT'
+  RELEASE_HOLDBACK: 'PAYOUT', ADJUST_DISTRIBUTION: 'PAYOUT', REGISTER_PRODUCER: 'PAYOUT',
+  ...DVP_EXPOSURE
 });
 const reductions = [
-  'CANCEL_ORDER', 'CANCEL_RFQ', 'WITHDRAW_RFQ_RESPONSE', 'CANCEL_RETIREMENT_REQUEST', 'RETURN_PAYOUT'
+  'CANCEL_ORDER', 'CANCEL_RFQ', 'WITHDRAW_RFQ_RESPONSE', 'CANCEL_RETIREMENT_REQUEST', 'RETURN_PAYOUT', ...DVP_REDUCTIONS
 ];
 const privileged = [
   'PIN_EVIDENCE', 'SET_FX', 'SET_PEG', 'CONFIRM_FX_ANOMALY', 'MINT_SIM_FUNDS', 'HALT_MARKET', 'RESUME_MARKET',
   'SET_SETTLEMENT_FAILURE', 'SET_PAYOUT_FAILURE', 'RESOLVE_HELD_SETTLEMENT', 'DECIDE_REVERIFICATION', 'ACK_ALERT',
-  'REGISTER_SIGNING_KEY', 'RETIRE_SIGNING_KEY', 'REVOKE_SIGNING_KEY', 'SWEEP_EXPIRED_RFQS'
+  'REGISTER_SIGNING_KEY', 'RETIRE_SIGNING_KEY', 'REVOKE_SIGNING_KEY', 'SWEEP_EXPIRED_RFQS', ...DVP_PRIVILEGED
 ];
-const infrastructure = ['RECORD_CHECKPOINT', 'INGEST_IMPACT_EVENT', 'SOURCE_HEARTBEAT', 'INGEST_NODE_DELTA_EVENT', 'INGEST_REGISTRY_EVENT'];
+const infrastructure = ['RECORD_CHECKPOINT', 'INGEST_IMPACT_EVENT', 'SOURCE_HEARTBEAT', 'INGEST_NODE_DELTA_EVENT', 'INGEST_REGISTRY_EVENT', ...DVP_INFRASTRUCTURE];
 const currencyLimits = schema(Object.fromEntries(SETTLEMENT_CURRENCIES.map(currency => [currency, {type: 'string', pattern: '^[1-9][0-9]{0,30}$'}])));
 const policySchema = schema({
   version: synthetic('POLICY'), risk_classes: list(choice('LOW', 'MEDIUM', 'HIGH'), 3),
@@ -55,7 +57,7 @@ const eventSchema = schema({
   evidence_reference: S.hex64, expires_at_ms: integer()
 });
 const approvalExecutionKey = id => 'institutional-execute-' + id;
-const approvalCommands = ['PLACE_ORDER', 'BUY_LISTING', 'CREATE_RFQ', 'RESPOND_RFQ', 'ACCEPT_RFQ_RESPONSE', 'RETIRE', 'REQUEST_RETIREMENT'];
+const approvalCommands = ['PLACE_ORDER', 'BUY_LISTING', 'CREATE_RFQ', 'RESPOND_RFQ', 'ACCEPT_RFQ_RESPONSE', 'RETIRE', 'REQUEST_RETIREMENT', ...Object.keys(DVP_EXPOSURE)];
 
 export function institutionalState() {
   return {
@@ -262,7 +264,9 @@ export const institutionalCommands = {
   MAINTAIN_MARKET: spec(['SYSTEM_MAINTENANCE'], {}, function(tx, actor, p, now) {
     const expired = this.participantExpiry.takeDue(tx, now).sort();
     for (const id of expired) syncExpiry(this, tx, subject(this, id), actor, now);
-    return {subject: 'market-maintenance', closed: this.sweepExpiredRfqs(tx, now), expired_participants: expired};
+    const result = {subject: 'market-maintenance', closed: this.sweepExpiredRfqs(tx, now), expired_participants: expired};
+    // Version 3 also expires unexecuted DvP settlements and moves unconfirmed ones to RECONCILIATION_REQUIRED.
+    return this.executionVersion >= 3 ? Object.assign(result, this.sweepDvp(tx, actor, now)) : result;
   })
 };
 
