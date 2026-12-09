@@ -85,6 +85,12 @@ export function reconcile({internal, notices = [], payment = {provider_id: null,
     }
     const finals = items.filter(i => i.status === 'FINAL'), reverted = items.filter(i => i.status === 'REVERTED');
     if (finals.length > 1) out.push(finding('DOUBLE_POSTING', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, provider_id: statement.provider_id, detail: {layer, final_items: finals.map(i => i.external_ref).sort()}}));
+    // More than one external transfer for one settlement, whatever their states: a person decides and nothing is applied
+    // automatically. A second transfer that is still pending is a double payment in progress, and a single final item may
+    // not be the transfer this instruction created. (Found by the Phase IV fault schedule.)
+    const transfers = new Set(items.map(i => i.external_ref)).size;
+    if (transfers > 1 && finals.length <= 1) out.push(finding('DOUBLE_POSTING', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, provider_id: statement.provider_id,
+      detail: {layer, items: items.map(i => i.external_ref + ':' + i.status).sort()}}));
     const final = finals.length === 1 ? finals[0] : null;
     const mismatches = [];
     if (final && final.amount_minor !== undefined && big(final.amount_minor) !== buyerPays) mismatches.push(finding('AMOUNT_MISMATCH', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, external_ref: final.external_ref, provider_id: statement.provider_id,
@@ -101,9 +107,9 @@ export function reconcile({internal, notices = [], payment = {provider_id: null,
       if (final) out.push(finding('JOURNAL_EXTERNAL_MISMATCH', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, external_ref: final.external_ref, provider_id: statement.provider_id,
         detail: {internal: 'FAILED', external: 'FINAL'}}));
     } else if (OPEN.has(s.status)) {
-      if (final && !mismatches.length && finals.length === 1 && !s.conflict) out.push(finding('UNCONFIRMED_SETTLEMENT', 'AUTO', 'APPLY_FINAL_EVIDENCE', {dvp_id: s.dvp_id, external_ref: final.external_ref,
+      if (final && !mismatches.length && finals.length === 1 && transfers === 1 && !s.conflict) out.push(finding('UNCONFIRMED_SETTLEMENT', 'AUTO', 'APPLY_FINAL_EVIDENCE', {dvp_id: s.dvp_id, external_ref: final.external_ref,
         provider_id: statement.provider_id, detail: {internal: s.status, external: 'FINAL', amount_minor: final.amount_minor === undefined ? null : String(final.amount_minor), quantity_atoms: final.quantity_atoms === undefined ? null : String(final.quantity_atoms)}}));
-      else if (!final && reverted.length && !items.some(i => i.status === 'PENDING') && !s.conflict) out.push(finding('UNCONFIRMED_SETTLEMENT', 'AUTO', 'APPLY_DEFINITIVE_FAILURE', {dvp_id: s.dvp_id,
+      else if (!final && reverted.length && transfers === 1 && !s.conflict) out.push(finding('UNCONFIRMED_SETTLEMENT', 'AUTO', 'APPLY_DEFINITIVE_FAILURE', {dvp_id: s.dvp_id,
         external_ref: reverted[0].external_ref, provider_id: statement.provider_id, detail: {internal: s.status, external: 'REVERTED'}}));
       else if (s.status === 'RECONCILIATION_REQUIRED') out.push(finding('UNCONFIRMED_SETTLEMENT', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, provider_id: statement.provider_id,
         detail: {internal: s.status, external: items.length ? items.map(i => i.status).sort().join('+') : 'ABSENT', conflict: !!s.conflict}}));

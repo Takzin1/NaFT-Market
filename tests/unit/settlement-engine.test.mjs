@@ -133,6 +133,24 @@ test('reconciliation findings: each kind is detected and classified; the result 
   assert.deepEqual(reconcile({internal: [internal('DVP-000003', 'SETTLED', 'EXTERNAL_REGISTRY', {corrected: true})], registry: statement('mock-registry-transfer', [input.registry.items[0]])}).findings, []);
 });
 
+test('reconciliation: two external transfers for one settlement are never applied automatically, whatever their states (fault-schedule regression)', () => {
+  const kinds = (st, items) => reconcile({internal: [internal('DVP-000001', st, 'ESCROW')], payment: statement('mock-escrow-agent', items)}).findings.map(f => f.kind + '/' + f.resolution + '/' + f.action).sort();
+  const own = {external_ref: 'pay-1', dvp_id: 'DVP-000001', amount_minor: '100'}, second = {external_ref: 'pay-1-2', dvp_id: 'DVP-000001', amount_minor: '100'};
+  // The transfer of this instruction is still pending while a second one is final: a double payment in progress, not final evidence.
+  for (const st of ['EXECUTING', 'CONFIRMING', 'RECONCILIATION_REQUIRED']) {
+    const found = kinds(st, [{...own, status: 'PENDING'}, {...second, status: 'FINAL'}]);
+    assert.ok(found.includes('DOUBLE_POSTING/HUMAN_APPROVAL/OPEN_EXCEPTION'), st);
+    assert.ok(!found.some(f => f.includes('/AUTO/APPLY_')), st + ': nothing is applied automatically');
+  }
+  // One reverted and one pending: no automatic failure either.
+  assert.ok(!kinds('CONFIRMING', [{...own, status: 'REVERTED'}, {...second, status: 'PENDING'}]).some(f => f.includes('/AUTO/APPLY_')));
+  // A settled settlement with a second transfer still pending is reported as well.
+  assert.ok(kinds('SETTLED', [{...own, status: 'FINAL'}, {...second, status: 'PENDING'}]).includes('DOUBLE_POSTING/HUMAN_APPROVAL/OPEN_EXCEPTION'));
+  // The single-transfer cases are unchanged: final evidence and a definitive failure are still applied automatically.
+  assert.deepEqual(kinds('CONFIRMING', [{...own, status: 'FINAL'}]), ['UNCONFIRMED_SETTLEMENT/AUTO/APPLY_FINAL_EVIDENCE']);
+  assert.deepEqual(kinds('CONFIRMING', [{...own, status: 'REVERTED'}]), ['UNCONFIRMED_SETTLEMENT/AUTO/APPLY_DEFINITIVE_FAILURE']);
+});
+
 test('ledger reversal: a new negating entry; never twice, never of a reversal, never into a negative balance', () => {
   const L = new Ledger(), tx = new Tx();
   L.transfer(tx, {at: 't', ref: 'r', memo: 'mint', from: 'SIM-ISSUER:SIM-USDC', to: 'A', instrument: 'SIM-USDC', amount: 10n});

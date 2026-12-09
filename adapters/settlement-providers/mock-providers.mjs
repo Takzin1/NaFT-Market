@@ -89,7 +89,15 @@ export function createMockTransferProvider({provider_id, method, layer, finality
         case 'UNKNOWN': t.status = 'UNKNOWN'; return [notice(t, 'UNKNOWN')];
         case 'REORG': t.status = 'SUBMITTED'; t.confirmations = 0; return [notice(t, 'REORGED_OUT', {external_ref: t.external_ref, confirmations: 0})];
         case 'DUPLICATE': ensure(t.last, 'PROVIDER_NOTHING_TO_REPEAT', 409); return [structuredClone(t.last)];
-        case 'REORDER': return [{notice_id: 'SYN-STN-' + t.dvp_id + '-LATE-' + String(t.seq).padStart(4, '0'), provider_id, dvp_id: t.dvp_id, instruction_id: t.instruction_id, sequence: 1, kind: 'ACCEPTED'}];
+        case 'REORDER': {
+          // Two fresh notices that the network delivers in reverse order: the later INCLUDED first, the earlier ACCEPTED after it.
+          // Only for a transfer that is still submitted, so that no sequence number is reused and nothing is invented about the past.
+          ensure(t.status === 'SUBMITTED', 'PROVIDER_NOTHING_TO_REORDER', 409);
+          const earlier = notice(t, 'ACCEPTED');
+          t.status = 'INCLUDED'; t.confirmations = 1;
+          const later = notice(t, 'INCLUDED', {external_ref: t.external_ref, confirmations: 1});
+          return [later, earlier];
+        }
         case 'CONFLICT': ensure(t.last, 'PROVIDER_NOTHING_TO_CONTRADICT', 409); return [{...structuredClone(t.last), kind: t.last.kind === 'UNKNOWN' ? 'TIMEOUT' : 'UNKNOWN'}];
         case 'DOUBLE_PAY': extra.push({external_ref: t.external_ref + '-2', dvp_id: t.dvp_id, amount_minor: t.amount_minor, quantity_atoms: t.quantity_atoms, status: 'FINAL'}); return [];
         case 'UNKNOWN_TX': extra.push({external_ref: ref(provider_id, 'unknown-' + extra.length), amount_minor: '1', quantity_atoms: '1', status: 'FINAL', ...(t.participant_ref ? {participant_ref: t.participant_ref} : {})}); return [];
