@@ -1,0 +1,31 @@
+name: Quantitative valuation
+on:
+  push:
+    paths: ['valuation/**', 'ieee/scripts/ieee-tokenization-research-preview.mjs', 'ieee/fixtures/ieee-tokenization-synthetic-v1.json', '.github/workflows/quantitative-valuation.yml']
+  pull_request:
+    paths: ['valuation/**', 'ieee/scripts/ieee-tokenization-research-preview.mjs', 'ieee/fixtures/ieee-tokenization-synthetic-v1.json', '.github/workflows/quantitative-valuation.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test valuation/test/engine.test.mjs
+      - run: node valuation/benchmark.mjs > valuation-benchmark.json
+      - run: cat valuation-benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valuation-benchmark
+          path: valuation-benchmark.json
+      - run: |
+          python -m pip install nbformat nbclient ipykernel numpy matplotlib
+          python -c "import nbformat; from nbclient import NotebookClient; n=nbformat.read('valuation/colab/NaFT_Quantitative_Lab.ipynb',as_version=4); NotebookClient(n,timeout=180,kernel_name='python3').execute()"
+        env:
+          MPLBACKEND: Agg
