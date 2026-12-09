@@ -54,6 +54,8 @@ jobs:
         run: node tests/e2e/reviewer-demo.e2e.mjs
       - name: Browser E2E of institutional trading and compliance
         run: node tests/e2e/institutional-web.e2e.mjs
+      - name: Browser E2E of the settlement center (DvP, two-person resolution, auditor read-only, evidence bundle)
+        run: node tests/e2e/settlement-web.e2e.mjs
   contracts:
     # Research mock contracts (DvP method D) on an in-process EVM inside the test process. No network, no keys, no deployment.
     runs-on: ubuntu-latest
@@ -123,9 +125,10 @@ jobs:
       - name: External finality simulator (deterministic per seed; output must match the committed report)
         run: npm run research:external && git diff --exit-code reports/continuum/external-settlement.json
   formal:
-    # TLA+ model checks except the deep one (about a minute). The deep check runs in the manual workflow.
+    # TLA+ model checks except the deep ones (ContinuumMarket about a minute, DvPSettlement a few minutes).
+    # The deep checks run in the manual workflow.
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -136,3 +139,5 @@ jobs:
         run: java -version
       - name: TLC quick tier (downloads tla2tools.jar 1.8.0 and checks its SHA-256; every outcome must match its expectation)
         run: node scripts/formal/run-tlc.mjs --download --tier quick --no-write
+      - name: DvP settlement model, quick tier (same jar; correct model PASS, every mutant VIOLATED on its target)
+        run: node scripts/formal/run-tlc.mjs --manifest formal/tla/dvp-checks.json --download --tier quick --no-write

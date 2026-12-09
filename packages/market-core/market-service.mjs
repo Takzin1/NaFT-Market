@@ -47,10 +47,13 @@ const MAINTENANCE_ACTOR = Object.freeze({user_id: 'system:maintenance', tenant_i
  *   1  original market (no line field).
  *   2  Phase III institutional rules (participants, policy, approvals, redacted rejections).
  *   3  Phase IV: version 2 plus the free-text personal-data guard, journal sequence numbers in settlement history
- *      and the DvP deadline sweep in maintenance. Every new institutional or DvP command is recorded as version 3.
+ *      and the DvP deadline sweep in maintenance.
+ *   4  Phase IV: version 3 plus reconciliation rule set 2 (more than one external transfer for a settlement is never
+ *      applied automatically) and no re-raising of a finding that two people already resolved. Every new institutional
+ *      or DvP command is recorded as version 4.
  */
-const JOURNAL_EXECUTION_VERSION = 3;
-const EXECUTION_VERSIONS = Object.freeze([1, 2, 3]);
+const JOURNAL_EXECUTION_VERSION = 4;
+const EXECUTION_VERSIONS = Object.freeze([1, 2, 3, 4]);
 export const MARKET_DEFAULTS = Object.freeze({buyer_fee_bps: 30, seller_fee_bps: 30, quote_ttl_ms: PRICING_DEFAULTS.quote_ttl_ms, field_ref_key: 'nftm-sandbox-field-pseudonymisation', source_max_silence_ms: null,
   // The order book is an add-on: false refuses new BUY limit orders; listings, fixed-price purchase and RFQ continue.
   order_book_enabled: true});

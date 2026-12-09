@@ -1,7 +1,9 @@
 /**
  * Phase IV — programmable DvP settlement, installed on MarketService.prototype like the Phase II and III services.
  * Every change runs inside MarketService.execute: one transaction, one audit entry, one idempotency record and one
- * journal line, replayed deterministically. Commands of this module always run under journal execution version 3.
+ * journal line, replayed deterministically. New commands of this module run under the current journal execution version
+ * (4); a replayed line keeps the version it was written with, and a DvP line older than version 3 is refused. Version 4
+ * adds reconciliation rule set 2, keeps decided findings closed and checks an acknowledgement again when it is approved.
  *
  *   PROPOSE_DVP_SETTLEMENT      seller: asset, quantity, unit price, buyer organisation, method, deadline. Reserves the units.
  *   ACCEPT_DVP_SETTLEMENT       buyer: reserves the payment, checks both participants and the transaction risk, then
@@ -29,7 +31,7 @@ import {SETTLEMENT_CURRENCIES, parseAmount, parseScaled, formatAmount, formatSca
 import {ACCOUNTS, LEDGER_BOUNDARY} from '../ledger-engine/ledger.mjs';
 import {DVP_METHODS, DVP_ENGINE_VERSION, DEFAULT_FINALITY, NOTICE_KINDS, IN_FLIGHT, PRE_EXECUTION, assertTransition, dvpAmounts, noticeEffect,
   settlementConditionFailures, isTerminal} from '../settlement-engine/dvp.mjs';
-import {reconcile, RECONCILIATION_ENGINE_VERSION} from '../settlement-engine/reconciliation.mjs';
+import {reconcile} from '../settlement-engine/reconciliation.mjs';
 
 const iso = ms => new Date(ms).toISOString();
 export const SETTLEMENT_NOTICE_SOURCE = 'internal:settlement-provider';
@@ -191,6 +193,14 @@ export const settlementMethods = {
     tx.put(this.s.dvpExceptionByFinding, f.finding_id, id);
     return id;
   },
+  /**
+   * ACKNOWLEDGE closes an exception without changing the books. For a settlement under review it is allowed only while
+   * another exception of that settlement stays unresolved, so the review always has an exception that a person must decide.
+   */
+  acknowledgeApplicable(x, st) {
+    return !st || st.status !== 'RECONCILIATION_REQUIRED'
+      || [...this.s.dvpExceptions.values()].some(o => o.dvp_id === st.dvp_id && o.exception_id !== x.exception_id && o.status !== 'RESOLVED');
+  },
   /** Move an executing or confirming settlement to RECONCILIATION_REQUIRED (unknown outcome, never FAILED). */
   requireReconciliation(tx, st, now, by, cause) {
     if (st.status === 'EXECUTING' || st.status === 'CONFIRMING') return transition(this, tx, st, 'RECONCILIATION_REQUIRED', now, by, cause);
@@ -303,6 +313,49 @@ export const settlementMethods = {
     const exceptions = [...this.s.dvpExceptions.values()].filter(x => x.status !== 'RESOLVED' && list.some(v => v.dvp_id === x.dvp_id || (!x.dvp_id && actor.roles.some(r => ['MARKET_ADMIN', 'RISK_OFFICER', 'AUDITOR'].includes(r))))).length;
     return {by_status: byStatus, by_method: byMethod, in_flight_minor: inFlight, open_exceptions: exceptions, total: list.length, boundary: DVP_BOUNDARY, ledger_boundary: LEDGER_BOUNDARY};
   },
+  /**
+   * Layered balances per tenant and instrument (read-only, computed from ledger balances and posted entries on every call).
+   * The buyer owns the funds leg of a settlement and the seller its units. Parties see their own tenant; staff and auditors
+   * see every tenant that has a DvP settlement.
+   */
+  dvpWallet(actor) {
+    const all = actor.roles.some(r => ['MARKET_ADMIN', 'RISK_OFFICER', 'AUDITOR'].includes(r));
+    const tenants = all ? [...new Set([...this.s.dvpSettlements.values()].flatMap(st => [st.buyer_tenant, st.seller_tenant]))].sort() : [actor.tenant_id];
+    const L = this.s.ledger, fmt = (instrument, v) => instrument.startsWith('ASSET:') ? formatScaled(v, this.s.assets.get(instrument.slice(6))?.quantity_decimals ?? 0) : formatAmount(v, instrument);
+    const LAYERS = ['available', 'order_reserved', 'dvp_reserved', 'dvp_in_flight', 'settled_received', 'settled_delivered', 'fees_paid', 'correction_net'];
+    const walletOf = t => {
+      const rows = new Map(), available = ACCOUNTS.available(t);
+      const row = i => { if (!rows.has(i)) rows.set(i, Object.fromEntries(LAYERS.map(k => [k, 0n]))); return rows.get(i); };
+      for (const [k, v] of L.balances) {
+        const [account, instrument] = k.split('|');
+        if (v !== 0n && account === available) row(instrument).available = v;
+        if (v !== 0n && account === ACCOUNTS.reserved(t)) row(instrument).order_reserved = v;
+      }
+      let settlements = 0, externalRefs = 0;
+      for (const st of this.s.dvpSettlements.values()) {
+        const units = assetInstrument(st), legs = [...(st.buyer_tenant === t ? [st.currency] : []), ...(st.seller_tenant === t ? [units] : [])];
+        if (!legs.length) continue;
+        settlements++;
+        externalRefs += st.external_refs.length;
+        for (const i of legs) {
+          row(i).dvp_reserved += L.balance(ACCOUNTS.dvpReserved(st.dvp_id), i);
+          row(i).dvp_in_flight += L.balance(inFlightAccount(st), i);
+        }
+        if (st.status !== 'SETTLED') continue;
+        if (st.buyer_tenant === t) { row(st.currency).settled_delivered += st.buyer_pays; row(units).settled_received += st.quantity; row(st.currency).fees_paid += st.buyer_pays - st.amount; }
+        if (st.seller_tenant === t) { row(units).settled_delivered += st.quantity; row(st.currency).settled_received += st.seller_receives; row(st.currency).fees_paid += st.amount - st.seller_receives; }
+        // A correction posts new reversal and return entries; their effect on this tenant's available account is shown on its own.
+        for (const c of st.corrections) for (const id of [...c.reversal_entries, ...c.return_entries]) {
+          for (const p of L.entries[id - 1].postings) if (p.account === available) row(p.instrument).correction_net += BigInt(p.amount);
+        }
+      }
+      return {tenant_id: t, dvp_settlements: settlements, external_refs: externalRefs,
+        instruments: [...rows.keys()].sort().map(i => ({instrument: i, ...Object.fromEntries(LAYERS.map(k => [k, fmt(i, rows.get(i)[k])])),
+          minor: Object.fromEntries(LAYERS.map(k => [k, rows.get(i)[k].toString()]))}))};
+    };
+    return {layers: LAYERS, tenants: tenants.map(walletOf), boundary: LEDGER_BOUNDARY,
+      note: 'settled_received, settled_delivered and fees_paid are the amounts of SETTLED settlements as posted; correction_net is what later reversal and return entries changed. Nothing posted earlier is altered.'};
+  },
   reconciliationView() {
     return {runs: [...this.s.dvpReconciliations.values()].reverse().map(r => structuredClone(r)), exceptions: [...this.s.dvpExceptions.values()].reverse().map(x => structuredClone(x)),
       notices: [...this.s.dvpNotices.values()].slice(-200).reverse().map(n => ({...n})), boundary: DVP_BOUNDARY};
@@ -401,6 +454,9 @@ export const settlementMethods = {
       const posted = L.entries.filter(e => e.kind === 'SETTLEMENT' && e.ref === st.dvp_id && e.postings.some(p => p.instrument === st.currency)).length;
       if (posted !== (st.status === 'SETTLED' ? 1 : 0)) problems.push('DVP_SETTLEMENT_POSTINGS:' + st.dvp_id + ':' + posted);
     }
+    // A settlement under review has an exception that two people can resolve.
+    const open = new Set([...this.s.dvpExceptions.values()].filter(x => x.status !== 'RESOLVED' && x.dvp_id).map(x => x.dvp_id));
+    for (const st of this.s.dvpSettlements.values()) if (st.status === 'RECONCILIATION_REQUIRED' && !open.has(st.dvp_id)) problems.push('DVP_REVIEW_WITHOUT_OPEN_EXCEPTION:' + st.dvp_id);
     for (const [k, v] of L.balances) { const account = k.split('|')[0]; if (/^DVP-(RESERVED|PENDING|ESCROW):/.test(account) && v !== 0n && !seen.has(account)) problems.push('DVP_ORPHAN_ACCOUNT:' + k); }
     const refs = new Map();
     for (const r of this.s.dvpExternalRefs.values()) refs.set(r.dvp_id, (refs.get(r.dvp_id) || 0) + 1);
@@ -512,9 +568,11 @@ export const DVP_COMMANDS = {
     run(tx, actor, p, now) {
       // Notices that already opened an exception when they arrived are not reported a second time.
       const notices = [...this.s.dvpNotices.values()].filter(n => !n.exception_id);
-      const result = reconcile({internal: this.dvpInternalForReconciliation(), notices, payment: p.payment_statement, registry: p.registry_statement});
+      // Execution version 4 uses reconciliation rule set 2; lines of version 3 replay with rule set 1.
+      const v4 = this.executionVersion >= 4;
+      const result = reconcile({internal: this.dvpInternalForReconciliation(), notices, payment: p.payment_statement, registry: p.registry_statement, rules: v4 ? 2 : 1});
       const runId = makeId('reconciliation_run_id', this.next(tx, 'reconciliation_run'));
-      const applied = [], opened = [];
+      const applied = [], opened = [], decided = [];
       for (const f of result.findings) {
         const st = f.dvp_id ? this.s.dvpSettlements.get(f.dvp_id) : null;
         if (f.resolution === 'AUTO' && st && IN_FLIGHT.includes(st.status)) {
@@ -522,15 +580,19 @@ export const DVP_COMMANDS = {
           if (f.action === 'APPLY_FINAL_EVIDENCE' && (!owner || owner.dvp_id === st.dvp_id)) { this.settleDvp(tx, st, f.external_ref, now, actor.user_id, 'RECONCILIATION_FINAL_EVIDENCE:' + runId); applied.push(f.finding_id); }
           else if (f.action === 'APPLY_DEFINITIVE_FAILURE') { this.releaseDvp(tx, st, now, 'FAILED', actor.user_id, 'RECONCILIATION_DEFINITIVE_FAILURE:' + runId); applied.push(f.finding_id); }
         } else if (f.resolution === 'HUMAN_APPROVAL') {
+          // Version 4: a finding that two people already decided is not raised again. The decision stands, and the settlement
+          // is not moved to RECONCILIATION_REQUIRED without an open exception to resolve it. (Found by the Phase IV TLA+ work.)
+          const known = this.s.dvpExceptionByFinding.get(f.finding_id);
+          if (v4 && known && this.s.dvpExceptions.get(known).status === 'RESOLVED') { decided.push(known); continue; }
           if (st) this.requireReconciliation(tx, st, now, actor.user_id, 'RECONCILIATION_EXCEPTION:' + runId);
           opened.push(this.openDvpException(tx, actor, now, f, 'RECONCILIATION'));
         }
       }
       const dvpIds = [...new Set(result.findings.map(f => f.dvp_id).filter(Boolean))].sort();
-      tx.put(this.s.dvpReconciliations, runId, {run_id: runId, at_ms: now, by: actor.user_id, engine: RECONCILIATION_ENGINE_VERSION, payment_statement_hash: hashObject(p.payment_statement),
+      tx.put(this.s.dvpReconciliations, runId, {run_id: runId, at_ms: now, by: actor.user_id, engine: result.engine, payment_statement_hash: hashObject(p.payment_statement),
         registry_statement_hash: hashObject(p.registry_statement), summary: result.summary, auto: result.auto, human: result.human, settlements_checked: result.settlements_checked,
         findings: result.findings.map(f => ({finding_id: f.finding_id, kind: f.kind, resolution: f.resolution, action: f.action, dvp_id: f.dvp_id, external_ref: f.external_ref, detail: f.detail})),
-        auto_applied: applied, exceptions: [...new Set(opened)], dvp_ids: dvpIds, journal_seq: this.commandSeq ?? null});
+        auto_applied: applied, exceptions: [...new Set(opened)], ...(v4 ? {already_decided: [...new Set(decided)]} : {}), dvp_ids: dvpIds, journal_seq: this.commandSeq ?? null});
       return {subject: runId, run: structuredClone(this.s.dvpReconciliations.get(runId)), audit_summary: {auto: result.auto, human: result.human, applied: applied.length}};
     }},
   PROPOSE_SETTLEMENT_RESOLUTION: {roles: ['RISK_OFFICER'], schema: schema({exception_id: S.id('RCX'), outcome: choice('CONFIRM_SETTLED', 'CONFIRM_FAILED', 'REVERSE_SETTLEMENT', 'ACKNOWLEDGE'),
@@ -543,7 +605,7 @@ export const DVP_COMMANDS = {
       if (p.outcome === 'CONFIRM_SETTLED') ensure(st && st.status === 'RECONCILIATION_REQUIRED' && p.external_ref, 'RESOLUTION_NOT_APPLICABLE', 409);
       if (p.outcome === 'CONFIRM_FAILED') ensure(st && st.status === 'RECONCILIATION_REQUIRED', 'RESOLUTION_NOT_APPLICABLE', 409);
       if (p.outcome === 'REVERSE_SETTLEMENT') ensure(st && st.status === 'SETTLED' && !st.corrections.length, 'RESOLUTION_NOT_APPLICABLE', 409);
-      if (p.outcome === 'ACKNOWLEDGE') ensure(!st || st.status !== 'RECONCILIATION_REQUIRED' || [...this.s.dvpExceptions.values()].some(o => o.dvp_id === st.dvp_id && o.exception_id !== x.exception_id && o.status !== 'RESOLVED'), 'RESOLUTION_NOT_APPLICABLE', 409);
+      if (p.outcome === 'ACKNOWLEDGE') ensure(this.acknowledgeApplicable(x, st), 'RESOLUTION_NOT_APPLICABLE', 409);
       const proposal = {by: actor.user_id, at_ms: now, outcome: p.outcome, evidence_reference: p.evidence_reference, external_ref: p.external_ref ?? null, reason: p.reason};
       tx.update(this.s.dvpExceptions, x.exception_id, {status: 'PROPOSED', proposal, history: x.history.concat({action: 'PROPOSE', outcome: p.outcome, at_ms: now, by: actor.user_id, journal_seq: this.commandSeq ?? null})});
       return {subject: x.exception_id, exception: structuredClone(this.s.dvpExceptions.get(x.exception_id))};
@@ -560,6 +622,11 @@ export const DVP_COMMANDS = {
       }
       let st = x.dvp_id ? this.s.dvpSettlements.get(x.dvp_id) : null;
       const cause = 'TWO_PERSON_RESOLUTION:' + x.exception_id, o = x.proposal.outcome;
+      // Execution version 4: an acknowledgement is checked again when it is approved, as the other outcomes are. Between the
+      // proposal and the approval the other open exception of a settlement under review may have been resolved; approving the
+      // acknowledgement then would leave the settlement under review with no open exception. Version 3 lines replay without
+      // this check. (Found while writing formal/tla/DvPSettlement.tla.)
+      if (o === 'ACKNOWLEDGE' && this.executionVersion >= 4) ensure(this.acknowledgeApplicable(x, st), 'RESOLUTION_NOT_APPLICABLE', 409);
       if (o === 'CONFIRM_SETTLED') { ensure(st.status === 'RECONCILIATION_REQUIRED', 'RESOLUTION_NOT_APPLICABLE', 409); st = this.settleDvp(tx, st, x.proposal.external_ref, now, actor.user_id, cause); }
       else if (o === 'CONFIRM_FAILED') { ensure(st.status === 'RECONCILIATION_REQUIRED', 'RESOLUTION_NOT_APPLICABLE', 409); st = this.releaseDvp(tx, st, now, 'FAILED', actor.user_id, cause); }
       else if (o === 'REVERSE_SETTLEMENT') {

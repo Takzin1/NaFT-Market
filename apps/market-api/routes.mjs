@@ -132,6 +132,7 @@ export const ROUTES = Object.freeze([
     summary: 'Mock verification result, signed with the verification-specific HMAC key', tag: 'Internal', internal: true}),
   // Phase IV: delivery-versus-payment settlement (SIM units, mock providers, local research chain model only)
   R('GET', '/api/v1/dvp-settlements', {auth: 'user', summary: 'DvP settlements visible to the caller (parties: own; staff and auditors: all) with an overview', tag: 'DvP'}),
+  R('GET', '/api/v1/dvp-wallet', {auth: 'user', summary: 'Ledger layers per instrument (available, reserved, in flight, settled, fees, corrections): parties their own tenant, staff and auditors every DvP tenant', tag: 'DvP'}),
   R('GET', '/api/v1/dvp-settlements/:id', {auth: 'user', summary: 'One DvP settlement with its state history, ledger amounts and external references', tag: 'DvP'}),
   R('POST', '/api/v1/dvp-settlements', {auth: 'user', roles: ['TRADER'], command: 'PROPOSE_DVP_SETTLEMENT', summary: 'Seller proposes a bilateral DvP settlement to a buyer tenant (units are reserved)', tag: 'DvP'}),
   R('POST', '/api/v1/dvp-settlements/:id/accept', {auth: 'user', roles: ['TRADER'], command: 'ACCEPT_DVP_SETTLEMENT', param: 'dvp_id', summary: 'Buyer accepts; eligibility and limits are checked and funds are reserved', tag: 'DvP'}),

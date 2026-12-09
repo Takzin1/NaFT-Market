@@ -6,7 +6,7 @@
   "description": "NaFT Market — evidence-backed environmental asset market sandbox with simulated stablecoin settlement (research only)",
   "scripts": {
     "test": "node scripts/run-tests.mjs",
-    "test:e2e": "node tests/e2e/market-web.e2e.mjs && node tests/e2e/p82-distribution.e2e.mjs && node tests/e2e/reviewer-demo.e2e.mjs && node tests/e2e/institutional-web.e2e.mjs",
+    "test:e2e": "node tests/e2e/market-web.e2e.mjs && node tests/e2e/p82-distribution.e2e.mjs && node tests/e2e/reviewer-demo.e2e.mjs && node tests/e2e/institutional-web.e2e.mjs && node tests/e2e/settlement-web.e2e.mjs",
     "start": "node apps/market-api/main.mjs",
     "start:memory": "node apps/market-api/main.mjs --memory",
     "demo": "node src/cli.mjs examples/synthetic-market.json",
@@ -19,13 +19,18 @@
     "lint:ja": "node scripts/lint-ja.mjs",
     "bench:p82": "node scripts/bench/p82-distribution-bench.mjs --runs 5",
     "bench:p82:quick": "node scripts/bench/p82-distribution-bench.mjs --quick",
+    "bench:settlement": "node scripts/bench/settlement-bench.mjs --out reports/benchmarks/settlement-benchmarks.json",
+    "bench:settlement:quick": "node scripts/bench/settlement-bench.mjs --quick",
     "research:core": "node scripts/research/core-abcd-experiment.mjs",
     "research:scale": "node --expose-gc scripts/research/scale-experiment.mjs",
     "research:quick": "node scripts/research/scale-experiment.mjs --quick",
     "demo:reviewer": "node tests/e2e/reviewer-demo.e2e.mjs",
     "formal": "node scripts/formal/run-tlc.mjs --tier quick",
     "formal:all": "node scripts/formal/run-tlc.mjs --tier all",
-    "research:external": "node scripts/research/external-settlement-experiment.mjs"
+    "formal:dvp": "node scripts/formal/run-tlc.mjs --manifest formal/tla/dvp-checks.json --tier quick",
+    "formal:dvp:all": "node scripts/formal/run-tlc.mjs --manifest formal/tla/dvp-checks.json --tier all",
+    "research:external": "node scripts/research/external-settlement-experiment.mjs",
+    "verify:settlement": "node scripts/settlement/verify-settlement-bundle.mjs"
   },
   "engines": {
     "node": ">=20"

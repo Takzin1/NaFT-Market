@@ -19,7 +19,12 @@
  */
 import {hashObject} from '../shared/canonical.mjs';
 
-export const RECONCILIATION_ENGINE_VERSION = 'nftm-reconciliation/1';
+export const RECONCILIATION_ENGINE_VERSION = 'nftm-reconciliation/2';
+/**
+ * Rule sets by number. A journal line replays with the rules of the execution version that wrote it, so rule set 1 stays
+ * available for lines of execution version 3. Rule set 2 (execution version 4) adds the double-transfer rule below.
+ */
+export const RECONCILIATION_RULES = Object.freeze({1: 'nftm-reconciliation/1', 2: RECONCILIATION_ENGINE_VERSION});
 export const FINDING_KINDS = Object.freeze(['AMOUNT_MISMATCH', 'QUANTITY_MISMATCH', 'DOUBLE_POSTING', 'UNCONFIRMED_SETTLEMENT', 'UNKNOWN_EXTERNAL_TX',
   'DUPLICATE_NOTICE', 'CHAIN_REORG', 'REGISTRY_STATE_CHANGED', 'JOURNAL_EXTERNAL_MISMATCH']);
 /** Which statement must show the external leg of each method. INTERNAL_ATOMIC has no external leg. */
@@ -40,7 +45,9 @@ const big = v => v === undefined || v === null ? null : BigInt(v);
  * notices:   [{notice_id, dvp_id, kind, effect, reasons}]
  * payment / registry: {provider_id, items: [{external_ref, dvp_id, amount_minor?, quantity_atoms?, status: FINAL|PENDING|REVERTED|UNKNOWN, participant_ref?}]}
  */
-export function reconcile({internal, notices = [], payment = {provider_id: null, items: []}, registry = {provider_id: null, items: []}}) {
+export function reconcile({internal, notices = [], payment = {provider_id: null, items: []}, registry = {provider_id: null, items: []}, rules = 2}) {
+  if (!Number.isInteger(rules) || !Object.hasOwn(RECONCILIATION_RULES, rules)) throw new Error('RECONCILIATION_RULES_UNKNOWN:' + rules);
+  const strict = rules >= 2;
   const out = [];
   const byDvp = new Map(internal.map(s => [s.dvp_id, s]));
   const refOwner = new Map();
@@ -53,15 +60,32 @@ export function reconcile({internal, notices = [], payment = {provider_id: null,
     return hit;
   });
 
+  // Two final items for one settlement, and (rule set 2) more than one external transfer whatever their states, are decided by
+  // a person and nothing is applied automatically. A second transfer that is still pending is a double payment in progress,
+  // and a single final item may not be the transfer this instruction created. (Found by the Phase IV fault schedule.)
+  const doubleTransfers = (s, layer, statement, items) => {
+    const finals = items.filter(i => i.status === 'FINAL'), transfers = new Set(items.map(i => i.external_ref)).size;
+    if (finals.length > 1) out.push(finding('DOUBLE_POSTING', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, provider_id: statement.provider_id, detail: {layer, final_items: finals.map(i => i.external_ref).sort()}}));
+    if (strict && transfers > 1 && finals.length <= 1) out.push(finding('DOUBLE_POSTING', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, provider_id: statement.provider_id,
+      detail: {layer, items: items.map(i => i.external_ref + ':' + i.status).sort()}}));
+    return {finals, single: strict ? transfers === 1 : true};
+  };
+
   for (const s of internal) {
     const buyerPays = big(s.buyer_pays), quantity = big(s.quantity);
     // Internal layer: a settlement is posted at most once.
     if (s.settlement_entries > 1) out.push(finding('DOUBLE_POSTING', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, detail: {layer: 'internal', settlement_entries: s.settlement_entries}}));
     if (s.status === 'SETTLED' && s.settlement_entries === 0) out.push(finding('JOURNAL_EXTERNAL_MISMATCH', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, detail: {layer: 'internal', reason: 'SETTLED_WITHOUT_POSTING'}}));
-    // A settlement corrected by a two-person decision is closed; its external items are matched but not reported again.
-    if (s.corrected) { for (const [layer, st] of [['payment', payment], ['registry', registry]]) itemsFor(st, layer, s); continue; }
     const layer = EXPECTED_STATEMENT[s.method];
     let statement = layer === 'payment' ? payment : layer === 'registry' ? registry : null;
+    // A settlement corrected by a two-person decision is closed: its external items are matched, and its status is not
+    // compared again. Rule set 1 stopped there. Rule set 2 still reports a further transfer for it, because a transfer
+    // that appears after the correction moves money or units again. (Found while writing formal/tla/DvPSettlement.tla.)
+    if (s.corrected) {
+      const items = {payment: itemsFor(payment, 'payment', s), registry: itemsFor(registry, 'registry', s)};
+      if (strict && statement && !(s.provider_id && statement.provider_id && statement.provider_id !== s.provider_id)) doubleTransfers(s, layer, statement, items[layer]);
+      continue;
+    }
     // A statement from another provider of the same layer does not cover this settlement (one run per provider pair).
     if (statement && s.provider_id && statement.provider_id && statement.provider_id !== s.provider_id) {
       // ...but an item of that provider that claims this settlement is a transfer nobody instructed.
@@ -83,14 +107,7 @@ export function reconcile({internal, notices = [], payment = {provider_id: null,
         participant_ref: item.participant_ref, detail: {reason: 'EXTERNAL_TX_BEFORE_EXECUTION', status: s.status}}));
       continue;
     }
-    const finals = items.filter(i => i.status === 'FINAL'), reverted = items.filter(i => i.status === 'REVERTED');
-    if (finals.length > 1) out.push(finding('DOUBLE_POSTING', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, provider_id: statement.provider_id, detail: {layer, final_items: finals.map(i => i.external_ref).sort()}}));
-    // More than one external transfer for one settlement, whatever their states: a person decides and nothing is applied
-    // automatically. A second transfer that is still pending is a double payment in progress, and a single final item may
-    // not be the transfer this instruction created. (Found by the Phase IV fault schedule.)
-    const transfers = new Set(items.map(i => i.external_ref)).size;
-    if (transfers > 1 && finals.length <= 1) out.push(finding('DOUBLE_POSTING', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, provider_id: statement.provider_id,
-      detail: {layer, items: items.map(i => i.external_ref + ':' + i.status).sort()}}));
+    const reverted = items.filter(i => i.status === 'REVERTED'), {finals, single} = doubleTransfers(s, layer, statement, items);
     const final = finals.length === 1 ? finals[0] : null;
     const mismatches = [];
     if (final && final.amount_minor !== undefined && big(final.amount_minor) !== buyerPays) mismatches.push(finding('AMOUNT_MISMATCH', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, external_ref: final.external_ref, provider_id: statement.provider_id,
@@ -107,9 +124,9 @@ export function reconcile({internal, notices = [], payment = {provider_id: null,
       if (final) out.push(finding('JOURNAL_EXTERNAL_MISMATCH', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, external_ref: final.external_ref, provider_id: statement.provider_id,
         detail: {internal: 'FAILED', external: 'FINAL'}}));
     } else if (OPEN.has(s.status)) {
-      if (final && !mismatches.length && finals.length === 1 && transfers === 1 && !s.conflict) out.push(finding('UNCONFIRMED_SETTLEMENT', 'AUTO', 'APPLY_FINAL_EVIDENCE', {dvp_id: s.dvp_id, external_ref: final.external_ref,
+      if (final && !mismatches.length && finals.length === 1 && single && !s.conflict) out.push(finding('UNCONFIRMED_SETTLEMENT', 'AUTO', 'APPLY_FINAL_EVIDENCE', {dvp_id: s.dvp_id, external_ref: final.external_ref,
         provider_id: statement.provider_id, detail: {internal: s.status, external: 'FINAL', amount_minor: final.amount_minor === undefined ? null : String(final.amount_minor), quantity_atoms: final.quantity_atoms === undefined ? null : String(final.quantity_atoms)}}));
-      else if (!final && reverted.length && transfers === 1 && !s.conflict) out.push(finding('UNCONFIRMED_SETTLEMENT', 'AUTO', 'APPLY_DEFINITIVE_FAILURE', {dvp_id: s.dvp_id,
+      else if (!final && reverted.length && (strict ? single : !items.some(i => i.status === 'PENDING')) && !s.conflict) out.push(finding('UNCONFIRMED_SETTLEMENT', 'AUTO', 'APPLY_DEFINITIVE_FAILURE', {dvp_id: s.dvp_id,
         external_ref: reverted[0].external_ref, provider_id: statement.provider_id, detail: {internal: s.status, external: 'REVERTED'}}));
       else if (s.status === 'RECONCILIATION_REQUIRED') out.push(finding('UNCONFIRMED_SETTLEMENT', 'HUMAN_APPROVAL', 'OPEN_EXCEPTION', {dvp_id: s.dvp_id, provider_id: statement.provider_id,
         detail: {internal: s.status, external: items.length ? items.map(i => i.status).sort().join('+') : 'ABSENT', conflict: !!s.conflict}}));
@@ -137,6 +154,6 @@ export function reconcile({internal, notices = [], payment = {provider_id: null,
   for (const f of out) if (!unique.has(f.finding_id)) unique.set(f.finding_id, f);
   const findings = [...unique.values()].sort((a, b) => (a.dvp_id || '').localeCompare(b.dvp_id || '') || a.kind.localeCompare(b.kind) || a.finding_id.localeCompare(b.finding_id));
   const summary = Object.fromEntries(FINDING_KINDS.map(k => [k, findings.filter(f => f.kind === k).length]));
-  return {engine: RECONCILIATION_ENGINE_VERSION, findings, summary, auto: findings.filter(f => f.resolution === 'AUTO').length,
+  return {engine: RECONCILIATION_RULES[rules], findings, summary, auto: findings.filter(f => f.resolution === 'AUTO').length,
     human: findings.filter(f => f.resolution === 'HUMAN_APPROVAL').length, settlements_checked: internal.length, settlements_in_scope: inScope};
 }

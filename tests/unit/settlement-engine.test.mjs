@@ -151,6 +151,39 @@ test('reconciliation: two external transfers for one settlement are never applie
   assert.deepEqual(kinds('CONFIRMING', [{...own, status: 'REVERTED'}]), ['UNCONFIRMED_SETTLEMENT/AUTO/APPLY_DEFINITIVE_FAILURE']);
 });
 
+test('reconciliation rule sets: rule set 1 (execution version 3) is kept for replay; an unknown rule set is refused', () => {
+  const run = (rules, items) => reconcile({internal: [internal('DVP-000001', 'CONFIRMING', 'ESCROW')], payment: statement('mock-escrow-agent', items), rules});
+  const kinds = r => r.findings.map(f => f.kind + '/' + f.resolution + '/' + f.action).sort();
+  const own = {external_ref: 'pay-1', dvp_id: 'DVP-000001', amount_minor: '100'}, second = {external_ref: 'pay-1-2', dvp_id: 'DVP-000001', amount_minor: '100'};
+  const pendingSecond = [{...own, status: 'FINAL'}, {...second, status: 'PENDING'}];
+  // Rule set 1 applied the single final item although a second transfer was pending; rule set 2 asks two people.
+  assert.deepEqual(kinds(run(1, pendingSecond)), ['UNCONFIRMED_SETTLEMENT/AUTO/APPLY_FINAL_EVIDENCE']);
+  assert.deepEqual(kinds(run(2, pendingSecond)), ['DOUBLE_POSTING/HUMAN_APPROVAL/OPEN_EXCEPTION']);
+  assert.deepEqual([run(1, []).engine, run(2, []).engine], ['nftm-reconciliation/1', 'nftm-reconciliation/2']);
+  // Both rule sets agree on a single transfer, and the default is rule set 2.
+  for (const items of [[{...own, status: 'FINAL'}], [{...own, status: 'REVERTED'}], [{...own, status: 'PENDING'}]]) assert.deepEqual(kinds(run(1, items)), kinds(run(2, items)));
+  assert.deepEqual(reconcile({internal: [], payment: statement('mock-escrow-agent', [])}).engine, 'nftm-reconciliation/2');
+  for (const rules of [0, 3, '2', null]) assert.throws(() => run(rules, []), /RECONCILIATION_RULES_UNKNOWN/);
+});
+
+test('reconciliation of a corrected settlement: its status is not compared again; rule set 2 still reports a further transfer', () => {
+  const corrected = internal('DVP-000001', 'SETTLED', 'ESCROW', {provider_id: 'mock-escrow-agent', corrected: true});
+  const run = (rules, items, provider = 'mock-escrow-agent') => reconcile({internal: [corrected], payment: statement(provider, items), rules});
+  const kinds = r => r.findings.map(f => f.kind + '/' + f.resolution).sort();
+  const own = {external_ref: 'pay-1', dvp_id: 'DVP-000001', amount_minor: '100'}, second = {external_ref: 'pay-1-2', dvp_id: 'DVP-000001', amount_minor: '100'};
+  // The corrected transfer alone, whatever its state, is not reported by either rule set (the reversal already decided it).
+  for (const status of ['REVERTED', 'FINAL', 'PENDING']) for (const rules of [1, 2]) assert.deepEqual(run(rules, [{...own, status}]).findings, []);
+  // A second transfer: rule set 1 skipped the settlement; rule set 2 asks two people, pending or final.
+  for (const items of [[{...own, status: 'REVERTED'}, {...second, status: 'FINAL'}], [{...own, status: 'REVERTED'}, {...second, status: 'PENDING'}], [{...own, status: 'FINAL'}, {...second, status: 'FINAL'}]]) {
+    assert.deepEqual(run(1, items).findings, []);
+    assert.deepEqual(kinds(run(2, items)), ['DOUBLE_POSTING/HUMAN_APPROVAL']);
+  }
+  // Items of the corrected settlement are matched in either rule set: they are not reported as unknown transfers.
+  assert.equal(run(2, [{...own, status: 'REVERTED'}, {...second, status: 'FINAL'}]).summary.UNKNOWN_EXTERNAL_TX, 0);
+  // A statement of another provider does not cover the settlement.
+  assert.deepEqual(run(2, [{...own, status: 'FINAL'}, {...second, status: 'FINAL'}], 'mock-escrow-other').findings, []);
+});
+
 test('ledger reversal: a new negating entry; never twice, never of a reversal, never into a negative balance', () => {
   const L = new Ledger(), tx = new Tx();
   L.transfer(tx, {at: 't', ref: 'r', memo: 'mint', from: 'SIM-ISSUER:SIM-USDC', to: 'A', instrument: 'SIM-USDC', amount: 10n});

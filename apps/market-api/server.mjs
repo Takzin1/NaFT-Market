@@ -169,6 +169,7 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
 
   const HANDLERS = {
     'GET /api/v1/dvp-settlements': ctx => ({settlements: market.dvpList(ctx.auth.actor), overview: market.dvpOverview(ctx.auth.actor)}),
+    'GET /api/v1/dvp-wallet': ctx => ({wallet: market.dvpWallet(ctx.auth.actor)}),
     'GET /api/v1/dvp-settlements/:id': ctx => ({settlement: market.dvpView(market.dvpOr404(ctx.rawParam, ctx.auth.actor))}),
     'GET /api/v1/dvp-settlements/:id/reverification': ctx => ({reverification: market.dvpReverification(ctx.rawParam, ctx.auth.actor)}),
     'GET /api/v1/dvp-settlements/:id/evidence': ctx => ({bundle: signSettlementBundle(market.dvpEvidenceBody(ctx.rawParam, ctx.auth.actor), {privateKey: bundleKey, signedAtMs: clock()}),

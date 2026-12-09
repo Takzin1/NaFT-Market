@@ -2,7 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MarketService} from '../../packages/market-core/market-service.mjs';
-import {MemoryJournal} from '../../packages/market-core/journal.mjs';
+import {FileJournal, MemoryJournal} from '../../packages/market-core/journal.mjs';
+import {copyFileSync, mkdtempSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {MemorySnapshotStore} from '../../packages/market-core/snapshot.mjs';
 import {SETTLEMENT_NOTICE_SOURCE, DVP_LIMITS} from '../../packages/market-core/settlement-service.mjs';
 import {ACCOUNTS} from '../../packages/ledger-engine/ledger.mjs';
@@ -307,6 +310,38 @@ test('two-person resolution: the proposer cannot approve; confirmed failure rele
   replayed(journal, market);
 });
 
+test('wallet layers follow one settlement from the ledger: reserved, in flight, settled, fees, and a correction shown on its own', async () => {
+  const {market, ex, propose, accept, executeDvp, notice, settle} = await environment();
+  const units = 'ASSET:' + ASSET, cur = 'SIM-USDC', auditor = actorOf('u-auditor');
+  const layer = (actor, instrument) => market.dvpWallet(actor).tenants[0].instruments.find(i => i.instrument === instrument)?.minor;
+  const availableBefore = {buyerUnits: BigInt(layer(A.buyer, units)?.available ?? 0), sellerCur: BigInt(layer(A.seller, cur)?.available ?? 0)};
+  const p = propose('ESCROW'), q = p.minor;
+  assert.deepEqual([layer(A.seller, units).dvp_reserved, layer(A.seller, units).dvp_in_flight], [q.quantity_atoms, '0']);
+  const a = accept(p.dvp_id);
+  assert.equal(layer(A.buyer, cur).dvp_reserved, q.buyer_pays);
+  const exec = executeDvp(a);
+  assert.deepEqual([layer(A.buyer, cur).dvp_reserved, layer(A.buyer, cur).dvp_in_flight, layer(A.seller, units).dvp_in_flight], ['0', q.buyer_pays, q.quantity_atoms]);
+  settle(exec);
+  const b = layer(A.buyer, cur), s = layer(A.seller, cur);
+  assert.deepEqual([b.dvp_in_flight, b.settled_delivered, b.fees_paid, layer(A.buyer, units).settled_received], ['0', q.buyer_pays, (BigInt(q.buyer_pays) - BigInt(q.amount)).toString(), q.quantity_atoms]);
+  assert.deepEqual([s.settled_received, s.fees_paid, layer(A.seller, units).settled_delivered], [q.seller_receives, (BigInt(q.amount) - BigInt(q.seller_receives)).toString(), q.quantity_atoms]);
+  assert.equal(BigInt(layer(A.buyer, units).available) - availableBefore.buyerUnits, BigInt(q.quantity_atoms));
+  assert.equal(BigInt(s.available) - availableBefore.sellerCur, BigInt(q.seller_receives));
+  // A two-person reversal: the settled figures stay as posted; the reversal and return entries appear as correction_net.
+  const late = notice(exec, 'REVERTED_FINAL');
+  ex(A.risk, 'PROPOSE_SETTLEMENT_RESOLUTION', {exception_id: late.exception_id, outcome: 'REVERSE_SETTLEMENT', evidence_reference: evidence, reason: 'EXTERNAL_LEG_RETURNED'});
+  ex(peer, 'APPROVE_SETTLEMENT_RESOLUTION', {exception_id: late.exception_id, decision: 'APPROVE'});
+  assert.deepEqual([layer(A.buyer, cur).settled_delivered, layer(A.buyer, cur).correction_net, layer(A.buyer, units).correction_net], [q.buyer_pays, q.buyer_pays, '-' + q.quantity_atoms]);
+  assert.deepEqual([layer(A.seller, cur).correction_net, layer(A.seller, units).correction_net], ['-' + q.seller_receives, q.quantity_atoms]);
+  assert.equal(BigInt(layer(A.buyer, units).available), availableBefore.buyerUnits);
+  // Parties see their own tenant only; an auditor sees both parties and cannot change anything.
+  assert.deepEqual(market.dvpWallet(A.buyer).tenants.map(t => t.tenant_id), [A.buyer.tenant_id]);
+  assert.deepEqual(market.dvpWallet(auditor).tenants.map(t => t.tenant_id), [A.buyer.tenant_id, A.seller.tenant_id].sort());
+  assert.equal(codeOf(() => ex(auditor, 'RUN_SETTLEMENT_RECONCILIATION', {payment_statement: {provider_id: 'mock-escrow-agent', as_of_ms: T0, items: []},
+    registry_statement: {provider_id: 'mock-registry-transfer', as_of_ms: T0, items: []}})), 'ROLE_BLOCKED');
+  ok(market);
+});
+
 test('version-aware re-verification separates historical validity from current conformity and never changes the trade', async () => {
   const {market, ex, open} = await environment();
   const exec = open('INTERNAL_ATOMIC');
@@ -336,13 +371,13 @@ test('version-aware re-verification separates historical validity from current c
   assert.equal(market.dvpReverification(id, A.buyer).dvp_id, id);
 });
 
-test('free text with personal data is refused under version 3 and the journal keeps no copy of it', async () => {
+test('free text with personal data is refused (version 3 and later) and the journal keeps no copy of it', async () => {
   const {market, journal, ex} = await environment();
   const note = 'contact synthetic.person@example.com';
   assert.equal(codeOf(() => ex(A.buyer, 'REQUEST_RETIREMENT', {asset_id: ASSET, quantity: '1', beneficiary_note: note})), 'PERSONAL_DATA_REFUSED');
   assert.equal(codeOf(() => ex(A.buyer, 'REQUEST_RETIREMENT', {asset_id: ASSET, quantity: '1', beneficiary_note: 'tel 03-1234-5678 ext 99'})), 'PERSONAL_DATA_REFUSED');
   const last = journal.read().at(-1);
-  assert.deepEqual([last.execution_version, last.redacted, last.rejected], [3, true, 'PERSONAL_DATA_REFUSED']);
+  assert.deepEqual([last.execution_version, last.redacted, last.rejected], [4, true, 'PERSONAL_DATA_REFUSED']);
   assert.ok(!JSON.stringify(journal.read()).includes('example.com'));
   assert.ok(!JSON.stringify(market.s.audit.entries).includes('example.com'));
   replayed(journal, market);
@@ -380,4 +415,118 @@ test('checkpoint and snapshot recovery carry DvP state; the evidence body refere
   assert.equal(hashObject(body.verification.context), body.verification.context_hash);
   assert.ok(body.ledger_entries.some(e => e.kind === 'SETTLEMENT'));
   assert.deepEqual(body, recovered.dvpEvidenceBody(a.settlement.dvp_id, A.buyer));
+});
+
+// Journals written by the code of execution version 3 (commit 8613c77; see fixtures/journals/generate-v3-dvp-journals.mjs).
+function replayFixture(name) {
+  const dir = mkdtempSync(join(tmpdir(), 'nftm-v3-replay-'));
+  copyFileSync(new URL('../../fixtures/journals/' + name + '.jsonl', import.meta.url), join(dir, 'journal.jsonl'));
+  const journal = new FileJournal(dir);
+  try { return new MarketService({tenants: TENANTS, config, journal}); } finally { journal.close(); rmSync(dir, {recursive: true, force: true}); }
+}
+
+test('a finding two people already resolved is not raised again (version 4); a version 3 journal replays as written and the invariant reports its gap', async () => {
+  const {market, journal, ex, propose, accept, executeDvp} = await environment();
+  const prepared = accept(propose('ESCROW').dvp_id), id = prepared.dvp_id;
+  // A registry item claims an escrow settlement: a transfer on a layer this method does not use.
+  const statements = {payment_statement: {provider_id: 'mock-escrow-agent', as_of_ms: T0, items: []},
+    registry_statement: {provider_id: 'mock-registry-transfer', as_of_ms: T0, items: [{external_ref: 'synthetic-reg-x', dvp_id: id, quantity_atoms: prepared.minor.quantity_atoms, status: 'PENDING'}]}};
+  const first = ex(A.risk, 'RUN_SETTLEMENT_RECONCILIATION', statements).run;
+  assert.equal(first.exceptions.length, 1);
+  assert.equal(statusOf(market, id), 'PREPARED');
+  const xid = first.exceptions[0];
+  ex(A.risk, 'PROPOSE_SETTLEMENT_RESOLUTION', {exception_id: xid, outcome: 'ACKNOWLEDGE', evidence_reference: evidence, reason: 'DIFFERENCE_EXPLAINED'});
+  ex(peer, 'APPROVE_SETTLEMENT_RESOLUTION', {exception_id: xid, decision: 'APPROVE'});
+  assert.equal(executeDvp(prepared).settlement.status, 'EXECUTING');
+  // The same statement again: the decided finding stays decided and the settlement stays in flight.
+  const second = ex(A.risk, 'RUN_SETTLEMENT_RECONCILIATION', statements).run;
+  assert.deepEqual([second.exceptions, second.already_decided, second.engine], [[], [xid], 'nftm-reconciliation/2']);
+  assert.equal(statusOf(market, id), 'EXECUTING');
+  assert.equal(journal.read().at(-1).execution_version, 4);
+  ok(market);
+  replayed(journal, market);
+  // The same steps written under version 3 replay without divergence and keep their outcome: the settlement went to
+  // review with no open exception, which the invariant added in version 4 now reports.
+  const v3 = replayFixture('v3-resolved-finding'), st = [...v3.s.dvpSettlements.values()].at(-1), run = [...v3.s.dvpReconciliations.values()].at(-1);
+  assert.equal(st.status, 'RECONCILIATION_REQUIRED');
+  assert.deepEqual([run.engine, 'already_decided' in run], ['nftm-reconciliation/1', false]);
+  assert.deepEqual(v3.invariants().problems, ['DVP_REVIEW_WITHOUT_OPEN_EXCEPTION:' + st.dvp_id]);
+});
+
+test('a second, pending transfer for one settlement needs two people (version 4); a version 3 journal replays with rule set 1', async () => {
+  const {market, journal, ex, open, final} = await environment();
+  const exec = open('ESCROW'), id = exec.settlement.dvp_id;
+  const statements = {registry_statement: {provider_id: 'mock-registry-transfer', as_of_ms: T0, items: []},
+    payment_statement: {provider_id: 'mock-escrow-agent', as_of_ms: T0, items: [
+      {external_ref: final(exec).external_ref, dvp_id: id, amount_minor: exec.settlement.minor.buyer_pays, status: 'FINAL'},
+      {external_ref: 'synthetic-second-transfer', dvp_id: id, amount_minor: exec.settlement.minor.buyer_pays, status: 'PENDING'}]}};
+  const run = ex(A.risk, 'RUN_SETTLEMENT_RECONCILIATION', statements).run;
+  assert.deepEqual([run.auto_applied.length, run.summary.DOUBLE_POSTING], [0, 1]);
+  assert.equal(statusOf(market, id), 'RECONCILIATION_REQUIRED');
+  ok(market);
+  replayed(journal, market);
+  // Under version 3 the final item was applied automatically. Replay keeps that outcome; it is not rewritten.
+  const v3 = replayFixture('v3-second-transfer'), st = [...v3.s.dvpSettlements.values()].at(-1);
+  assert.equal(st.status, 'SETTLED');
+  assert.equal([...v3.s.dvpReconciliations.values()].at(-1).engine, 'nftm-reconciliation/1');
+  ok(v3);
+});
+
+test('an acknowledgement is checked again when it is approved (version 4); a version 3 journal replays the approval and the invariant reports the gap', async () => {
+  const {market, journal, ex, open, notice} = await environment();
+  const exec = open('ESCROW'), id = exec.settlement.dvp_id;
+  notice(exec, 'TIMEOUT');
+  ex(A.risk, 'RUN_SETTLEMENT_RECONCILIATION', {registry_statement: {provider_id: 'mock-registry-transfer', as_of_ms: T0, items: []},
+    payment_statement: {provider_id: 'mock-escrow-agent', as_of_ms: T0, items: [{external_ref: 'synthetic-first-transfer', dvp_id: id, amount_minor: exec.settlement.minor.buyer_pays, status: 'PENDING'}]}});
+  const ids = [...market.s.dvpExceptions.values()].filter(x => x.dvp_id === id).map(x => x.exception_id);
+  assert.equal(ids.length, 2);
+  const [first, second] = ids, acknowledge = xid => ex(A.risk, 'PROPOSE_SETTLEMENT_RESOLUTION', {exception_id: xid, outcome: 'ACKNOWLEDGE', evidence_reference: evidence, reason: 'DIFFERENCE_EXPLAINED'});
+  // Each proposal is applicable when it is made: the other exception is still unresolved.
+  acknowledge(first);
+  acknowledge(second);
+  ex(peer, 'APPROVE_SETTLEMENT_RESOLUTION', {exception_id: second, decision: 'APPROVE'});
+  // Now the first is the last unresolved exception of a settlement under review: approving it is refused, and nothing changes.
+  const before = structuredClone(market.s.dvpExceptions.get(first)), entries = market.s.ledger.entries.length;
+  assert.equal(codeOf(() => ex(peer, 'APPROVE_SETTLEMENT_RESOLUTION', {exception_id: first, decision: 'APPROVE'})), 'RESOLUTION_NOT_APPLICABLE');
+  assert.deepEqual(market.s.dvpExceptions.get(first), before);
+  assert.equal(market.s.ledger.entries.length, entries);
+  assert.equal(journal.read().at(-1).rejected, 'RESOLUTION_NOT_APPLICABLE');
+  // The officers reject the proposal and decide the settlement on external evidence instead.
+  ex(peer, 'APPROVE_SETTLEMENT_RESOLUTION', {exception_id: first, decision: 'REJECT'});
+  assert.equal(codeOf(() => acknowledge(first)), 'RESOLUTION_NOT_APPLICABLE');
+  ex(A.risk, 'PROPOSE_SETTLEMENT_RESOLUTION', {exception_id: first, outcome: 'CONFIRM_FAILED', evidence_reference: evidence, reason: 'EXTERNAL_NON_EXECUTION_CONFIRMED'});
+  ex(peer, 'APPROVE_SETTLEMENT_RESOLUTION', {exception_id: first, decision: 'APPROVE'});
+  assert.equal(statusOf(market, id), 'FAILED');
+  ok(market);
+  replayed(journal, market);
+  // Under version 3 both acknowledgements were approved; replay keeps that, and the invariant reports the settlement.
+  const v3 = replayFixture('v3-ack-without-recheck'), st = [...v3.s.dvpSettlements.values()].at(-1);
+  assert.equal(st.status, 'RECONCILIATION_REQUIRED');
+  assert.deepEqual([...v3.s.dvpExceptions.values()].filter(x => x.dvp_id === st.dvp_id).map(x => x.status), ['RESOLVED', 'RESOLVED']);
+  assert.deepEqual(v3.invariants().problems, ['DVP_REVIEW_WITHOUT_OPEN_EXCEPTION:' + st.dvp_id]);
+});
+
+test('a corrected settlement is still checked for a second transfer (version 4); a version 3 journal replays with no finding', async () => {
+  const {market, journal, ex, open, notice, settle, final} = await environment();
+  const exec = open('ESCROW'), id = exec.settlement.dvp_id, amount = exec.settlement.minor.buyer_pays;
+  settle(exec);
+  const xid = notice(exec, 'REVERTED_FINAL').exception_id;
+  ex(A.risk, 'PROPOSE_SETTLEMENT_RESOLUTION', {exception_id: xid, outcome: 'REVERSE_SETTLEMENT', evidence_reference: evidence, reason: 'EXTERNAL_LEG_RETURNED'});
+  ex(peer, 'APPROVE_SETTLEMENT_RESOLUTION', {exception_id: xid, decision: 'APPROVE'});
+  const statement = items => ({registry_statement: {provider_id: 'mock-registry-transfer', as_of_ms: T0, items: []}, payment_statement: {provider_id: 'mock-escrow-agent', as_of_ms: T0, items}});
+  const reverted = {external_ref: final(exec).external_ref, dvp_id: id, amount_minor: amount, status: 'REVERTED'};
+  // The reverted transfer alone: the correction closed it, so there is nothing to report.
+  assert.deepEqual(ex(A.risk, 'RUN_SETTLEMENT_RECONCILIATION', statement([reverted])).run.findings, []);
+  // A second transfer after the correction moves money again: two people must look at it. The trade stays SETTLED.
+  const run = ex(A.risk, 'RUN_SETTLEMENT_RECONCILIATION', statement([reverted, {external_ref: 'synthetic-second-transfer', dvp_id: id, amount_minor: amount, status: 'FINAL'}])).run;
+  assert.deepEqual(run.findings.map(f => [f.kind, f.dvp_id]), [['DOUBLE_POSTING', id]]);
+  assert.deepEqual([run.auto_applied.length, run.exceptions.length], [0, 1]);
+  assert.equal(statusOf(market, id), 'SETTLED');
+  assert.equal(market.s.dvpSettlements.get(id).corrections.length, 1);
+  ok(market);
+  replayed(journal, market);
+  // Under version 3 (rule set 1) the corrected settlement was skipped; replay keeps the empty result.
+  const v3 = replayFixture('v3-corrected-second-transfer'), run3 = [...v3.s.dvpReconciliations.values()].at(-1);
+  assert.deepEqual([run3.engine, run3.findings, run3.exceptions], ['nftm-reconciliation/1', [], []]);
+  ok(v3);
 });

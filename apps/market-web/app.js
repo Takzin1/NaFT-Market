@@ -7,6 +7,7 @@ import {CODE_JA, REASON_JA, STOP_GUIDE_JA, EVENT_JA, ALERT_JA, LEVEL_JA, LIQUIDI
 
 import {exchangeViews} from './exchange-ui.js';
 import {institutionalView} from './institutional-ui.js';
+import {settlementViews} from './settlement-ui.js';
 import {phase3Forms} from './phase3-forms.js';
 import {INSTITUTIONAL_JA as INSTITUTIONAL} from './messages-ja.js';
 
@@ -130,6 +131,7 @@ async function submitTrade(type, path, payload) {
 const phase3Ui = {h, api, act, has, needLogin, state, fmtTime, badge, table, submitTrade, ...phase3Forms(h, act)};
 const tradingViews = exchangeViews(phase3Ui);
 const showInstitutional = institutionalView(phase3Ui);
+const settlementPages = settlementViews(phase3Ui);
 
 // ------------------------------------------------------------------ status strip
 async function renderStatus() {
@@ -792,7 +794,7 @@ async function renderResearch(view) {
 
 // ------------------------------------------------------------------ routing
 const ROUTES = {market: renderMarket, trade: renderTrade, asset: renderAsset, seller: renderSeller, portfolio: renderPortfolio, evidence: renderEvidence, risk: renderRisk, producer: renderProducer, coop: renderCoop,
-  impact: renderImpact, research: renderResearch, ...tradingViews, institutional: showInstitutional};
+  impact: renderImpact, research: renderResearch, ...tradingViews, institutional: showInstitutional, settlement: settlementPages.settlement, dvp: settlementPages.dvp};
 const TITLES = PAGE_JA;
 let navigated = false;
 let renderVersion = 0;

@@ -6740,6 +6740,46 @@
         }
       }
     },
+    "/api/v1/dvp-wallet": {
+      "get": {
+        "summary": "Ledger layers per instrument (available, reserved, in flight, settled, fees, corrections): parties their own tenant, staff and auditors every DvP tenant",
+        "tags": [
+          "DvP"
+        ],
+        "operationId": "get_api_v1_dvp_wallet",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
     "/api/v1/dvp-settlements/{id}": {
       "get": {
         "summary": "One DvP settlement with its state history, ledger amounts and external references",

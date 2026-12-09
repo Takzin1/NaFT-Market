@@ -149,7 +149,8 @@ export const CAT_JA = {AGRI_CARBON: '農業由来カーボン', RICE_METHANE: '�
 
 /** Page names (navigation, headings and the browser tab title). */
 export const PAGE_JA = {market: 'マーケット', trade: '取引', asset: '資産の詳細', seller: '出品管理', portfolio: '保有と残高', evidence: '証憑を確認', risk: 'リスク管理と監査',
-  producer: '収益明細', coop: '分配の管理', impact: '証憑の影響', research: '研究コンソール', exchange: '固定価格', rfq: '見積依頼', retirement: '模擬償却', institutional: '参加資格と審査'};
+  producer: '収益明細', coop: '分配の管理', impact: '証憑の影響', research: '研究コンソール', exchange: '固定価格', rfq: '見積依頼', retirement: '模擬償却', institutional: '参加資格と審査',
+  settlement: '決済センター', dvp: '決済の詳細'};
 
 /** P83: per-asset decisions of the node-level control engine (codes unchanged in the API). */
 export const DECISION_JA = {STOP: '停止', FOLLOW_UP: '追跡（取引は続ける）', CONTINUE: '継続'};
@@ -245,3 +246,68 @@ export const INSTITUTIONAL_FIELD_JA = {
   currency: '決済通貨', price: '単価', expected_price: '確認した単価', side: '売買方向', quote_id: '板見積ID', expires_in_ms: '依頼の有効期間（ミリ秒）',
   valid_for_ms: '見積の有効期間（ミリ秒）', invited_tenants: '招待先', note: '備考', beneficiary_note: '合成の受益者参照', purpose: '利用目的'
 };
+
+/** Phase IV: settlement center (DvP). Codes and API fields stay unchanged; only the display text is here. */
+export const SETTLEMENT_JA = {
+  title: '決済センター',
+  lead: '資産の引き渡しと代金の支払いを対にして行う決済（DvP）について、処理の状況、残高の内訳、照合の結果、決済の証跡を確認します。',
+  demo: 'デモ用の表示です。資産は合成データ、金額は模擬の単位で、決済事業者と登録簿も模擬です。実際の資金とトークンは動かず、実際の登録簿の記録も変わりません。',
+  views: '決済の画面',
+  overview: '決済の概要', orderBook: '板情報', rfq: '見積依頼', portfolio: 'ポートフォリオ', wallet: 'ウォレット', pending: '処理中', history: '履歴',
+  compliance: '参加資格の審査', reconciliation: '照合センター', evidence: '証跡エクスプローラー',
+  roleTitle: 'この利用者にできること', roleNone: '決済に関わる役割がありません。閲覧できるのは自社が当事者の決済だけです。',
+  roles: {
+    TRADER: ['取引担当', '自社が当事者の決済を提案、承諾、取消できます。'],
+    MARKET_ADMIN: ['運用担当', '決済の条件の再確認と実行、模擬の決済事業者の操作、照合の実行ができます。'],
+    RISK_OFFICER: ['承認者', '照合を実行し、例外の解決を提案または承認できます。提案した人は同じ例外を承認できません。'],
+    AUDITOR: ['監査担当', 'すべての決済、照合、証跡を閲覧できます。状態を変える操作はできません。']
+  },
+  total: '決済の件数', inFlight: '処理中の金額', openExceptions: '未解決の例外', byStatus: '状態ごとの件数', byMethod: '方式ごとの件数', latest: '最近の決済',
+  id: '決済ID', asset: '資産', method: '方式', status: '状態', quantity: '数量', buyerPays: '買い手の支払額', sellerReceives: '売り手の受取額', fees: '手数料',
+  seller: '売り手', buyer: '買い手', deadline: '期限', created: '作成', settled: '決済日時', actions: '操作', externalRefs: '外部の参照', corrections: '訂正',
+  noSettlements: '表示できる決済はありません', noPending: '処理中の決済はありません', noHistory: '終わった決済はありません',
+  propose: '決済を提案する', proposeHelp: '売り手が資産の数量、買い手、通貨、単価、方式を指定します。提案した時点で資産を確保します。',
+  buyerTenant: '買い手', currency: '通貨', price: '単価', deadlineMinutes: '期限（分）',
+  proposed: '決済を提案しました', accept: '承諾して代金を確保', accepted: '承諾しました', cancel: '取り消す', cancelled: '取り消しました',
+  prepare: '条件を再確認', prepared: '条件を確認しました', execute: '実行する', executed: '実行しました',
+  scenario: '模擬の決済事業者の応答', runScenario: '応答を送る', scenarioSent: '模擬の応答を処理しました',
+  blocked: '確認できなかった条件',
+  walletHelp: '台帳の残高を内訳に分けて表示します。決済で受け取った額と引き渡した額は記帳したとおりの値です。あとからの訂正は「訂正による増減」の列に分けて表示します。',
+  tenant: 'テナント', instrument: '銘柄', noWallet: '表示できる残高はありません',
+  reconHelp: '内部の台帳、決済事業者の明細、登録簿の明細を照らし合わせます。自動で直せるのは、外部で確定した結果と矛盾しない場合だけです。それ以外は2人の承認者が判断します。',
+  runMock: '模擬の明細で照合する', reconciled: '照合しました', runs: '照合の記録', exceptions: '例外', notices: '決済事業者からの通知',
+  run: '照合ID', engine: '規則', autoApplied: '自動で反映', opened: '例外を開いた件数', alreadyDecided: '判断済みのため再提起しなかった件数',
+  exception: '例外ID', kind: '種類', proposal: '提案', proposedBy: '提案者', outcome: '解決の内容', reason: '理由', evidenceRef: '根拠のハッシュ（64桁の16進数）',
+  externalRef: '外部の参照（決済済みと確認する場合）', proposeResolution: '解決を提案する', resolutionProposed: '解決を提案しました',
+  approve: '承認する', reject: '差し戻す', approved: '承認しました', rejected: '差し戻しました', waitSecond: '別の承認者の承認を待っています。',
+  noRuns: '照合の記録はありません', noExceptions: '例外はありません', noNotices: '通知はありません',
+  notice: '通知ID', effect: '処理の結果', sequence: '順番',
+  evidenceHelp: '決済ごとに、状態の履歴、条件の再検証、署名付きの証跡を表示します。',
+  openEvidence: '証跡を見る',
+  detailTitle: '決済の詳細', historyTitle: '状態の履歴', from: '変更前', to: '変更後', cause: '理由', by: '操作した人', at: '日時',
+  reverification: '条件の再検証', historical: '実行前に確認した条件', current: '現在の条件', changes: '実行前の確認のあとに変わった条件', noChanges: '変わった条件はありません',
+  recordedPolicy: '記録した方針', currentPolicy: '現在の方針', unchanged: '確定した取引は再検証の結果で変わりません。',
+  bundle: '署名付きの決済証跡', bundleNote: '署名の鍵は、このサーバーのプロセスが起動したときに作ったものです。検証には信頼できる経路で別に入手した公開鍵を使ってください。ハッシュと署名が一致しても、権利、実在の取引、認証は証明されません。',
+  keyId: '鍵ID', bodyHash: '本文のハッシュ', signedAt: '署名日時', verifyWith: '検証のコマンド', download: '証跡をダウンロード', journalRefs: '参照するジャーナルの行',
+  notFound: '決済が見つかりません'
+};
+export const DVP_STATUS_JA = {
+  PENDING: '買い手の承諾待ち', RESERVED: '代金を確保済み', PREPARED: '条件を確認済み（実行待ち）', EXECUTING: '実行中', CONFIRMING: '確定待ち',
+  SETTLED: '決済済み（模擬）', FAILED: '不成立', EXPIRED: '期限切れ', CANCELLED: '取消済み', RECONCILIATION_REQUIRED: '照合が必要（人の判断待ち）'
+};
+export const DVP_METHOD_JA = {INTERNAL_ATOMIC: 'A 内部台帳で一括', ESCROW: 'B 模擬エスクロー', EXTERNAL_REGISTRY: 'C 模擬の外部登録簿', ONCHAIN_LOCAL: 'D ローカルチェーン（研究用）'};
+export const LAYER_JA = {available: '利用可能', order_reserved: '注文で拘束', dvp_reserved: '決済で確保', dvp_in_flight: '決済の処理中', settled_received: '決済で受け取り',
+  settled_delivered: '決済で引き渡し', fees_paid: '手数料', correction_net: '訂正による増減'};
+export const FINDING_JA = {AMOUNT_MISMATCH: '金額の不一致', QUANTITY_MISMATCH: '数量の不一致', DOUBLE_POSTING: '二重の送金または記帳', UNCONFIRMED_SETTLEMENT: '確定していない決済',
+  UNKNOWN_EXTERNAL_TX: '内部に記録のない外部の取引', DUPLICATE_NOTICE: '重複した通知', CHAIN_REORG: 'チェーンの再編成', REGISTRY_STATE_CHANGED: '登録簿の状態の変化',
+  JOURNAL_EXTERNAL_MISMATCH: 'ジャーナルと外部の記録の不一致'};
+export const EXCEPTION_STATUS_JA = {OPEN: '未対応', PROPOSED: '提案済み（承認待ち）', RESOLVED: '解決済み'};
+export const OUTCOME_JA = {CONFIRM_SETTLED: '決済済みと確認する', CONFIRM_FAILED: '不成立と確認し、確保した分を返す', REVERSE_SETTLEMENT: '決済を反対仕訳で取り消す',
+  ACKNOWLEDGE: '確認済みとして閉じる（台帳は変えない）'};
+export const RESOLUTION_REASON_JA = {EXTERNAL_FINALITY_CONFIRMED: '外部で確定したことを確認した', EXTERNAL_NON_EXECUTION_CONFIRMED: '外部で実行されていないことを確認した',
+  EXTERNAL_LEG_RETURNED: '外部で返却されたことを確認した', DIFFERENCE_EXPLAINED: '差異の理由を確認した', SYNTHETIC_SCENARIO: '合成シナリオ'};
+export const SCENARIO_JA = {ACCEPT: '受付', INCLUDE: '取り込み', CONFIRM: '承認数に到達', FINALIZE: '確定', REJECT: '拒否', REVERT_FINAL: '確定後の取り消し', TIMEOUT: '時間切れ',
+  UNKNOWN: '結果不明', REORG: '再編成', DUPLICATE: '通知の重複', REORDER: '通知の順序の入れ替え', CONFLICT: '通知の内容の矛盾', AMOUNT_MISMATCH: '金額の不一致',
+  DOUBLE_PAY: '二重払い', UNKNOWN_TX: '内部に記録のない取引'};
+export const REVERIFICATION_JA = {VALID_WHEN_PREPARED: '実行前に確認した時点の条件で有効', CONTEXT_HASH_MISMATCH: '記録した条件のハッシュが一致しない', NOT_PREPARED: '実行前の確認をまだしていない',
+  CONFORMING: '現在の条件にも適合', NONCONFORMING: '現在の条件には適合しない（確定した取引は変えない）'};

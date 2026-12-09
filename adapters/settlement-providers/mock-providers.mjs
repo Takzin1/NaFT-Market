@@ -6,7 +6,7 @@
  * point: reconciliation compares two independent records. Nothing here is a real escrow agent, registry, issuer,
  * wallet, custodian or bank, and nothing holds or moves value.
  *
- * Integration status (see README.md in this folder): every provider here is MOCK or LOCAL_RESEARCH. JPYC is listed
+ * Integration status (see docs/STABLECOIN_ADAPTER.md): every provider here is MOCK or LOCAL_RESEARCH. JPYC is listed
  * as a candidate only, with the single fact checked against a primary source; it is not integrated.
  */
 import {fail, ensure} from '../../packages/shared/errors.mjs';

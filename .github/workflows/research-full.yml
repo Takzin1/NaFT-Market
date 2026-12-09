@@ -1,5 +1,5 @@
 name: NaFT Market research (manual, full size)
-# Large runs that take minutes: the deep TLA+ check, the A–D comparison at 100 and 1,000 claims,
+# Large runs that take minutes: the deep TLA+ checks (ContinuumMarket and DvPSettlement), the A–D comparison at 100 and 1,000 claims,
 # the scaling experiment up to 100,000 claims and the recovery benchmark. Started by hand only.
 # Timings depend on the runner; the reports are uploaded as artifacts and are not committed by this workflow.
 on:
@@ -24,6 +24,23 @@ jobs:
         with:
           name: formal-results
           path: formal-results
+  formal-dvp-all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: java -version
+      - name: Every DvP settlement model check, including the deep tier (millions of states)
+        run: node scripts/formal/run-tlc.mjs --manifest formal/tla/dvp-checks.json --download --tier all --out formal-results-dvp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-results-dvp
+          path: formal-results-dvp
   experiments:
     runs-on: ubuntu-latest
     timeout-minutes: 90

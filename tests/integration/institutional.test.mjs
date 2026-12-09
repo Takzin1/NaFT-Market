@@ -255,7 +255,7 @@ test('fsync failure rolls back approval or admission changes and file hash tampe
   }
 });
 
-test('a Phase II RFQ and checkpoint replay under strict mode and expiry becomes an event of the current institutional version (3)', () => {
+test('a Phase II RFQ and checkpoint replay under strict mode and expiry becomes an event of the current institutional version (4)', () => {
   const journal = new MemoryJournal(), snapshots = new MemorySnapshotStore();
   const legacy = new MarketService({tenants: TENANTS, journal, snapshots, clock: () => T0});
   seedSandbox(legacy, {fixtures});
@@ -267,7 +267,7 @@ test('a Phase II RFQ and checkpoint replay under strict mode and expiry becomes 
   const market = new MarketService({tenants: TENANTS, journal, snapshots, config, clock: () => T0 + 60001});
   assert.equal(market.recovery.mode, 'SNAPSHOT');
   assert.deepEqual(market.runMaintenance().closed.responses, [response.response_id]);
-  assert.equal(journal.read()[checkpoint.journal_seq + 1].execution_version, 3);
+  assert.equal(journal.read()[checkpoint.journal_seq + 1].execution_version, 4);
   const replay = new MarketService({tenants: TENANTS, journal, config});
   assert.equal(replay.s.rfqResponses.get(response.response_id).status, 'LAPSED');
   assert.equal(replay.invariants().ok, true);
