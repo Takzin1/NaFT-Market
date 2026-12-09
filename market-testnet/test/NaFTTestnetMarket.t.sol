@@ -44,7 +44,7 @@ contract NaFTTestnetMarketTest {
         vm.prank(BUYER);
         m.buy(id, 2400, 800000);
     }
-    function testFailedSettlementDoesNotMoveAssets() public {
+    function testRevertWhenSettlementIsUnderfundedWithoutMovingAssets() public {
         bytes32 id = listing(100, 20);
         vm.expectRevert(NaFTTestnetMarket.Insufficient.selector);
         vm.prank(BUYER);
