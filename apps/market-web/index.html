@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NaFT Market — 研究用サンドボックス</title>
+<meta name="description" content="証憑に裏付けられた環境価値マーケット（研究用サンドボックス・模擬ステーブルコイン決済）">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<button type="button" id="skip" class="skip">本文へ移動</button>
+<div class="sandbox-banner" role="note">
+  <strong>研究用サンドボックス</strong><span class="banner-long">：表示される資産はすべて合成データ、残高と生産者への分配は模擬単位（SIM-USDC / SIM-JPYC / SIM-JPY）です。実際の価値・認証済みクレジット・ステーブルコイン・ブロックチェーン取引・銀行振込は一切ありません。</span><span class="banner-short">：合成資産・模擬決済のみ。実際の価値・認証済みクレジット・ブロックチェーン取引・銀行振込はありません。</span>
+</div>
+<header class="topbar">
+  <a class="brand" href="#/market"><span class="brand-mark" aria-hidden="true">N</span><span><b>NaFT Market</b><small>Evidence-backed Environmental Asset Market</small></span></a>
+  <nav class="nav" aria-label="主要画面">
+    <a href="#/market" data-nav="market">マーケット</a>
+    <a href="#/trade" data-nav="trade">取引</a>
+    <a href="#/exchange" data-nav="exchange">固定価格・相対取引</a>
+    <a href="#/institutional" data-nav="institutional">参加資格と審査</a>
+    <a href="#/seller" data-nav="seller">出品管理</a>
+    <a href="#/settlement" data-nav="settlement">決済センター</a>
+    <a href="#/portfolio" data-nav="portfolio">保有と残高</a>
+    <a href="#/evidence" data-nav="evidence">証憑を確認</a>
+    <a href="#/risk" data-nav="risk">リスク管理と監査</a>
+    <a href="#/coop" data-nav="coop">分配の管理</a>
+    <a href="#/producer" data-nav="producer">収益明細</a>
+    <a href="#/impact" data-nav="impact">証憑の影響</a>
+    <a href="#/research" data-nav="research" class="nav-research">研究コンソール</a>
+  </nav>
+  <div class="session">
+    <label>表示通貨
+      <select id="display-currency">
+        <option value="JPY">JPY</option><option value="USD">USD</option><option value="SIM-USDC">SIM-USDC</option><option value="SIM-JPYC">SIM-JPYC</option>
+      </select>
+    </label>
+    <label>利用者
+      <select id="persona"><option value="">（未ログイン）</option></select>
+    </label>
+  </div>
+</header>
+<div id="status-strip" class="status-strip" aria-live="polite" aria-label="市場の状態"></div>
+<main id="view" tabindex="-1"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<footer class="footer">
+  NaFT Market は市場基盤の研究用の試作です。取引の根拠は、<a href="https://github.com/Takzin1/NaFT">NaFT Core</a>（dMRV の研究基盤）が管理する証憑、来歴、再確認の結果です。ハッシュが一致しても、観測の真正性、科学的な妥当性、法的な権利は証明されません。法的助言、投資助言、環境価値の認証ではありません。
+</footer>
+</body>
+</html>

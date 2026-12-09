@@ -1,0 +1,70 @@
+name: NaFT Market research (manual, full size)
+# Large runs that take minutes: the deep TLA+ checks (ContinuumMarket and DvPSettlement), the A–D comparison at 100 and 1,000 claims,
+# the scaling experiment up to 100,000 claims and the recovery benchmark. Started by hand only.
+# Timings depend on the runner; the reports are uploaded as artifacts and are not committed by this workflow.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  formal-all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: java -version
+      - name: All 23 TLC checks, including the deep one (several million states)
+        run: node scripts/formal/run-tlc.mjs --download --tier all --out formal-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-results
+          path: formal-results
+  formal-dvp-all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: java -version
+      - name: Every DvP settlement model check, including the deep tier (millions of states)
+        run: node scripts/formal/run-tlc.mjs --manifest formal/tla/dvp-checks.json --download --tier all --out formal-results-dvp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-results-dvp
+          path: formal-results-dvp
+  experiments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Check out NaFT Core at the pinned commit (read only)
+        uses: actions/checkout@v7
+        with:
+          repository: Takzin1/NaFT
+          ref: 28c5edcb9b249eb37ac0351dbcaaea22a5259f0b
+          path: naft-pinned
+          persist-credentials: false
+      - name: A–D comparison (100 and 1,000 claims, three seeds)
+        run: node scripts/research/core-abcd-experiment.mjs --naft naft-pinned --out out/core-abcd.json --raw out/core-abcd-raw.json
+      - name: Scaling experiment (up to 100,000 claims)
+        run: node --expose-gc scripts/research/scale-experiment.mjs --out out/scale.json --raw out/scale-raw.json
+      - name: Recovery benchmark (snapshot plus tail against full replay)
+        run: node scripts/bench/recovery-bench.mjs --out out/recovery.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: research-reports
+          path: out

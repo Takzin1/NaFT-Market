@@ -1,0 +1,43 @@
+{
+  "schema": "nftm-slither-triage/1",
+  "slither": "0.11.3",
+  "crytic_compile": "0.3.11",
+  "note": "Every Slither result on src/ must match an entry here with decision 'accepted', or the run fails. Entries with decision 'fixed' must no longer appear. This triage is the project's own review, not an external audit.",
+  "entries": [
+    {
+      "check": "arbitrary-send-erc20",
+      "element": "SettlementEscrow.pullFunds",
+      "decision": "accepted",
+      "rationale": "The escrow takes `from` as an argument, but pullFunds is onlySettlement and the only caller, DvPSettlement.fundPayment, passes msg.sender after checking msg.sender == buyer. A party's allowance can therefore be spent only by that party's own funding call and only for the agreed amount. pullUnits follows the same pattern for ERC-1155 (not flagged by this detector). Residual risk: a defect in DvPSettlement that passed another address would be followed by the escrow; the escrow has no independent check.",
+      "evidence": ["test/contracts.test.mjs: access control (OnlySettlement)", "test/contracts.test.mjs: approval abuse and integer bounds", "test/fuzz-invariants.test.mjs"]
+    },
+    {
+      "check": "missing-zero-check",
+      "element": "SettlementEscrow.constructor",
+      "decision": "fixed",
+      "rationale": "The constructor now reverts with ZeroAddress when the settlement contract, token or asset is the zero address.",
+      "evidence": ["test/contracts.test.mjs: an escrow cannot be deployed without its settlement contract, token or asset"]
+    },
+    {
+      "check": "timestamp",
+      "element": "DvPSettlement.open",
+      "decision": "accepted",
+      "rationale": "The deadline is a time by design. A block producer can shift block.timestamp by seconds, while deadlines are minutes to hours. On the in-process EVM the timestamp is set by the test chain. A public chain is out of scope.",
+      "evidence": ["test/contracts.test.mjs: open validates terms"]
+    },
+    {
+      "check": "timestamp",
+      "element": "DvPSettlement.refund",
+      "decision": "accepted",
+      "rationale": "Same as open. settle is allowed while block.timestamp <= deadline and refund only when block.timestamp > deadline, so the two windows never overlap whatever the timestamp is.",
+      "evidence": ["test/contracts.test.mjs: deadline: no settlement after it, no refund before it, and the two never overlap"]
+    },
+    {
+      "check": "timestamp",
+      "element": "DvPSettlement._openBeforeDeadline",
+      "decision": "accepted",
+      "rationale": "Same as refund (the settle side of the same boundary).",
+      "evidence": ["test/contracts.test.mjs: deadline: no settlement after it, no refund before it, and the two never overlap"]
+    }
+  ]
+}

@@ -1,0 +1,2266 @@
+{
+  "schema": "nftm-p81-benchmarks-repeated/1",
+  "conditions": {
+    "started_at": "2026-11-30T14:34:46.356Z",
+    "runs": 5,
+    "mode": "full",
+    "node": "v22.23.4",
+    "platform": "linux",
+    "os_release": "6.18.44-fc-v880",
+    "arch": "x64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "total_memory_gb": 15.7,
+    "load_average_before": [
+      0.14,
+      0.14,
+      0.11
+    ],
+    "market_repository": {
+      "commit": "fc7d85ef9925415d5ef425c4af2772077e7663b1",
+      "dirty": false
+    },
+    "naft_repository": {
+      "commit": "28c5edcb9b249eb37ac0351dbcaaea22a5259f0b",
+      "dirty": false
+    },
+    "command": "node --max-old-space-size=4096 scripts/bench/run-benchmarks.mjs --naft /home/user/NaFT --out <per-run file>",
+    "process_isolation": "one fresh process per run",
+    "host_note": "Shared cloud VM; other tenants may affect timings. No CPU pinning, no GC control.",
+    "finished_at": "2026-11-30T14:38:52.196Z"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "wall_s": 48.1,
+      "load_average_after": [
+        0.64,
+        0.28,
+        0.16
+      ],
+      "generated_at": "2026-11-30T14:34:46.460Z",
+      "environment": {
+        "node": "v22.23.4",
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "logical_cpus": 4,
+        "total_memory_gb": 15.7
+      }
+    },
+    {
+      "run": 2,
+      "wall_s": 51.1,
+      "load_average_after": [
+        0.88,
+        0.41,
+        0.21
+      ],
+      "generated_at": "2026-11-30T14:35:34.616Z",
+      "environment": {
+        "node": "v22.23.4",
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "logical_cpus": 4,
+        "total_memory_gb": 15.7
+      }
+    },
+    {
+      "run": 3,
+      "wall_s": 49.7,
+      "load_average_after": [
+        1.12,
+        0.55,
+        0.27
+      ],
+      "generated_at": "2026-11-30T14:36:25.762Z",
+      "environment": {
+        "node": "v22.23.4",
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "logical_cpus": 4,
+        "total_memory_gb": 15.7
+      }
+    },
+    {
+      "run": 4,
+      "wall_s": 47.4,
+      "load_average_after": [
+        1.13,
+        0.64,
+        0.32
+      ],
+      "generated_at": "2026-11-30T14:37:15.369Z",
+      "environment": {
+        "node": "v22.23.4",
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "logical_cpus": 4,
+        "total_memory_gb": 15.7
+      }
+    },
+    {
+      "run": 5,
+      "wall_s": 49.5,
+      "load_average_after": [
+        1.38,
+        0.76,
+        0.38
+      ],
+      "generated_at": "2026-11-30T14:38:02.746Z",
+      "environment": {
+        "node": "v22.23.4",
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "logical_cpus": 4,
+        "total_memory_gb": 15.7
+      }
+    }
+  ],
+  "metrics": {
+    "A[journal=memory,n_assets=100].phases[phase=import receipts + register assets].total_ms": {
+      "median": 30.42,
+      "min": 24.1,
+      "max": 45.19,
+      "spread_pct": 69.3,
+      "values": [
+        24.1,
+        30.42,
+        45.19,
+        24.9,
+        32.34
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=sell orders (one per asset)].total_ms": {
+      "median": 11.76,
+      "min": 8.94,
+      "max": 14.86,
+      "spread_pct": 50.3,
+      "values": [
+        11.77,
+        11.76,
+        14.86,
+        8.94,
+        10.63
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=sell orders (one per asset)].ops_per_sec": {
+      "median": 8506.7,
+      "min": 6728.2,
+      "max": 11182,
+      "spread_pct": 52.4,
+      "values": [
+        8496,
+        8506.7,
+        6728.2,
+        11182,
+        9407.2
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=sell orders (one per asset)].latency.median_ms": {
+      "median": 0.0794,
+      "min": 0.056,
+      "max": 0.0948,
+      "spread_pct": 48.9,
+      "values": [
+        0.0862,
+        0.0794,
+        0.0948,
+        0.056,
+        0.0696
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=sell orders (one per asset)].latency.p95_ms": {
+      "median": 0.2737,
+      "min": 0.2082,
+      "max": 0.296,
+      "spread_pct": 32.1,
+      "values": [
+        0.2243,
+        0.2893,
+        0.2737,
+        0.296,
+        0.2082
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=sell orders (one per asset)].latency.max_ms": {
+      "median": 0.9193,
+      "min": 0.6341,
+      "max": 1.7288,
+      "spread_pct": 119.1,
+      "values": [
+        1.0306,
+        0.9193,
+        1.7288,
+        0.6341,
+        0.9191
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=crossing buy orders: match + simulated settlement].total_ms": {
+      "median": 20.52,
+      "min": 17.31,
+      "max": 27.61,
+      "spread_pct": 50.2,
+      "values": [
+        27.61,
+        20.52,
+        23.38,
+        17.31,
+        19.46
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=crossing buy orders: match + simulated settlement].ops_per_sec": {
+      "median": 4873.1,
+      "min": 3621.8,
+      "max": 5777.3,
+      "spread_pct": 44.2,
+      "values": [
+        3621.8,
+        4873.1,
+        4276.4,
+        5777.3,
+        5137.8
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=crossing buy orders: match + simulated settlement].latency.median_ms": {
+      "median": 0.1465,
+      "min": 0.1134,
+      "max": 0.2201,
+      "spread_pct": 72.8,
+      "values": [
+        0.2201,
+        0.1465,
+        0.1758,
+        0.1134,
+        0.1402
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=crossing buy orders: match + simulated settlement].latency.p95_ms": {
+      "median": 0.4773,
+      "min": 0.3463,
+      "max": 0.5233,
+      "spread_pct": 37.1,
+      "values": [
+        0.4773,
+        0.499,
+        0.5233,
+        0.3649,
+        0.3463
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=crossing buy orders: match + simulated settlement].latency.max_ms": {
+      "median": 1.39,
+      "min": 1.0409,
+      "max": 1.5484,
+      "spread_pct": 36.5,
+      "values": [
+        1.5484,
+        1.1292,
+        1.39,
+        1.4689,
+        1.0409
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=non-crossing bids on one book (depth n)].total_ms": {
+      "median": 10.34,
+      "min": 9.7,
+      "max": 13.47,
+      "spread_pct": 36.5,
+      "values": [
+        10.44,
+        9.7,
+        13.47,
+        10.34,
+        9.73
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=non-crossing bids on one book (depth n)].ops_per_sec": {
+      "median": 9667.7,
+      "min": 7423.6,
+      "max": 10307.3,
+      "spread_pct": 29.8,
+      "values": [
+        9575.8,
+        10307.3,
+        7423.6,
+        9667.7,
+        10272.6
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=non-crossing bids on one book (depth n)].latency.median_ms": {
+      "median": 0.0685,
+      "min": 0.0632,
+      "max": 0.096,
+      "spread_pct": 47.9,
+      "values": [
+        0.0672,
+        0.0685,
+        0.096,
+        0.0632,
+        0.0693
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=non-crossing bids on one book (depth n)].latency.p95_ms": {
+      "median": 0.1849,
+      "min": 0.124,
+      "max": 0.2014,
+      "spread_pct": 41.9,
+      "values": [
+        0.1849,
+        0.124,
+        0.2014,
+        0.199,
+        0.1837
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=non-crossing bids on one book (depth n)].latency.max_ms": {
+      "median": 1.2015,
+      "min": 1.0533,
+      "max": 1.5038,
+      "spread_pct": 37.5,
+      "values": [
+        1.3689,
+        1.2015,
+        1.5038,
+        1.149,
+        1.0533
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=quotes against the deep book].total_ms": {
+      "median": 17.61,
+      "min": 15.4,
+      "max": 23.48,
+      "spread_pct": 45.9,
+      "values": [
+        15.4,
+        17.59,
+        23.48,
+        22.29,
+        17.61
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=quotes against the deep book].ops_per_sec": {
+      "median": 5678,
+      "min": 4259.5,
+      "max": 6492,
+      "spread_pct": 39.3,
+      "values": [
+        6492,
+        5686.6,
+        4259.5,
+        4486.7,
+        5678
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=quotes against the deep book].latency.median_ms": {
+      "median": 0.162,
+      "min": 0.1372,
+      "max": 0.211,
+      "spread_pct": 45.6,
+      "values": [
+        0.1372,
+        0.162,
+        0.2075,
+        0.211,
+        0.1618
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=quotes against the deep book].latency.p95_ms": {
+      "median": 0.2912,
+      "min": 0.2579,
+      "max": 0.4514,
+      "spread_pct": 66.4,
+      "values": [
+        0.2912,
+        0.2885,
+        0.4514,
+        0.3296,
+        0.2579
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=quotes against the deep book].latency.max_ms": {
+      "median": 0.9117,
+      "min": 0.8477,
+      "max": 1.4191,
+      "spread_pct": 62.7,
+      "values": [
+        0.8477,
+        0.8862,
+        1.4191,
+        1.3195,
+        0.9117
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=cancels of resting bids].total_ms": {
+      "median": 10.19,
+      "min": 8.6,
+      "max": 14.11,
+      "spread_pct": 54.1,
+      "values": [
+        8.6,
+        10.23,
+        9.37,
+        14.11,
+        10.19
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=cancels of resting bids].ops_per_sec": {
+      "median": 9813.7,
+      "min": 7088.6,
+      "max": 11621.8,
+      "spread_pct": 46.2,
+      "values": [
+        11621.8,
+        9775.9,
+        10669.1,
+        7088.6,
+        9813.7
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=cancels of resting bids].latency.median_ms": {
+      "median": 0.0705,
+      "min": 0.062,
+      "max": 0.1021,
+      "spread_pct": 56.9,
+      "values": [
+        0.062,
+        0.0743,
+        0.0641,
+        0.1021,
+        0.0705
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=cancels of resting bids].latency.p95_ms": {
+      "median": 0.1751,
+      "min": 0.1516,
+      "max": 0.2648,
+      "spread_pct": 64.6,
+      "values": [
+        0.1516,
+        0.1751,
+        0.1636,
+        0.213,
+        0.2648
+      ]
+    },
+    "A[journal=memory,n_assets=100].phases[phase=cancels of resting bids].latency.max_ms": {
+      "median": 1.2648,
+      "min": 1.0649,
+      "max": 1.7026,
+      "spread_pct": 50.4,
+      "values": [
+        1.0649,
+        1.5805,
+        1.2276,
+        1.7026,
+        1.2648
+      ]
+    },
+    "A[journal=memory,n_assets=100].heap_used_mb": {
+      "median": 18.3,
+      "min": 18.2,
+      "max": 18.4,
+      "spread_pct": 1.1,
+      "values": [
+        18.3,
+        18.2,
+        18.3,
+        18.4,
+        18.4
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=import receipts + register assets].total_ms": {
+      "median": 214.64,
+      "min": 192.49,
+      "max": 227.68,
+      "spread_pct": 16.4,
+      "values": [
+        216.62,
+        214.64,
+        227.68,
+        192.49,
+        201.14
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=sell orders (one per asset)].total_ms": {
+      "median": 67.93,
+      "min": 60.22,
+      "max": 106.96,
+      "spread_pct": 68.8,
+      "values": [
+        60.22,
+        77.59,
+        106.96,
+        64.17,
+        67.93
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=sell orders (one per asset)].ops_per_sec": {
+      "median": 14721.7,
+      "min": 9349.2,
+      "max": 16604.6,
+      "spread_pct": 49.3,
+      "values": [
+        16604.6,
+        12888.9,
+        9349.2,
+        15584.1,
+        14721.7
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=sell orders (one per asset)].latency.median_ms": {
+      "median": 0.0504,
+      "min": 0.0478,
+      "max": 0.0867,
+      "spread_pct": 77.2,
+      "values": [
+        0.0478,
+        0.0625,
+        0.0867,
+        0.0501,
+        0.0504
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=sell orders (one per asset)].latency.p95_ms": {
+      "median": 0.1011,
+      "min": 0.0854,
+      "max": 0.171,
+      "spread_pct": 84.7,
+      "values": [
+        0.0854,
+        0.1031,
+        0.171,
+        0.091,
+        0.1011
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=sell orders (one per asset)].latency.max_ms": {
+      "median": 2.179,
+      "min": 1.8,
+      "max": 2.8509,
+      "spread_pct": 48.2,
+      "values": [
+        2.8509,
+        2.179,
+        2.7879,
+        2.0532,
+        1.8
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=crossing buy orders: match + simulated settlement].total_ms": {
+      "median": 145.16,
+      "min": 115.98,
+      "max": 218.46,
+      "spread_pct": 70.6,
+      "values": [
+        115.98,
+        145.16,
+        218.46,
+        151.62,
+        122.28
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=crossing buy orders: match + simulated settlement].ops_per_sec": {
+      "median": 6888.7,
+      "min": 4577.5,
+      "max": 8621.8,
+      "spread_pct": 58.7,
+      "values": [
+        8621.8,
+        6888.7,
+        4577.5,
+        6595.2,
+        8178
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=crossing buy orders: match + simulated settlement].latency.median_ms": {
+      "median": 0.1022,
+      "min": 0.0897,
+      "max": 0.1865,
+      "spread_pct": 94.7,
+      "values": [
+        0.0897,
+        0.1164,
+        0.1865,
+        0.1022,
+        0.0915
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=crossing buy orders: match + simulated settlement].latency.p95_ms": {
+      "median": 0.1953,
+      "min": 0.1587,
+      "max": 0.3164,
+      "spread_pct": 80.7,
+      "values": [
+        0.1587,
+        0.1783,
+        0.3164,
+        0.2401,
+        0.1953
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=crossing buy orders: match + simulated settlement].latency.max_ms": {
+      "median": 3.4348,
+      "min": 2.3474,
+      "max": 3.7509,
+      "spread_pct": 40.9,
+      "values": [
+        3.2094,
+        3.7509,
+        3.4348,
+        3.4745,
+        2.3474
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=non-crossing bids on one book (depth n)].total_ms": {
+      "median": 60.55,
+      "min": 56.84,
+      "max": 98.91,
+      "spread_pct": 69.5,
+      "values": [
+        60.55,
+        68.84,
+        98.91,
+        60.17,
+        56.84
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=non-crossing bids on one book (depth n)].ops_per_sec": {
+      "median": 16514.7,
+      "min": 10110.5,
+      "max": 17592.7,
+      "spread_pct": 45.3,
+      "values": [
+        16514.7,
+        14525.4,
+        10110.5,
+        16619.4,
+        17592.7
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=non-crossing bids on one book (depth n)].latency.median_ms": {
+      "median": 0.0465,
+      "min": 0.0453,
+      "max": 0.0771,
+      "spread_pct": 68.4,
+      "values": [
+        0.0462,
+        0.0573,
+        0.0771,
+        0.0465,
+        0.0453
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=non-crossing bids on one book (depth n)].latency.p95_ms": {
+      "median": 0.092,
+      "min": 0.0885,
+      "max": 0.1637,
+      "spread_pct": 81.7,
+      "values": [
+        0.092,
+        0.0959,
+        0.1637,
+        0.0885,
+        0.0888
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=non-crossing bids on one book (depth n)].latency.max_ms": {
+      "median": 2.1174,
+      "min": 1.7256,
+      "max": 2.5725,
+      "spread_pct": 40,
+      "values": [
+        2.1427,
+        2.0863,
+        2.5725,
+        2.1174,
+        1.7256
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=quotes against the deep book].total_ms": {
+      "median": 12.76,
+      "min": 12.07,
+      "max": 20.7,
+      "spread_pct": 67.6,
+      "values": [
+        12.76,
+        16.13,
+        20.7,
+        12.72,
+        12.07
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=quotes against the deep book].ops_per_sec": {
+      "median": 7839.2,
+      "min": 4830.1,
+      "max": 8283.4,
+      "spread_pct": 44.1,
+      "values": [
+        7839.2,
+        6199.6,
+        4830.1,
+        7864,
+        8283.4
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=quotes against the deep book].latency.median_ms": {
+      "median": 0.0985,
+      "min": 0.0949,
+      "max": 0.1866,
+      "spread_pct": 93.1,
+      "values": [
+        0.0957,
+        0.1321,
+        0.1866,
+        0.0985,
+        0.0949
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=quotes against the deep book].latency.p95_ms": {
+      "median": 0.2096,
+      "min": 0.1676,
+      "max": 0.2948,
+      "spread_pct": 60.7,
+      "values": [
+        0.1676,
+        0.2137,
+        0.2948,
+        0.2096,
+        0.1753
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=quotes against the deep book].latency.max_ms": {
+      "median": 1.4927,
+      "min": 0.5343,
+      "max": 1.987,
+      "spread_pct": 97.3,
+      "values": [
+        1.8851,
+        1.987,
+        0.5343,
+        1.4927,
+        1.483
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=cancels of resting bids].total_ms": {
+      "median": 55.76,
+      "min": 43.77,
+      "max": 79.65,
+      "spread_pct": 64.3,
+      "values": [
+        67.56,
+        55.76,
+        79.65,
+        50.96,
+        43.77
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=cancels of resting bids].ops_per_sec": {
+      "median": 17935.2,
+      "min": 12554.6,
+      "max": 22847.8,
+      "spread_pct": 57.4,
+      "values": [
+        14801.6,
+        17935.2,
+        12554.6,
+        19624.2,
+        22847.8
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=cancels of resting bids].latency.median_ms": {
+      "median": 0.0461,
+      "min": 0.0365,
+      "max": 0.0649,
+      "spread_pct": 61.6,
+      "values": [
+        0.0592,
+        0.0461,
+        0.0649,
+        0.038,
+        0.0365
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=cancels of resting bids].latency.p95_ms": {
+      "median": 0.0788,
+      "min": 0.0652,
+      "max": 0.1369,
+      "spread_pct": 91,
+      "values": [
+        0.1185,
+        0.0787,
+        0.1369,
+        0.0788,
+        0.0652
+      ]
+    },
+    "A[journal=memory,n_assets=1000].phases[phase=cancels of resting bids].latency.max_ms": {
+      "median": 2.2156,
+      "min": 1.7555,
+      "max": 2.7403,
+      "spread_pct": 44.4,
+      "values": [
+        2.3869,
+        2.2156,
+        2.7403,
+        1.9531,
+        1.7555
+      ]
+    },
+    "A[journal=memory,n_assets=1000].heap_used_mb": {
+      "median": 44.8,
+      "min": 44.6,
+      "max": 45.8,
+      "spread_pct": 2.7,
+      "values": [
+        44.8,
+        44.6,
+        45.8,
+        45.3,
+        44.7
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=import receipts + register assets].total_ms": {
+      "median": 1774.19,
+      "min": 1636.78,
+      "max": 1889.18,
+      "spread_pct": 14.2,
+      "values": [
+        1775.86,
+        1774.19,
+        1889.18,
+        1636.78,
+        1657.07
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=sell orders (one per asset)].total_ms": {
+      "median": 744.17,
+      "min": 603.47,
+      "max": 792.03,
+      "spread_pct": 25.3,
+      "values": [
+        615.67,
+        792.03,
+        744.62,
+        603.47,
+        744.17
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=sell orders (one per asset)].ops_per_sec": {
+      "median": 13437.8,
+      "min": 12625.8,
+      "max": 16570.9,
+      "spread_pct": 29.4,
+      "values": [
+        16242.4,
+        12625.8,
+        13429.8,
+        16570.9,
+        13437.8
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=sell orders (one per asset)].latency.median_ms": {
+      "median": 0.0505,
+      "min": 0.0466,
+      "max": 0.0651,
+      "spread_pct": 36.6,
+      "values": [
+        0.0479,
+        0.0523,
+        0.0651,
+        0.0466,
+        0.0505
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=sell orders (one per asset)].latency.p95_ms": {
+      "median": 0.123,
+      "min": 0.0842,
+      "max": 0.1349,
+      "spread_pct": 41.2,
+      "values": [
+        0.0842,
+        0.1349,
+        0.1235,
+        0.0853,
+        0.123
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=sell orders (one per asset)].latency.max_ms": {
+      "median": 3.6159,
+      "min": 2.6451,
+      "max": 15.899,
+      "spread_pct": 366.5,
+      "values": [
+        3.6159,
+        15.899,
+        2.69,
+        2.6451,
+        7.4115
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=crossing buy orders: match + simulated settlement].total_ms": {
+      "median": 1218.23,
+      "min": 1146.85,
+      "max": 1277.98,
+      "spread_pct": 10.8,
+      "values": [
+        1146.85,
+        1218.23,
+        1149.38,
+        1277.98,
+        1265.29
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=crossing buy orders: match + simulated settlement].ops_per_sec": {
+      "median": 8208.7,
+      "min": 7824.8,
+      "max": 8719.6,
+      "spread_pct": 10.9,
+      "values": [
+        8719.6,
+        8208.7,
+        8700.3,
+        7824.8,
+        7903.3
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=crossing buy orders: match + simulated settlement].latency.median_ms": {
+      "median": 0.0888,
+      "min": 0.088,
+      "max": 0.0958,
+      "spread_pct": 8.8,
+      "values": [
+        0.088,
+        0.0888,
+        0.0888,
+        0.0881,
+        0.0958
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=crossing buy orders: match + simulated settlement].latency.p95_ms": {
+      "median": 0.1752,
+      "min": 0.1458,
+      "max": 0.2072,
+      "spread_pct": 35,
+      "values": [
+        0.1458,
+        0.1752,
+        0.1506,
+        0.2072,
+        0.1891
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=crossing buy orders: match + simulated settlement].latency.max_ms": {
+      "median": 5.0463,
+      "min": 3.3981,
+      "max": 6.6896,
+      "spread_pct": 65.2,
+      "values": [
+        3.3981,
+        6.6896,
+        5.0463,
+        3.5823,
+        5.1101
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=non-crossing bids on one book (depth n)].total_ms": {
+      "median": 670.83,
+      "min": 616.16,
+      "max": 875.97,
+      "spread_pct": 38.7,
+      "values": [
+        646.78,
+        616.16,
+        875.97,
+        670.83,
+        672.24
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=non-crossing bids on one book (depth n)].ops_per_sec": {
+      "median": 14906.8,
+      "min": 11416,
+      "max": 16229.7,
+      "spread_pct": 32.3,
+      "values": [
+        15461.1,
+        16229.7,
+        11416,
+        14906.8,
+        14875.7
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=non-crossing bids on one book (depth n)].latency.median_ms": {
+      "median": 0.048,
+      "min": 0.0457,
+      "max": 0.0761,
+      "spread_pct": 63.3,
+      "values": [
+        0.0476,
+        0.048,
+        0.0761,
+        0.0457,
+        0.0492
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=non-crossing bids on one book (depth n)].latency.p95_ms": {
+      "median": 0.1005,
+      "min": 0.0905,
+      "max": 0.1182,
+      "spread_pct": 27.6,
+      "values": [
+        0.0955,
+        0.0905,
+        0.1182,
+        0.1117,
+        0.1005
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=non-crossing bids on one book (depth n)].latency.max_ms": {
+      "median": 3.3993,
+      "min": 2.3187,
+      "max": 43.338,
+      "spread_pct": 1206.7,
+      "values": [
+        3.3993,
+        2.3187,
+        3.6507,
+        43.338,
+        3.0237
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=quotes against the deep book].total_ms": {
+      "median": 66.69,
+      "min": 31.65,
+      "max": 77.97,
+      "spread_pct": 69.5,
+      "values": [
+        66.75,
+        77.97,
+        66.69,
+        31.65,
+        43.33
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=quotes against the deep book].ops_per_sec": {
+      "median": 1499.5,
+      "min": 1282.6,
+      "max": 3159.3,
+      "spread_pct": 125.2,
+      "values": [
+        1498.2,
+        1282.6,
+        1499.5,
+        3159.3,
+        2308
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=quotes against the deep book].latency.median_ms": {
+      "median": 0.6319,
+      "min": 0.2732,
+      "max": 0.7438,
+      "spread_pct": 74.5,
+      "values": [
+        0.6482,
+        0.7438,
+        0.6319,
+        0.2732,
+        0.4132
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=quotes against the deep book].latency.p95_ms": {
+      "median": 0.7111,
+      "min": 0.4352,
+      "max": 0.8412,
+      "spread_pct": 57.1,
+      "values": [
+        0.8127,
+        0.8412,
+        0.7111,
+        0.4352,
+        0.5394
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=quotes against the deep book].latency.max_ms": {
+      "median": 3.0507,
+      "min": 1.8778,
+      "max": 3.3008,
+      "spread_pct": 46.6,
+      "values": [
+        3.2798,
+        3.3008,
+        3.0507,
+        1.8778,
+        2.3124
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=cancels of resting bids].total_ms": {
+      "median": 1236.33,
+      "min": 714.68,
+      "max": 1494.56,
+      "spread_pct": 63.1,
+      "values": [
+        1251.21,
+        1494.56,
+        1236.33,
+        714.68,
+        1008.75
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=cancels of resting bids].ops_per_sec": {
+      "median": 8088.4,
+      "min": 6690.9,
+      "max": 13992.2,
+      "spread_pct": 90.3,
+      "values": [
+        7992.3,
+        6690.9,
+        8088.4,
+        13992.2,
+        9913.3
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=cancels of resting bids].latency.median_ms": {
+      "median": 0.0716,
+      "min": 0.0511,
+      "max": 0.076,
+      "spread_pct": 34.8,
+      "values": [
+        0.076,
+        0.0721,
+        0.0716,
+        0.0511,
+        0.0622
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=cancels of resting bids].latency.p95_ms": {
+      "median": 0.3259,
+      "min": 0.1506,
+      "max": 0.456,
+      "spread_pct": 93.7,
+      "values": [
+        0.3504,
+        0.456,
+        0.3259,
+        0.1506,
+        0.2433
+      ]
+    },
+    "A[journal=memory,n_assets=10000].phases[phase=cancels of resting bids].latency.max_ms": {
+      "median": 44.1094,
+      "min": 2.8456,
+      "max": 83.2055,
+      "spread_pct": 182.2,
+      "values": [
+        40.5363,
+        59.1051,
+        83.2055,
+        2.8456,
+        44.1094
+      ]
+    },
+    "A[journal=memory,n_assets=10000].heap_used_mb": {
+      "median": 250.4,
+      "min": 243.2,
+      "max": 250.9,
+      "spread_pct": 3.1,
+      "values": [
+        243.2,
+        250.4,
+        250.9,
+        250.7,
+        243.8
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=import receipts + register assets].total_ms": {
+      "median": 53.41,
+      "min": 45.14,
+      "max": 85.48,
+      "spread_pct": 75.5,
+      "values": [
+        50.82,
+        53.41,
+        85.48,
+        54.09,
+        45.14
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=sell orders (one per asset)].total_ms": {
+      "median": 39.47,
+      "min": 29.97,
+      "max": 60.13,
+      "spread_pct": 76.4,
+      "values": [
+        29.97,
+        39.96,
+        60.13,
+        39.47,
+        34.52
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=sell orders (one per asset)].ops_per_sec": {
+      "median": 2533.4,
+      "min": 1663.1,
+      "max": 3337.1,
+      "spread_pct": 66.1,
+      "values": [
+        3337.1,
+        2502.8,
+        1663.1,
+        2533.4,
+        2896.6
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=sell orders (one per asset)].latency.median_ms": {
+      "median": 0.341,
+      "min": 0.2682,
+      "max": 0.5695,
+      "spread_pct": 88.4,
+      "values": [
+        0.2682,
+        0.341,
+        0.5695,
+        0.3436,
+        0.3066
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=sell orders (one per asset)].latency.p95_ms": {
+      "median": 0.5456,
+      "min": 0.3681,
+      "max": 0.6918,
+      "spread_pct": 59.3,
+      "values": [
+        0.3681,
+        0.5456,
+        0.6918,
+        0.6282,
+        0.5451
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=sell orders (one per asset)].latency.max_ms": {
+      "median": 2.629,
+      "min": 1.1562,
+      "max": 4.7182,
+      "spread_pct": 135.5,
+      "values": [
+        2.4169,
+        4.7182,
+        3.1394,
+        2.629,
+        1.1562
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=crossing buy orders: match + simulated settlement].total_ms": {
+      "median": 51.69,
+      "min": 39.13,
+      "max": 70.96,
+      "spread_pct": 61.6,
+      "values": [
+        39.13,
+        51.69,
+        70.96,
+        60.76,
+        41.63
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=crossing buy orders: match + simulated settlement].ops_per_sec": {
+      "median": 1934.5,
+      "min": 1409.2,
+      "max": 2555.7,
+      "spread_pct": 59.3,
+      "values": [
+        2555.7,
+        1934.5,
+        1409.2,
+        1645.9,
+        2402
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=crossing buy orders: match + simulated settlement].latency.median_ms": {
+      "median": 0.4341,
+      "min": 0.3291,
+      "max": 0.7002,
+      "spread_pct": 85.5,
+      "values": [
+        0.3735,
+        0.4341,
+        0.7002,
+        0.5691,
+        0.3291
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=crossing buy orders: match + simulated settlement].latency.p95_ms": {
+      "median": 0.8536,
+      "min": 0.5098,
+      "max": 1.0529,
+      "spread_pct": 63.6,
+      "values": [
+        0.5098,
+        0.8845,
+        0.8536,
+        1.0529,
+        0.5742
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=crossing buy orders: match + simulated settlement].latency.max_ms": {
+      "median": 2.9706,
+      "min": 0.6741,
+      "max": 6.1795,
+      "spread_pct": 185.3,
+      "values": [
+        0.6741,
+        3.4176,
+        0.9031,
+        2.9706,
+        6.1795
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=non-crossing bids on one book (depth n)].total_ms": {
+      "median": 36.72,
+      "min": 26.29,
+      "max": 64.67,
+      "spread_pct": 104.5,
+      "values": [
+        35,
+        46.1,
+        64.67,
+        36.72,
+        26.29
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=non-crossing bids on one book (depth n)].ops_per_sec": {
+      "median": 2723,
+      "min": 1546.3,
+      "max": 3804.4,
+      "spread_pct": 82.9,
+      "values": [
+        2856.9,
+        2169.4,
+        1546.3,
+        2723,
+        3804.4
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=non-crossing bids on one book (depth n)].latency.median_ms": {
+      "median": 0.3355,
+      "min": 0.2352,
+      "max": 0.5825,
+      "spread_pct": 103.5,
+      "values": [
+        0.2844,
+        0.4075,
+        0.5825,
+        0.3355,
+        0.2352
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=non-crossing bids on one book (depth n)].latency.p95_ms": {
+      "median": 0.6014,
+      "min": 0.3728,
+      "max": 0.8023,
+      "spread_pct": 71.4,
+      "values": [
+        0.5465,
+        0.8023,
+        0.7917,
+        0.6014,
+        0.3728
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=non-crossing bids on one book (depth n)].latency.max_ms": {
+      "median": 1.8878,
+      "min": 0.6379,
+      "max": 3.2493,
+      "spread_pct": 138.3,
+      "values": [
+        3.0819,
+        1.8878,
+        3.2493,
+        0.6379,
+        1.4741
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=quotes against the deep book].total_ms": {
+      "median": 44.98,
+      "min": 36.1,
+      "max": 78.66,
+      "spread_pct": 94.6,
+      "values": [
+        39.54,
+        64.21,
+        78.66,
+        44.98,
+        36.1
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=quotes against the deep book].ops_per_sec": {
+      "median": 2223,
+      "min": 1271.4,
+      "max": 2770.1,
+      "spread_pct": 67.4,
+      "values": [
+        2528.9,
+        1557.4,
+        1271.4,
+        2223,
+        2770.1
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=quotes against the deep book].latency.median_ms": {
+      "median": 0.3989,
+      "min": 0.3246,
+      "max": 0.7099,
+      "spread_pct": 96.6,
+      "values": [
+        0.3678,
+        0.5525,
+        0.7099,
+        0.3989,
+        0.3246
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=quotes against the deep book].latency.p95_ms": {
+      "median": 0.6196,
+      "min": 0.4806,
+      "max": 0.9577,
+      "spread_pct": 77,
+      "values": [
+        0.6009,
+        0.9577,
+        0.886,
+        0.6196,
+        0.4806
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=quotes against the deep book].latency.max_ms": {
+      "median": 2.805,
+      "min": 0.7927,
+      "max": 3.7099,
+      "spread_pct": 104,
+      "values": [
+        0.7927,
+        3.4563,
+        3.7099,
+        2.7536,
+        2.805
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=cancels of resting bids].total_ms": {
+      "median": 35.52,
+      "min": 24.06,
+      "max": 54.85,
+      "spread_pct": 86.7,
+      "values": [
+        30.59,
+        54.85,
+        53.98,
+        35.52,
+        24.06
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=cancels of resting bids].ops_per_sec": {
+      "median": 2815.5,
+      "min": 1823.3,
+      "max": 4156.7,
+      "spread_pct": 82.9,
+      "values": [
+        3269.3,
+        1823.3,
+        1852.5,
+        2815.5,
+        4156.7
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=cancels of resting bids].latency.median_ms": {
+      "median": 0.3052,
+      "min": 0.2188,
+      "max": 0.5293,
+      "spread_pct": 101.7,
+      "values": [
+        0.2465,
+        0.5293,
+        0.5225,
+        0.3052,
+        0.2188
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=cancels of resting bids].latency.p95_ms": {
+      "median": 0.522,
+      "min": 0.3826,
+      "max": 0.8027,
+      "spread_pct": 80.5,
+      "values": [
+        0.5161,
+        0.8027,
+        0.6851,
+        0.522,
+        0.3826
+      ]
+    },
+    "A[journal=file,n_assets=100].phases[phase=cancels of resting bids].latency.max_ms": {
+      "median": 2.0864,
+      "min": 0.7129,
+      "max": 2.7073,
+      "spread_pct": 95.6,
+      "values": [
+        2.6974,
+        2.7073,
+        0.7129,
+        2.0864,
+        0.8092
+      ]
+    },
+    "A[journal=file,n_assets=100].heap_used_mb": {
+      "median": 250.6,
+      "min": 243.4,
+      "max": 251,
+      "spread_pct": 3,
+      "values": [
+        243.4,
+        250.6,
+        251,
+        250.8,
+        244.3
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=import receipts + register assets].total_ms": {
+      "median": 513.64,
+      "min": 497.79,
+      "max": 647.44,
+      "spread_pct": 29.1,
+      "values": [
+        586.22,
+        647.44,
+        510.54,
+        513.64,
+        497.79
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=sell orders (one per asset)].total_ms": {
+      "median": 361.35,
+      "min": 338.51,
+      "max": 557.39,
+      "spread_pct": 60.6,
+      "values": [
+        359.85,
+        338.51,
+        389.67,
+        361.35,
+        557.39
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=sell orders (one per asset)].ops_per_sec": {
+      "median": 2767.4,
+      "min": 1794.1,
+      "max": 2954.1,
+      "spread_pct": 41.9,
+      "values": [
+        2778.9,
+        2954.1,
+        2566.3,
+        2767.4,
+        1794.1
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=sell orders (one per asset)].latency.median_ms": {
+      "median": 0.3027,
+      "min": 0.2804,
+      "max": 0.3648,
+      "spread_pct": 27.9,
+      "values": [
+        0.2988,
+        0.2804,
+        0.3648,
+        0.3027,
+        0.3252
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=sell orders (one per asset)].latency.p95_ms": {
+      "median": 0.5752,
+      "min": 0.5539,
+      "max": 0.6571,
+      "spread_pct": 17.9,
+      "values": [
+        0.5929,
+        0.6571,
+        0.5752,
+        0.5694,
+        0.5539
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=sell orders (one per asset)].latency.max_ms": {
+      "median": 3.5781,
+      "min": 3.1721,
+      "max": 82.3438,
+      "spread_pct": 2212.7,
+      "values": [
+        3.1721,
+        3.2861,
+        3.5781,
+        3.6957,
+        82.3438
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=crossing buy orders: match + simulated settlement].total_ms": {
+      "median": 516.16,
+      "min": 424,
+      "max": 590.02,
+      "spread_pct": 32.2,
+      "values": [
+        556.52,
+        424,
+        590.02,
+        455.08,
+        516.16
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=crossing buy orders: match + simulated settlement].ops_per_sec": {
+      "median": 1937.4,
+      "min": 1694.8,
+      "max": 2358.5,
+      "spread_pct": 34.3,
+      "values": [
+        1796.9,
+        2358.5,
+        1694.8,
+        2197.4,
+        1937.4
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=crossing buy orders: match + simulated settlement].latency.median_ms": {
+      "median": 0.3849,
+      "min": 0.3077,
+      "max": 0.5985,
+      "spread_pct": 75.6,
+      "values": [
+        0.5373,
+        0.3781,
+        0.5985,
+        0.3849,
+        0.3077
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=crossing buy orders: match + simulated settlement].latency.p95_ms": {
+      "median": 0.7137,
+      "min": 0.5817,
+      "max": 0.8661,
+      "spread_pct": 39.8,
+      "values": [
+        0.8661,
+        0.5817,
+        0.836,
+        0.7137,
+        0.6128
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=crossing buy orders: match + simulated settlement].latency.max_ms": {
+      "median": 4.2268,
+      "min": 3.7696,
+      "max": 137.3331,
+      "spread_pct": 3159.9,
+      "values": [
+        4.2268,
+        3.8801,
+        4.5823,
+        3.7696,
+        137.3331
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=non-crossing bids on one book (depth n)].total_ms": {
+      "median": 393.21,
+      "min": 325,
+      "max": 490.96,
+      "spread_pct": 42.2,
+      "values": [
+        490.96,
+        382.85,
+        393.21,
+        325,
+        421.34
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=non-crossing bids on one book (depth n)].ops_per_sec": {
+      "median": 2543.2,
+      "min": 2036.8,
+      "max": 3076.9,
+      "spread_pct": 40.9,
+      "values": [
+        2036.8,
+        2612,
+        2543.2,
+        3076.9,
+        2373.4
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=non-crossing bids on one book (depth n)].latency.median_ms": {
+      "median": 0.3238,
+      "min": 0.2527,
+      "max": 0.446,
+      "spread_pct": 59.7,
+      "values": [
+        0.446,
+        0.3238,
+        0.3438,
+        0.2713,
+        0.2527
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=non-crossing bids on one book (depth n)].latency.p95_ms": {
+      "median": 0.6042,
+      "min": 0.4838,
+      "max": 0.7398,
+      "spread_pct": 42.4,
+      "values": [
+        0.7398,
+        0.6042,
+        0.6535,
+        0.5233,
+        0.4838
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=non-crossing bids on one book (depth n)].latency.max_ms": {
+      "median": 4.7387,
+      "min": 3.6634,
+      "max": 91.5854,
+      "spread_pct": 1855.4,
+      "values": [
+        4.7387,
+        3.9987,
+        3.6634,
+        4.9358,
+        91.5854
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=quotes against the deep book].total_ms": {
+      "median": 48.57,
+      "min": 35.33,
+      "max": 67.04,
+      "spread_pct": 65.3,
+      "values": [
+        64.61,
+        47.85,
+        67.04,
+        48.57,
+        35.33
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=quotes against the deep book].ops_per_sec": {
+      "median": 2058.9,
+      "min": 1491.7,
+      "max": 2830.1,
+      "spread_pct": 65,
+      "values": [
+        1547.7,
+        2089.8,
+        1491.7,
+        2058.9,
+        2830.1
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=quotes against the deep book].latency.median_ms": {
+      "median": 0.4561,
+      "min": 0.3121,
+      "max": 0.6042,
+      "spread_pct": 64,
+      "values": [
+        0.6042,
+        0.4308,
+        0.5889,
+        0.4561,
+        0.3121
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=quotes against the deep book].latency.p95_ms": {
+      "median": 0.7962,
+      "min": 0.5739,
+      "max": 0.9548,
+      "spread_pct": 47.8,
+      "values": [
+        0.8738,
+        0.6731,
+        0.9548,
+        0.7962,
+        0.5739
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=quotes against the deep book].latency.max_ms": {
+      "median": 2.8962,
+      "min": 1.8026,
+      "max": 3.4966,
+      "spread_pct": 58.5,
+      "values": [
+        3.3962,
+        2.8962,
+        3.4966,
+        2.717,
+        1.8026
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=cancels of resting bids].total_ms": {
+      "median": 350.7,
+      "min": 294.55,
+      "max": 380.17,
+      "spread_pct": 24.4,
+      "values": [
+        379.5,
+        350.7,
+        327.26,
+        380.17,
+        294.55
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=cancels of resting bids].ops_per_sec": {
+      "median": 2851.4,
+      "min": 2630.4,
+      "max": 3395,
+      "spread_pct": 26.8,
+      "values": [
+        2635,
+        2851.4,
+        3055.6,
+        2630.4,
+        3395
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=cancels of resting bids].latency.median_ms": {
+      "median": 0.3148,
+      "min": 0.2569,
+      "max": 0.3289,
+      "spread_pct": 22.9,
+      "values": [
+        0.3289,
+        0.2784,
+        0.3148,
+        0.3276,
+        0.2569
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=cancels of resting bids].latency.p95_ms": {
+      "median": 0.6239,
+      "min": 0.4354,
+      "max": 0.6586,
+      "spread_pct": 35.8,
+      "values": [
+        0.6201,
+        0.6239,
+        0.6268,
+        0.6586,
+        0.4354
+      ]
+    },
+    "A[journal=file,n_assets=1000].phases[phase=cancels of resting bids].latency.max_ms": {
+      "median": 3.8612,
+      "min": 3.2285,
+      "max": 5.0233,
+      "spread_pct": 46.5,
+      "values": [
+        4.1601,
+        3.8612,
+        3.4815,
+        5.0233,
+        3.2285
+      ]
+    },
+    "A[journal=file,n_assets=1000].heap_used_mb": {
+      "median": 262.3,
+      "min": 261.9,
+      "max": 270.7,
+      "spread_pct": 3.4,
+      "values": [
+        269.7,
+        261.9,
+        262.3,
+        262.3,
+        270.7
+      ]
+    },
+    "B[n_claims=100].naft_export_ms": {
+      "median": 980.4,
+      "min": 943.5,
+      "max": 1141.8,
+      "spread_pct": 20.2,
+      "values": [
+        1141.8,
+        943.5,
+        985.3,
+        980.4,
+        967.8
+      ]
+    },
+    "B[n_claims=100].naft_side.full_recompile_old_and_new_ms": {
+      "median": 245.49,
+      "min": 210.99,
+      "max": 315.23,
+      "spread_pct": 42.5,
+      "values": [
+        237.24,
+        210.99,
+        313.45,
+        245.49,
+        315.23
+      ]
+    },
+    "B[n_claims=100].naft_side.analyze_impact_ms": {
+      "median": 266.67,
+      "min": 227.94,
+      "max": 326.1,
+      "spread_pct": 36.8,
+      "values": [
+        236.51,
+        227.94,
+        326.1,
+        294.03,
+        266.67
+      ]
+    },
+    "B[n_claims=100].selective.event_processing_ms": {
+      "median": 8.08,
+      "min": 5.33,
+      "max": 9.02,
+      "spread_pct": 45.7,
+      "values": [
+        7.23,
+        8.08,
+        9.02,
+        8.09,
+        5.33
+      ]
+    },
+    "B[n_claims=100].selective.successor_import_ms": {
+      "median": 137.13,
+      "min": 110.74,
+      "max": 161.89,
+      "spread_pct": 37.3,
+      "values": [
+        110.74,
+        137.13,
+        161.89,
+        146.85,
+        121.25
+      ]
+    },
+    "B[n_claims=100].full.event_processing_ms": {
+      "median": 2.91,
+      "min": 2.49,
+      "max": 7.35,
+      "spread_pct": 167,
+      "values": [
+        3,
+        2.77,
+        7.35,
+        2.49,
+        2.91
+      ]
+    },
+    "B[n_claims=100].full.successor_import_ms": {
+      "median": 106.87,
+      "min": 93.34,
+      "max": 149.4,
+      "spread_pct": 52.5,
+      "values": [
+        93.34,
+        106.87,
+        149.4,
+        115.19,
+        98.3
+      ]
+    },
+    "B[n_claims=1000].naft_export_ms": {
+      "median": 8848.3,
+      "min": 8547.8,
+      "max": 9843.8,
+      "spread_pct": 14.6,
+      "values": [
+        8547.8,
+        9843.8,
+        8760.2,
+        9564.8,
+        8848.3
+      ]
+    },
+    "B[n_claims=1000].naft_side.full_recompile_old_and_new_ms": {
+      "median": 2387.62,
+      "min": 2122.32,
+      "max": 2827.35,
+      "spread_pct": 29.5,
+      "values": [
+        2122.32,
+        2827.35,
+        2424,
+        2387.62,
+        2283.3
+      ]
+    },
+    "B[n_claims=1000].naft_side.analyze_impact_ms": {
+      "median": 2432.89,
+      "min": 2220.81,
+      "max": 2515.96,
+      "spread_pct": 12.1,
+      "values": [
+        2515.96,
+        2220.81,
+        2396.35,
+        2432.89,
+        2492.48
+      ]
+    },
+    "B[n_claims=1000].selective.event_processing_ms": {
+      "median": 68.65,
+      "min": 56.15,
+      "max": 83.92,
+      "spread_pct": 40.5,
+      "values": [
+        68.65,
+        80.3,
+        56.15,
+        58.85,
+        83.92
+      ]
+    },
+    "B[n_claims=1000].selective.successor_import_ms": {
+      "median": 1343.6,
+      "min": 1190.71,
+      "max": 1440.55,
+      "spread_pct": 18.6,
+      "values": [
+        1440.55,
+        1343.6,
+        1374.95,
+        1190.71,
+        1305.57
+      ]
+    },
+    "B[n_claims=1000].full.event_processing_ms": {
+      "median": 281.51,
+      "min": 160.22,
+      "max": 362.53,
+      "spread_pct": 71.9,
+      "values": [
+        356.92,
+        362.53,
+        281.51,
+        200.16,
+        160.22
+      ]
+    },
+    "B[n_claims=1000].full.successor_import_ms": {
+      "median": 1212.44,
+      "min": 1062.46,
+      "max": 1372.09,
+      "spread_pct": 25.5,
+      "values": [
+        1372.09,
+        1062.46,
+        1356.07,
+        1094.58,
+        1212.44
+      ]
+    },
+    "C.http_event_to_suspended_response.median_ms": {
+      "median": 1.2737,
+      "min": 0.9094,
+      "max": 1.3655,
+      "spread_pct": 35.8,
+      "values": [
+        0.9094,
+        1.2737,
+        1.3382,
+        0.9495,
+        1.3655
+      ]
+    },
+    "C.http_event_to_suspended_response.p95_ms": {
+      "median": 1.8695,
+      "min": 1.666,
+      "max": 2.2371,
+      "spread_pct": 30.5,
+      "values": [
+        1.666,
+        1.7703,
+        1.8695,
+        2.2371,
+        2.173
+      ]
+    },
+    "C.http_event_to_suspended_response.max_ms": {
+      "median": 4.316,
+      "min": 3.4056,
+      "max": 16.2179,
+      "spread_pct": 296.9,
+      "values": [
+        3.5945,
+        3.4056,
+        16.2179,
+        4.5686,
+        4.316
+      ]
+    },
+    "C.http_event_to_first_refused_order.median_ms": {
+      "median": 2.1573,
+      "min": 1.4672,
+      "max": 2.306,
+      "spread_pct": 38.9,
+      "values": [
+        1.4672,
+        2.1573,
+        2.2448,
+        1.4821,
+        2.306
+      ]
+    },
+    "C.http_event_to_first_refused_order.p95_ms": {
+      "median": 3.4996,
+      "min": 2.5208,
+      "max": 4.4012,
+      "spread_pct": 53.7,
+      "values": [
+        2.5208,
+        3.4626,
+        3.4996,
+        4.4012,
+        3.9816
+      ]
+    },
+    "C.http_event_to_first_refused_order.max_ms": {
+      "median": 10.8213,
+      "min": 4.2142,
+      "max": 18.3012,
+      "spread_pct": 130.2,
+      "values": [
+        4.2142,
+        8.9647,
+        18.3012,
+        10.8213,
+        13.2065
+      ]
+    },
+    "C.in_process_event_apply.median_ms": {
+      "median": 0.3653,
+      "min": 0.1705,
+      "max": 0.4734,
+      "spread_pct": 82.9,
+      "values": [
+        0.1824,
+        0.3653,
+        0.4734,
+        0.1705,
+        0.424
+      ]
+    },
+    "C.in_process_event_apply.p95_ms": {
+      "median": 0.4716,
+      "min": 0.2866,
+      "max": 0.6409,
+      "spread_pct": 75.1,
+      "values": [
+        0.3218,
+        0.4716,
+        0.6409,
+        0.2866,
+        0.5481
+      ]
+    },
+    "C.in_process_event_apply.max_ms": {
+      "median": 3.031,
+      "min": 2.014,
+      "max": 3.6354,
+      "spread_pct": 53.5,
+      "values": [
+        3.031,
+        3.3845,
+        3.6354,
+        2.014,
+        2.4325
+      ]
+    },
+    "D[requests=200].total_ms": {
+      "median": 158.1,
+      "min": 122.8,
+      "max": 196,
+      "spread_pct": 46.3,
+      "values": [
+        150.7,
+        170.6,
+        158.1,
+        122.8,
+        196
+      ]
+    },
+    "D[requests=200].requests_per_sec": {
+      "median": 1265.2,
+      "min": 1020.3,
+      "max": 1628.5,
+      "spread_pct": 48.1,
+      "values": [
+        1326.8,
+        1172.3,
+        1265.2,
+        1628.5,
+        1020.3
+      ]
+    },
+    "D[requests=1000].total_ms": {
+      "median": 502.8,
+      "min": 404.4,
+      "max": 750.5,
+      "spread_pct": 68.8,
+      "values": [
+        502.8,
+        429.2,
+        404.4,
+        534.2,
+        750.5
+      ]
+    },
+    "D[requests=1000].requests_per_sec": {
+      "median": 1988.8,
+      "min": 1332.5,
+      "max": 2472.7,
+      "spread_pct": 57.3,
+      "values": [
+        1988.8,
+        2329.7,
+        2472.7,
+        1871.9,
+        1332.5
+      ]
+    },
+    "D[requests=5000].total_ms": {
+      "median": 1810.8,
+      "min": 1215.1,
+      "max": 2050,
+      "spread_pct": 46.1,
+      "values": [
+        2036.8,
+        2050,
+        1255.5,
+        1215.1,
+        1810.8
+      ]
+    },
+    "D[requests=5000].requests_per_sec": {
+      "median": 2761.2,
+      "min": 2439,
+      "max": 4115,
+      "spread_pct": 60.7,
+      "values": [
+        2454.9,
+        2439,
+        3982.4,
+        4115,
+        2761.2
+      ]
+    }
+  },
+  "counts_varying_between_runs": [],
+  "counts_note": "Counts that differ between runs come from HTTP arrival order under concurrency (D) and are expected; deterministic scenarios (A, B, C counts) must not vary.",
+  "limitations": [
+    "Single process and single machine; no GC control; no confidence intervals beyond percentiles of one run.",
+    "Memory journal unless stated; the file journal fsyncs every command.",
+    "Synthetic assets with small payloads; real evidence packages, networks and storage are slower.",
+    "Not a production throughput, latency, cost or capacity claim."
+  ]
+}

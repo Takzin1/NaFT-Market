@@ -1,0 +1,548 @@
+{
+  "schema": "nftm-p81-benchmarks/1",
+  "mode": "full",
+  "generated_at": "2026-11-30T05:57:38.811Z",
+  "environment": {
+    "node": "v22.23.4",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "logical_cpus": 4,
+    "total_memory_gb": 15.7
+  },
+  "data": "Synthetic only. A/C/D use generated receipts in the published naft-edition-bridge-receipt/1 schema; B uses bundles exported by NaFT Core scripts/export-market-evidence.mjs.",
+  "A": [
+    {
+      "n_assets": 100,
+      "n_orders": 300,
+      "journal": "memory",
+      "phases": [
+        {
+          "phase": "import receipts + register assets",
+          "operations": 100,
+          "total_ms": 52.67
+        },
+        {
+          "phase": "sell orders (one per asset)",
+          "operations": 100,
+          "total_ms": 18.39,
+          "ops_per_sec": 5438.6,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.1337,
+            "p95_ms": 0.3417,
+            "max_ms": 1.3688
+          }
+        },
+        {
+          "phase": "crossing buy orders: match + simulated settlement",
+          "operations": 100,
+          "total_ms": 35.15,
+          "ops_per_sec": 2845.2,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.2332,
+            "p95_ms": 0.67,
+            "max_ms": 5.3545
+          }
+        },
+        {
+          "phase": "non-crossing bids on one book (depth n)",
+          "operations": 100,
+          "total_ms": 14.43,
+          "ops_per_sec": 6932.1,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.1099,
+            "p95_ms": 0.2348,
+            "max_ms": 1.1998
+          }
+        },
+        {
+          "phase": "quotes against the deep book",
+          "operations": 100,
+          "total_ms": 29.48,
+          "ops_per_sec": 3392.4,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.2408,
+            "p95_ms": 0.5046,
+            "max_ms": 1.7997
+          }
+        },
+        {
+          "phase": "cancels of resting bids",
+          "operations": 100,
+          "total_ms": 12.47,
+          "ops_per_sec": 8017,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.1043,
+            "p95_ms": 0.2672,
+            "max_ms": 0.5047
+          }
+        }
+      ],
+      "trades": 100,
+      "invariants_ok": true,
+      "audit_entries": 614,
+      "heap_used_mb": 14.8
+    },
+    {
+      "n_assets": 1000,
+      "n_orders": 3000,
+      "journal": "memory",
+      "phases": [
+        {
+          "phase": "import receipts + register assets",
+          "operations": 1000,
+          "total_ms": 260.79
+        },
+        {
+          "phase": "sell orders (one per asset)",
+          "operations": 1000,
+          "total_ms": 82.45,
+          "ops_per_sec": 12128.4,
+          "latency": {
+            "n": 1000,
+            "median_ms": 0.0573,
+            "p95_ms": 0.1261,
+            "max_ms": 3.0876
+          }
+        },
+        {
+          "phase": "crossing buy orders: match + simulated settlement",
+          "operations": 1000,
+          "total_ms": 198.78,
+          "ops_per_sec": 5030.7,
+          "latency": {
+            "n": 1000,
+            "median_ms": 0.1684,
+            "p95_ms": 0.3067,
+            "max_ms": 7.2043
+          }
+        },
+        {
+          "phase": "non-crossing bids on one book (depth n)",
+          "operations": 1000,
+          "total_ms": 66.77,
+          "ops_per_sec": 14977.7,
+          "latency": {
+            "n": 1000,
+            "median_ms": 0.0504,
+            "p95_ms": 0.0927,
+            "max_ms": 4.3522
+          }
+        },
+        {
+          "phase": "quotes against the deep book",
+          "operations": 100,
+          "total_ms": 12.99,
+          "ops_per_sec": 7696.3,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.1071,
+            "p95_ms": 0.1928,
+            "max_ms": 1.362
+          }
+        },
+        {
+          "phase": "cancels of resting bids",
+          "operations": 1000,
+          "total_ms": 55.69,
+          "ops_per_sec": 17956.1,
+          "latency": {
+            "n": 1000,
+            "median_ms": 0.0438,
+            "p95_ms": 0.0768,
+            "max_ms": 3.0488
+          }
+        }
+      ],
+      "trades": 1000,
+      "invariants_ok": true,
+      "audit_entries": 5115,
+      "heap_used_mb": 47.3
+    },
+    {
+      "n_assets": 10000,
+      "n_orders": 30000,
+      "journal": "memory",
+      "phases": [
+        {
+          "phase": "import receipts + register assets",
+          "operations": 10000,
+          "total_ms": 15307.33
+        },
+        {
+          "phase": "sell orders (one per asset)",
+          "operations": 10000,
+          "total_ms": 830.14,
+          "ops_per_sec": 12046.1,
+          "latency": {
+            "n": 10000,
+            "median_ms": 0.0597,
+            "p95_ms": 0.1481,
+            "max_ms": 7.3757
+          }
+        },
+        {
+          "phase": "crossing buy orders: match + simulated settlement",
+          "operations": 10000,
+          "total_ms": 1325.4,
+          "ops_per_sec": 7544.9,
+          "latency": {
+            "n": 10000,
+            "median_ms": 0.1001,
+            "p95_ms": 0.1962,
+            "max_ms": 8.309
+          }
+        },
+        {
+          "phase": "non-crossing bids on one book (depth n)",
+          "operations": 10000,
+          "total_ms": 1047.5,
+          "ops_per_sec": 9546.5,
+          "latency": {
+            "n": 10000,
+            "median_ms": 0.0803,
+            "p95_ms": 0.1499,
+            "max_ms": 68.1714
+          }
+        },
+        {
+          "phase": "quotes against the deep book",
+          "operations": 100,
+          "total_ms": 68.84,
+          "ops_per_sec": 1452.6,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.5499,
+            "p95_ms": 1.2838,
+            "max_ms": 4.2799
+          }
+        },
+        {
+          "phase": "cancels of resting bids",
+          "operations": 10000,
+          "total_ms": 1355.72,
+          "ops_per_sec": 7376.2,
+          "latency": {
+            "n": 10000,
+            "median_ms": 0.0851,
+            "p95_ms": 0.3863,
+            "max_ms": 3.8138
+          }
+        }
+      ],
+      "trades": 10000,
+      "invariants_ok": true,
+      "audit_entries": 50133,
+      "heap_used_mb": 243.3
+    },
+    {
+      "n_assets": 100,
+      "n_orders": 300,
+      "journal": "file",
+      "phases": [
+        {
+          "phase": "import receipts + register assets",
+          "operations": 100,
+          "total_ms": 79.28
+        },
+        {
+          "phase": "sell orders (one per asset)",
+          "operations": 100,
+          "total_ms": 42.85,
+          "ops_per_sec": 2333.7,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.3603,
+            "p95_ms": 0.6768,
+            "max_ms": 3.0926
+          }
+        },
+        {
+          "phase": "crossing buy orders: match + simulated settlement",
+          "operations": 100,
+          "total_ms": 54.59,
+          "ops_per_sec": 1832,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.4841,
+            "p95_ms": 0.8514,
+            "max_ms": 3.1891
+          }
+        },
+        {
+          "phase": "non-crossing bids on one book (depth n)",
+          "operations": 100,
+          "total_ms": 48.46,
+          "ops_per_sec": 2063.3,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.3565,
+            "p95_ms": 1.0631,
+            "max_ms": 3.2601
+          }
+        },
+        {
+          "phase": "quotes against the deep book",
+          "operations": 100,
+          "total_ms": 53.59,
+          "ops_per_sec": 1865.9,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.4918,
+            "p95_ms": 0.8797,
+            "max_ms": 2.0358
+          }
+        },
+        {
+          "phase": "cancels of resting bids",
+          "operations": 100,
+          "total_ms": 36.4,
+          "ops_per_sec": 2747.4,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.3314,
+            "p95_ms": 0.5993,
+            "max_ms": 0.7642
+          }
+        }
+      ],
+      "trades": 100,
+      "invariants_ok": true,
+      "audit_entries": 614,
+      "heap_used_mb": 244.1
+    },
+    {
+      "n_assets": 1000,
+      "n_orders": 3000,
+      "journal": "file",
+      "phases": [
+        {
+          "phase": "import receipts + register assets",
+          "operations": 1000,
+          "total_ms": 853.95
+        },
+        {
+          "phase": "sell orders (one per asset)",
+          "operations": 1000,
+          "total_ms": 469.6,
+          "ops_per_sec": 2129.5,
+          "latency": {
+            "n": 1000,
+            "median_ms": 0.4274,
+            "p95_ms": 0.7249,
+            "max_ms": 5.5484
+          }
+        },
+        {
+          "phase": "crossing buy orders: match + simulated settlement",
+          "operations": 1000,
+          "total_ms": 667.1,
+          "ops_per_sec": 1499,
+          "latency": {
+            "n": 1000,
+            "median_ms": 0.6065,
+            "p95_ms": 0.925,
+            "max_ms": 7.4708
+          }
+        },
+        {
+          "phase": "non-crossing bids on one book (depth n)",
+          "operations": 1000,
+          "total_ms": 431.57,
+          "ops_per_sec": 2317.1,
+          "latency": {
+            "n": 1000,
+            "median_ms": 0.3877,
+            "p95_ms": 0.7231,
+            "max_ms": 3.9828
+          }
+        },
+        {
+          "phase": "quotes against the deep book",
+          "operations": 100,
+          "total_ms": 53.27,
+          "ops_per_sec": 1877.4,
+          "latency": {
+            "n": 100,
+            "median_ms": 0.4962,
+            "p95_ms": 0.7699,
+            "max_ms": 1.0947
+          }
+        },
+        {
+          "phase": "cancels of resting bids",
+          "operations": 1000,
+          "total_ms": 384.83,
+          "ops_per_sec": 2598.5,
+          "latency": {
+            "n": 1000,
+            "median_ms": 0.2954,
+            "p95_ms": 0.5635,
+            "max_ms": 32.8634
+          }
+        }
+      ],
+      "trades": 1000,
+      "invariants_ok": true,
+      "audit_entries": 5115,
+      "heap_used_mb": 265
+    }
+  ],
+  "B": [
+    {
+      "n_claims": 100,
+      "naft_export_ms": 1330,
+      "naft_side": {
+        "claims": 100,
+        "runs": 5,
+        "statistic": "median",
+        "full_recompile_old_and_new_ms": 242.55,
+        "analyze_impact_ms": 288.7,
+        "requires_reverification": 50,
+        "previous_package_stale": 100,
+        "note": "NaFT legacy analyzeImpact also recompiles every baseline; see NaFT docs/evidence-intelligence-measurements-ja.md for the node-level engine."
+      },
+      "selective": {
+        "mode": "SELECTIVE",
+        "event_processing_ms": 10.57,
+        "suspended_assets": 100,
+        "human_reviews_required": 50,
+        "successor_import_ms": 128.21,
+        "auto_resumed_after_successor_import": 50,
+        "still_open_requests": 50,
+        "open_requests_with_unmet_preconditions": 25
+      },
+      "full": {
+        "mode": "FULL",
+        "event_processing_ms": 3.59,
+        "suspended_assets": 100,
+        "human_reviews_required": 100,
+        "successor_import_ms": 124.49,
+        "auto_resumed_after_successor_import": 0,
+        "still_open_requests": 100,
+        "open_requests_with_unmet_preconditions": 25
+      },
+      "classification": {
+        "PROVENANCE_ONLY": 50,
+        "SEMANTIC_CHANGE": 50
+      }
+    },
+    {
+      "n_claims": 1000,
+      "naft_export_ms": 9478.3,
+      "naft_side": {
+        "claims": 1000,
+        "runs": 3,
+        "statistic": "median",
+        "full_recompile_old_and_new_ms": 2636.48,
+        "analyze_impact_ms": 2485.42,
+        "requires_reverification": 500,
+        "previous_package_stale": 1000,
+        "note": "NaFT legacy analyzeImpact also recompiles every baseline; see NaFT docs/evidence-intelligence-measurements-ja.md for the node-level engine."
+      },
+      "selective": {
+        "mode": "SELECTIVE",
+        "event_processing_ms": 75.3,
+        "suspended_assets": 1000,
+        "human_reviews_required": 500,
+        "successor_import_ms": 1386.56,
+        "auto_resumed_after_successor_import": 500,
+        "still_open_requests": 500,
+        "open_requests_with_unmet_preconditions": 250
+      },
+      "full": {
+        "mode": "FULL",
+        "event_processing_ms": 182.96,
+        "suspended_assets": 1000,
+        "human_reviews_required": 1000,
+        "successor_import_ms": 1174.49,
+        "auto_resumed_after_successor_import": 0,
+        "still_open_requests": 1000,
+        "open_requests_with_unmet_preconditions": 250
+      },
+      "classification": {
+        "PROVENANCE_ONLY": 500,
+        "SEMANTIC_CHANGE": 500
+      }
+    }
+  ],
+  "C": {
+    "n_assets": 1000,
+    "resting_orders": 1000,
+    "events": 100,
+    "http_event_to_suspended_response": {
+      "n": 100,
+      "median_ms": 0.9948,
+      "p95_ms": 3.2605,
+      "max_ms": 3.8982
+    },
+    "http_event_to_first_refused_order": {
+      "n": 100,
+      "median_ms": 1.6235,
+      "p95_ms": 4.1139,
+      "max_ms": 7.9239
+    },
+    "in_process_event_apply": {
+      "n": 100,
+      "median_ms": 0.1879,
+      "p95_ms": 0.3545,
+      "max_ms": 2.4082
+    },
+    "note": "Each event revokes one claim among n_assets; time includes HMAC verification, impact resolution, order cancellation, reservation release, audit and journal (memory)."
+  },
+  "D": [
+    {
+      "requests": 200,
+      "concurrent": true,
+      "accepted": 139,
+      "refused": 61,
+      "trades": 61,
+      "total_ms": 140.3,
+      "requests_per_sec": 1426,
+      "ledger_balanced": true,
+      "supply_conserved": true,
+      "audit_chain": "VALID",
+      "negative_balances": 0,
+      "note": "Commands are serialised inside one Node.js process; concurrency here is many simultaneous HTTP connections, not parallel writers."
+    },
+    {
+      "requests": 1000,
+      "concurrent": true,
+      "accepted": 650,
+      "refused": 350,
+      "trades": 176,
+      "total_ms": 449.2,
+      "requests_per_sec": 2226.3,
+      "ledger_balanced": true,
+      "supply_conserved": true,
+      "audit_chain": "VALID",
+      "negative_balances": 0,
+      "note": "Commands are serialised inside one Node.js process; concurrency here is many simultaneous HTTP connections, not parallel writers."
+    },
+    {
+      "requests": 5000,
+      "concurrent": true,
+      "accepted": 3114,
+      "refused": 1886,
+      "trades": 387,
+      "total_ms": 1592.3,
+      "requests_per_sec": 3140.1,
+      "ledger_balanced": true,
+      "supply_conserved": true,
+      "audit_chain": "VALID",
+      "negative_balances": 0,
+      "note": "Commands are serialised inside one Node.js process; concurrency here is many simultaneous HTTP connections, not parallel writers."
+    }
+  ],
+  "limitations": [
+    "Single process and single machine; no GC control; no confidence intervals beyond percentiles of one run.",
+    "Memory journal unless stated; the file journal fsyncs every command.",
+    "Synthetic assets with small payloads; real evidence packages, networks and storage are slower.",
+    "Not a production throughput, latency, cost or capacity claim."
+  ]
+}

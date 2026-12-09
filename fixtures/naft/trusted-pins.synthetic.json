@@ -1,0 +1,94 @@
+{
+  "schema": "nftm-trusted-evidence-pins/1",
+  "source_repository": "Takzin1/NaFT",
+  "source_commit": "28c5edcb9b249eb37ac0351dbcaaea22a5259f0b",
+  "bundle_sha256": "678910285d86290886fb647ec9ae49b91ca1d107f30e71de7e7164167a1cbf91",
+  "note": "Produced by the same export run. A reviewer must confirm these values through an independent channel before trusting them.",
+  "packages": [
+    {
+      "package_hash": "c74b5e966cb95316627b2435e89c2500dcd83a5daafe067aa9275073b068e0f2",
+      "claim_id": "NFTM-CLM-0001",
+      "methodology_key": "NAFT-SYNTHETIC@1"
+    },
+    {
+      "package_hash": "5f18bcbded9302efb86f94e10f784b053dd67d927ddd595c9569d017c5fd2d9d",
+      "claim_id": "NFTM-CLM-0002",
+      "methodology_key": "NAFT-SYNTHETIC@1"
+    },
+    {
+      "package_hash": "5b3214afbbed65336cf077b2cc73aa5f4ec4b850ecc0f4e289904d952f75438c",
+      "claim_id": "NFTM-CLM-0003",
+      "methodology_key": "NAFT-SYNTHETIC@1"
+    },
+    {
+      "package_hash": "8225dcc4d405409199b0623feb4b87ff0613f6f7e2bb8963c8e29cb67260a316",
+      "claim_id": "NFTM-CLM-0004",
+      "methodology_key": "NAFT-SYNTHETIC@1"
+    },
+    {
+      "package_hash": "f5133aec6f77e95e6c9b55cb7ba869fbf59090ba85b716ca0b2e2767c2d9b880",
+      "claim_id": "NFTM-CLM-0005",
+      "methodology_key": "NAFT-SYNTHETIC@1"
+    },
+    {
+      "package_hash": "259a27f49a9033b1e4ab654002c149c95af5d817843ac84c402e9b319ff8c5fa",
+      "claim_id": "NFTM-CLM-0006",
+      "methodology_key": "NAFT-SYNTHETIC@1"
+    },
+    {
+      "package_hash": "f6f0f0db841db7af048a14313c6a2b92a28d3af4f23f2c95a7e038b467739dda",
+      "claim_id": "NFTM-CLM-0007",
+      "methodology_key": "NAFT-SYNTHETIC@1"
+    },
+    {
+      "package_hash": "b4d2f3ebd675b8c1f630fb823894c1c52f7ffb8bb04aa6ac400983924cf0f414",
+      "claim_id": "NFTM-CLM-0008",
+      "methodology_key": "NAFT-SYNTHETIC@1"
+    },
+    {
+      "package_hash": "8e7e42f1699fe9c693543518a3699f35f85cf0060bb486c6e2adea068fd25989",
+      "claim_id": "NFTM-CLM-0001",
+      "methodology_key": "NAFT-SYNTHETIC@2"
+    },
+    {
+      "package_hash": "d01ca29dfcc4597095b967b19ef55a4d698b91e38e6ad6b16afc017156a143ab",
+      "claim_id": "NFTM-CLM-0002",
+      "methodology_key": "NAFT-SYNTHETIC@2"
+    },
+    {
+      "package_hash": "a5f04328ca376e7aebb342fcaae2a1143d21365412b1a4b55c0229553ef864aa",
+      "claim_id": "NFTM-CLM-0003",
+      "methodology_key": "NAFT-SYNTHETIC@2"
+    },
+    {
+      "package_hash": "bd5fa441065ce21b5f6c39e5355df03a4b3b3b75751a721a69758c0e36f90eb7",
+      "claim_id": "NFTM-CLM-0004",
+      "methodology_key": "NAFT-SYNTHETIC@2"
+    },
+    {
+      "package_hash": "f12f940c4550876313277e3eb644c88904dd977267bdc001d73e6a4bf453d130",
+      "claim_id": "NFTM-CLM-0005",
+      "methodology_key": "NAFT-SYNTHETIC@2"
+    },
+    {
+      "package_hash": "bc54981ed5cbf9a0d39276b3ff71782be0b231c785945fdebe6db34e92626ee2",
+      "claim_id": "NFTM-CLM-0006",
+      "methodology_key": "NAFT-SYNTHETIC@2"
+    },
+    {
+      "package_hash": "5da5546cde5cd00d52e84ba64a7b1f5e7c57686df8693934e3f9f3043328d452",
+      "claim_id": "NFTM-CLM-0007",
+      "methodology_key": "NAFT-SYNTHETIC@2"
+    },
+    {
+      "package_hash": "ddcec7744d8193de4ecb8148c37ad7247c0653384477ec9c6ed6dc45c52a5bca",
+      "claim_id": "NFTM-CLM-0008",
+      "methodology_key": "NAFT-SYNTHETIC@2"
+    },
+    {
+      "package_hash": "ee2f9434bb8103a91d2ca724bb2db2939ca9014743e4fc72bee52ad078375eaf",
+      "claim_id": "NFTM-CLM-0001",
+      "methodology_key": "NAFT-SYNTHETIC@1"
+    }
+  ]
+}

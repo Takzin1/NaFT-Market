@@ -1,0 +1,44 @@
+{
+  "spec": "ContinuumMarket",
+  "tla2tools": {
+    "version": "1.8.0",
+    "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+    "sha256": "28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b"
+  },
+  "constants": {"Price": 2, "Share": 1},
+  "configs": {
+    "two-assets": {"Assets": ["a1", "a2"], "LotsPerAsset": 1, "MaxVer": 1, "symmetry": true, "note": "Cross-asset effects: an event on one asset next to an unrelated asset."},
+    "two-lots": {"Assets": ["a1"], "LotsPerAsset": 2, "MaxVer": 2, "note": "Two lots of one asset, two evidence versions (late, repeated and reordered events)."},
+    "one-lot": {"Assets": ["a1"], "LotsPerAsset": 1, "MaxVer": 2, "note": "Smallest configuration with two versions; used for liveness, authorization and most mutants."},
+    "deep": {"Assets": ["a1", "a2"], "LotsPerAsset": 1, "MaxVer": 2, "symmetry": true, "note": "Two assets and two versions each. Takes minutes; run by the manual workflow."}
+  },
+  "safety_invariants": ["TypeOK", "CashConserved", "UnitsConserved", "LedgerMatchesRecords", "NoDoubleSale", "NoDoubleSettlement", "NoDoubleDistribution", "LiveOrdersCurrent", "ScheduledPayoutsCurrent", "FrozenNotPayable", "ListableOnAppliedVersion", "UnaffectedAssetListable"],
+  "safety_properties": ["MatchOnCurrentBasis", "NoPayoutWhileFrozen", "FinalRecordsImmutable", "SettleOnCurrentBasis", "ResumeOnReviewedVersion"],
+  "liveness_properties": ["SuspensionEnds", "EligibleAssetResumes", "FreezeEnds"],
+  "checks": [
+    {"name": "safety-two-assets", "tier": "quick", "config": "two-assets", "mode": "safety", "expect": "PASS"},
+    {"name": "safety-two-lots", "tier": "quick", "config": "two-lots", "mode": "safety", "expect": "PASS"},
+    {"name": "authorization", "tier": "quick", "config": "one-lot", "mode": "authz", "expect": "PASS"},
+    {"name": "liveness", "tier": "quick", "config": "one-lot", "mode": "liveness", "expect": "PASS"},
+    {"name": "safety-deep", "tier": "deep", "config": "deep", "mode": "safety", "expect": "PASS"},
+
+    {"name": "mutant-share-not-deducted", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["SHARE_NOT_DEDUCTED"], "target": "CashConserved", "expect": "VIOLATED", "property_no": 1},
+    {"name": "mutant-relist-without-reserve", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["RELIST_WITHOUT_RESERVE"], "target": "UnitsConserved", "expect": "VIOLATED", "property_no": 2},
+    {"name": "mutant-no-match-status-check", "tier": "quick", "config": "two-lots", "mode": "target", "bugs": ["NO_MATCH_STATUS_CHECK"], "target": "NoDoubleSale", "expect": "VIOLATED", "property_no": 3, "note": "Needs two lots: with one lot the buyer cannot pay a second time, so the budget hides the missing status check."},
+    {"name": "mutant-retry-settled", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["RETRY_SETTLED"], "target": "NoDoubleSettlement", "expect": "VIOLATED", "property_no": 4},
+    {"name": "mutant-reschedule-in-flight", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["RESCHEDULE_IN_FLIGHT"], "target": "NoDoubleDistribution", "expect": "VIOLATED", "property_no": 5},
+    {"name": "mutant-no-quote-fence", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["NO_QUOTE_FENCE"], "target": "MatchOnCurrentBasis", "expect": "VIOLATED", "property_no": 6},
+    {"name": "mutant-no-cancel-on-suspend", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["NO_CANCEL_ON_SUSPEND"], "target": "MatchOnCurrentBasis", "expect": "VIOLATED", "property_no": 6},
+    {"name": "mutant-no-payout-hold", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["NO_PAYOUT_HOLD"], "target": "NoPayoutWhileFrozen", "expect": "PASS", "property_no": 7, "note": "One of three layers removed; the execution check still holds the payout."},
+    {"name": "mutant-no-payout-hold-no-exec-check", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["NO_PAYOUT_HOLD", "NO_EXEC_CHECK"], "target": "NoPayoutWhileFrozen", "expect": "PASS", "property_no": 7, "note": "Two of three layers removed; the payout epoch fence still holds the payout."},
+    {"name": "mutant-no-payout-layers", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["NO_PAYOUT_HOLD", "NO_EXEC_CHECK", "NO_PAYOUT_FENCE"], "target": "NoPayoutWhileFrozen", "expect": "VIOLATED", "property_no": 7},
+    {"name": "mutant-no-payout-hold-impl-invariant", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["NO_PAYOUT_HOLD"], "target": "ScheduledPayoutsCurrent", "expect": "VIOLATED", "property_no": 7, "note": "The implementation invariant SCHEDULED_PAYOUT_STALE_EPOCH reports the missing hold even when no payment is made."},
+    {"name": "mutant-unwind-settled", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["UNWIND_SETTLED"], "target": "FinalRecordsImmutable", "expect": "VIOLATED", "property_no": 8},
+    {"name": "mutant-no-settle-fence", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["NO_SETTLE_FENCE"], "target": "SettleOnCurrentBasis", "expect": "VIOLATED", "property_no": 9, "note": "Needs the model's split of match and first attempt; in the code they are one transaction."},
+    {"name": "mutant-no-decision-fence", "tier": "quick", "config": "one-lot", "mode": "target", "bugs": ["NO_DECISION_FENCE"], "target": "ResumeOnReviewedVersion", "expect": "VIOLATED", "property_no": 9},
+    {"name": "mutant-no-rbac", "tier": "quick", "config": "one-lot", "mode": "authz", "bugs": ["NO_RBAC"], "target": "Authorized", "expect": "VIOLATED", "property_no": 10},
+    {"name": "mutant-global-halt", "tier": "quick", "config": "two-assets", "mode": "target", "bugs": ["GLOBAL_HALT"], "target": "UnaffectedAssetListable", "expect": "VIOLATED", "property_no": "L-unrelated"},
+    {"name": "mutant-no-unfreeze", "tier": "quick", "config": "one-lot", "mode": "liveness-target", "bugs": ["NO_UNFREEZE"], "target": "FreezeEnds", "expect": "VIOLATED", "property_no": "L-freeze"},
+    {"name": "mutant-no-decision-fence-liveness", "tier": "quick", "config": "one-lot", "mode": "liveness-target", "bugs": ["NO_DECISION_FENCE"], "target": "EligibleAssetResumes", "expect": "VIOLATED", "property_no": "L-resume"}
+  ]
+}
