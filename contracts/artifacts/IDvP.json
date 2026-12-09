@@ -1,0 +1,53 @@
+{
+ "contract": "IDvP",
+ "source": "test-fixtures/ReentrantBuyer.sol",
+ "test_fixture": true,
+ "abi": [
+  {
+   "inputs": [
+    {
+     "internalType": "bytes32",
+     "name": "id",
+     "type": "bytes32"
+    }
+   ],
+   "name": "fundPayment",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "bytes32",
+     "name": "id",
+     "type": "bytes32"
+    }
+   ],
+   "name": "refund",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "bytes32",
+     "name": "id",
+     "type": "bytes32"
+    }
+   ],
+   "name": "settle",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  }
+ ],
+ "bytecode": "0x",
+ "deployedBytecode": "0x",
+ "methodIdentifiers": {
+  "fundPayment(bytes32)": "1689e16b",
+  "refund(bytes32)": "7249fbb6",
+  "settle(bytes32)": "987757dd"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "compiler": "solc-js 0.8.39+commit.ce47f2c8.Emscripten.clang",
+ "evm_version": "prague",
+ "optimizer_runs": 200,
+ "openzeppelin_contracts": "5.6.1",
+ "sources": {
+  "src/DvPSettlement.sol": "2ccfbb3f2db89b82e90584833e18ff2eee416a16e27097ccd26b3a6586cb8833",
+  "src/MockCarbonAsset.sol": "91a5b42a7c5383b3b363c151b7ba99f7c0b7b99c53d6499914593ab9c6aa8505",
+  "src/MockSettlementToken.sol": "aea499834e51e6f959587a17d85339dcc9195e7722aea8bd602c6dd5a296f5c0",
+  "src/SettlementEscrow.sol": "963fb183520b95672111cd961f8b83d845232fa52e516d3c99279bc54243a82c",
+  "test-fixtures/ReentrantBuyer.sol": "e125f38f6799793dde4667f2daf35f687574267be7be79d75f6e13c869d564d1"
+ },
+ "boundary": "Research mocks compiled for an in-process EVM. Not audited. Not deployed anywhere."
+}

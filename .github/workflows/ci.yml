@@ -54,6 +54,51 @@ jobs:
         run: node tests/e2e/reviewer-demo.e2e.mjs
       - name: Browser E2E of institutional trading and compliance
         run: node tests/e2e/institutional-web.e2e.mjs
+  contracts:
+    # Research mock contracts (DvP method D) on an in-process EVM inside the test process. No network, no keys, no deployment.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Install the pinned contract toolchain (solc-js, OpenZeppelin, ethereumjs)
+        run: npm ci
+      - name: Committed artifacts match a fresh compile (any compiler warning fails)
+        run: npm run check-build
+      - name: Contract, model-based fuzz, market-listener and lint-rule tests
+        run: npm test
+      - name: Repository rules for src/ (pragma, forbidden constructs, mock labels, reentrancy guards, no key files)
+        run: npm run lint
+  contracts-slither:
+    # Static analysis. Every result must be triaged as accepted in contracts/slither-triage.json. This is not an external audit.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install Slither in a virtual environment (versions named in slither-triage.json)
+        run: python3 -m venv "$RUNNER_TEMP/slither" && "$RUNNER_TEMP/slither/bin/pip" install --quiet slither-analyzer==0.11.3 crytic-compile==0.3.11
+      - name: Install the pinned contract toolchain
+        run: npm ci
+        working-directory: contracts
+      - name: Slither on src/ with the pinned solc-js; fails on any untriaged or regressed result
+        run: npm run slither
+        working-directory: contracts
+        env:
+          SLITHER: ${{ runner.temp }}/slither/bin/slither
   research-gates:
     # Correctness gates of the P84 experiments in quick mode. No timing thresholds: timings vary by machine.
     runs-on: ubuntu-latest
