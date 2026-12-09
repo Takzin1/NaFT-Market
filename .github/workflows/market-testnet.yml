@@ -1,0 +1,22 @@
+name: Market testnet
+on:
+  push:
+    paths: ['market-testnet/**', 'ieee/scripts/ieee-tokenization-research-preview.mjs', 'ieee/fixtures/ieee-tokenization-synthetic-v1.json', '.github/workflows/market-testnet.yml']
+  pull_request:
+    paths: ['market-testnet/**', 'ieee/scripts/ieee-tokenization-research-preview.mjs', 'ieee/fixtures/ieee-tokenization-synthetic-v1.json', '.github/workflows/market-testnet.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test market-testnet/test/prepare.test.mjs
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.3.1
+      - run: forge test -vv
+        working-directory: market-testnet
