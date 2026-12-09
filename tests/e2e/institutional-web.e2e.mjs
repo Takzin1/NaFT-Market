@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {chromium} from 'playwright';
+import {createRequire} from 'node:module';
 import {randomBytes} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {MarketService} from '../../packages/market-core/market-service.mjs';
@@ -8,6 +8,11 @@ import {createMarketApp} from '../../apps/market-api/server.mjs';
 import {TENANTS, actorOf, seedInstitutionalSandbox, seedSandbox, loadNaftFixtures} from '../../apps/market-api/sandbox-config.mjs';
 
 import {BASE_POLICY} from '../../packages/participant-trust-engine/policy.mjs';
+
+// Same resolution as the other browser suites: a globally installed Playwright (NODE_PATH) is found by require, not by an ESM bare import.
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({chromium} = require('playwright')); } catch { console.log('E2E SKIPPED: playwright is not installed'); process.exit(2); }
 
 const market = new MarketService({tenants: TENANTS, journal: new MemoryJournal(), config: {institutional: true}});
 await seedInstitutionalSandbox(market, {approvalCounts: {'T-FOOD': 1}});

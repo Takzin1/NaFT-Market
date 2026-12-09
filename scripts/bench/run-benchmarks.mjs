@@ -89,6 +89,9 @@ function naftBundle(n) {
   const exportMs = ms(t0);
   const bundle = readBundle(JSON.parse(readFileSync(out, 'utf8'))), pinList = readPinsFile(JSON.parse(readFileSync(pins, 'utf8')));
   rmSync(dir, {recursive: true, force: true});
+  // The sandbox seeds pins from fixtures exported at one NaFT commit. A pin is bound to its source commit, so an export
+  // from any other commit is refused by PIN_EVIDENCE (PIN_CONFLICT). Name the cause instead of failing deep inside.
+  if (bundle.source_commit !== fixtures.bundle.source_commit) throw new Error('BENCHMARK_B_NAFT_COMMIT_MISMATCH: ' + NAFT + ' is at ' + bundle.source_commit + '; the fixtures are pinned to ' + fixtures.bundle.source_commit + '. Pass --naft <checkout at that commit> (git worktree add --detach <dir> ' + fixtures.bundle.source_commit + ').');
   return {bundle, pins: pinList, export_ms: exportMs};
 }
 function naftSideTiming(n) {
