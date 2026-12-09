@@ -1,0 +1,69 @@
+{
+  "schema": "naft-valuation-formulas/1",
+  "version": "1.0.0",
+  "status": "RESEARCH_SCENARIO_ONLY",
+  "rounding": "HALF_AWAY_FROM_ZERO_AT_OUTPUT_ONLY",
+  "units": {
+    "quantity": "micro_tCO2e",
+    "price": "JPY/tCO2e",
+    "probability": "bps",
+    "fee": "bps",
+    "cost": "JPY",
+    "output": "JPY"
+  },
+  "formulas": [
+    {
+      "id": "GROSS",
+      "expression": "Q * P / 1000000",
+      "meaning": "potential gross sale amount",
+      "source": "NAFT_RESEARCH_ASSUMPTION"
+    },
+    {
+      "id": "EXPECTED_NET",
+      "expression": "Q * P * p * (10000 - f) / 100000000000000 - C",
+      "meaning": "expected net revenue; C is expected unconditional total cost",
+      "source": "NAFT_RESEARCH_ASSUMPTION"
+    },
+    {
+      "id": "BREAK_EVEN",
+      "expression": "ceil(C * 100000000000000 / (Q * p * (10000 - f)))",
+      "meaning": "minimum integer JPY per tonne for nonnegative exact expected net; undefined when denominator zero",
+      "source": "NAFT_RESEARCH_ASSUMPTION"
+    }
+  ],
+  "methodology_routes": [
+    {
+      "id": "NAFT-SYNTHETIC@1",
+      "quantity_kind": "RESEARCH_ESTIMATE",
+      "status": "SCENARIO_ONLY"
+    },
+    {
+      "id": "AG-005",
+      "status": "OFFICIAL_FORMULA_NOT_IMPLEMENTED_HERE",
+      "source": "MAFF_SIMULATOR"
+    },
+    {
+      "id": "AG-004",
+      "status": "UNSUPPORTED",
+      "source": "MAFF_SIMULATOR"
+    }
+  ],
+  "sources": [
+    {
+      "id": "MAFF_SIMULATOR",
+      "url": "https://www.maff.go.jp/j/kanbo/kankyo/seisaku/climate/jcredit/241226.html",
+      "role": "methodology-specific quantity calculation reference; not imported",
+      "redistribution": "NOT_REVIEWED"
+    },
+    {
+      "id": "JPX_DAILY",
+      "url": "https://www.jpx.co.jp/equities/carbon-credit/daily/index.html",
+      "role": "price observation reference; external dissemination requires applicable agreement",
+      "redistribution": "DO_NOT_MIRROR_WITHOUT_RIGHTS"
+    },
+    {
+      "id": "NAFT_RESEARCH_ASSUMPTION",
+      "role": "explicit hypothetical valuation model; not a registry rule"
+    }
+  ]
+}

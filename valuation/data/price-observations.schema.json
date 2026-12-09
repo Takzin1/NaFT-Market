@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local licensed carbon price observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_url",
+    "as_of",
+    "market",
+    "category",
+    "currency",
+    "unit",
+    "price_jpy_per_t",
+    "observation_kind",
+    "redistribution_permission",
+    "source_sha256"
+  ],
+  "properties": {
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "market": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "currency": {
+      "const": "JPY"
+    },
+    "unit": {
+      "const": "JPY/tCO2e"
+    },
+    "price_jpy_per_t": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,17})$"
+    },
+    "observation_kind": {
+      "enum": [
+        "TRADE",
+        "CLOSING_PRICE",
+        "INDICATIVE_QUOTE"
+      ]
+    },
+    "redistribution_permission": {
+      "enum": [
+        "LOCAL_ONLY",
+        "LICENSED_REDISTRIBUTION"
+      ]
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

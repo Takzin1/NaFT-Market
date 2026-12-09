@@ -1,0 +1,127 @@
+{
+  "schema": "naft-valuation-scenarios/1",
+  "source": "SYNTHETIC_ASSUMPTIONS_NOT_MARKET_OBSERVATIONS",
+  "formula_version": "1.0.0",
+  "cases": [
+    {
+      "id": "base",
+      "input": {
+        "quantity_micro": "100000000",
+        "price_jpy_per_t": "5000",
+        "probability_bps": 9000,
+        "fee_bps": 500,
+        "cost_jpy": "150000"
+      },
+      "expected": {
+        "gross_jpy": "500000",
+        "expected_net_jpy": "277500",
+        "break_even_price_jpy_per_t": "1755"
+      }
+    },
+    {
+      "id": "zero_quantity",
+      "input": {
+        "quantity_micro": "0",
+        "price_jpy_per_t": "5000",
+        "probability_bps": 9000,
+        "fee_bps": 500,
+        "cost_jpy": "150000"
+      },
+      "expected": {
+        "gross_jpy": "0",
+        "expected_net_jpy": "-150000",
+        "break_even_price_jpy_per_t": null
+      }
+    },
+    {
+      "id": "zero_probability",
+      "input": {
+        "quantity_micro": "1000000",
+        "price_jpy_per_t": "1000",
+        "probability_bps": 0,
+        "fee_bps": 0,
+        "cost_jpy": "30"
+      },
+      "expected": {
+        "gross_jpy": "1000",
+        "expected_net_jpy": "-30",
+        "break_even_price_jpy_per_t": null
+      }
+    },
+    {
+      "id": "full_fee",
+      "input": {
+        "quantity_micro": "1000000",
+        "price_jpy_per_t": "1000",
+        "probability_bps": 10000,
+        "fee_bps": 10000,
+        "cost_jpy": "30"
+      },
+      "expected": {
+        "gross_jpy": "1000",
+        "expected_net_jpy": "-30",
+        "break_even_price_jpy_per_t": null
+      }
+    },
+    {
+      "id": "fractional",
+      "input": {
+        "quantity_micro": "1500000",
+        "price_jpy_per_t": "3000",
+        "probability_bps": 10000,
+        "fee_bps": 250,
+        "cost_jpy": "0"
+      },
+      "expected": {
+        "gross_jpy": "4500",
+        "expected_net_jpy": "4388",
+        "break_even_price_jpy_per_t": "0"
+      }
+    },
+    {
+      "id": "negative_half",
+      "input": {
+        "quantity_micro": "500000",
+        "price_jpy_per_t": "1",
+        "probability_bps": 10000,
+        "fee_bps": 0,
+        "cost_jpy": "1"
+      },
+      "expected": {
+        "gross_jpy": "1",
+        "expected_net_jpy": "-1",
+        "break_even_price_jpy_per_t": "2"
+      }
+    },
+    {
+      "id": "free",
+      "input": {
+        "quantity_micro": "1000000",
+        "price_jpy_per_t": "0",
+        "probability_bps": 10000,
+        "fee_bps": 0,
+        "cost_jpy": "0"
+      },
+      "expected": {
+        "gross_jpy": "0",
+        "expected_net_jpy": "0",
+        "break_even_price_jpy_per_t": "0"
+      }
+    },
+    {
+      "id": "large",
+      "input": {
+        "quantity_micro": "1000000000000000000",
+        "price_jpy_per_t": "1000000",
+        "probability_bps": 10000,
+        "fee_bps": 0,
+        "cost_jpy": "0"
+      },
+      "expected": {
+        "gross_jpy": "1000000000000000000",
+        "expected_net_jpy": "1000000000000000000",
+        "break_even_price_jpy_per_t": "0"
+      }
+    }
+  ]
+}

@@ -24,3 +24,7 @@ NaFT の dMRV（証憑・再検証基盤）をバックエンドに、環境価�
 本リポジトリにはライセンスを付与していない（All rights reserved）。
 転記元の2リポジトリ（Takzin1/NaFT、Takzin1/NaFT-IEEE_Climate_Hackathon_Edition）は
 それぞれ MIT ライセンスで公開されている。
+
+## Quantitative Frontier
+
+[valuation/](valuation/README.md) — 研究用の金額換算式・合成シナリオ、独立Python検証、Colab、性能比較。公式認証量・実勢価格ではない。
