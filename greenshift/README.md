@@ -16,6 +16,12 @@ node --test ingestion/test/ingest.test.mjs buyer/test/verify.test.mjs valuation/
 
 The demo imports one synthetic lot into a temporary local SQLite/content-addressed store, reads the generated buyer pack, checks it with the existing BigInt engine and independent Python Fraction oracle, and shows the result of missing evidence, modified bytes and a wrong methodology/formula version. Temporary files are removed. The verification checks data consistency, not truth, legal rights or purchase suitability.
 
+### Interactive judge demo
+```sh
+node greenshift/server.mjs
+```
+Open http://127.0.0.1:8787. Five selectable scenarios run the actual verifier, with exact valuation replay, independent Python checks and English remediation. Download the actual evidence pack and full verification JSON. The interface accepts only fixed synthetic cases; it is a loopback-only local server, not a public deployment. The downloaded pack can be verified independently with `node buyer/cli.mjs /path/to/pack.json`.
+
 ### Architecture
 Synthetic JSON/CSV → validation + deduplication → SHA-256 object storage + SQLite index → existing valuation receipt + buyer pack → offline verification and actionable review guidance.
 
@@ -26,3 +32,6 @@ The older NaFT dMRV core and IEEE research preview are pre-existing foundations,
 The project aims to reduce friction in checking climate-related evidence and make sustainable procurement decisions more transparent. This is a hypothesis; no measured time savings, emissions reduction, field validation or commercial adoption is claimed. The lot and price assumptions are synthetic. The original input-to-pack link is retained in the local ingestion index, not fully portable in the current pack. An independently trusted original digest is required to detect a self-consistent replacement. Registry and market data access require separate permission. No production deployment.
 
 Base: 253bb62247ae6c8570a9e408b2d608dbaae0275e.
+
+### Submission materials
+See [Devpost copy and checklist](SUBMISSION.md). The browser interface is a new demonstration contribution, not a claim that earlier components were built for this hackathon.

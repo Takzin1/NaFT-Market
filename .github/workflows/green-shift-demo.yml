@@ -18,4 +18,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: node greenshift/demo.mjs
-      - run: node --test ingestion/test/ingest.test.mjs buyer/test/verify.test.mjs valuation/test/engine.test.mjs edge/test/worker.test.mjs
+      - run: node --check greenshift/web/app.js
+      - run: node --test greenshift/server.test.mjs ingestion/test/ingest.test.mjs buyer/test/verify.test.mjs valuation/test/engine.test.mjs edge/test/worker.test.mjs
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --prefix "$RUNNER_TEMP/naft-browser" --no-save --ignore-scripts playwright@1.57.0
+      - run: '"$RUNNER_TEMP/naft-browser/node_modules/.bin/playwright" install --with-deps chromium'
+      - run: PLAYWRIGHT_ENTRY="$RUNNER_TEMP/naft-browser/node_modules/playwright/index.mjs" node --test greenshift/browser.test.mjs
