@@ -1,0 +1,35 @@
+name: Buyer verification
+on:
+  push:
+    paths: ['buyer/**','valuation/**','edge/**','.github/workflows/buyer-verification.yml']
+  pull_request:
+    paths: ['buyer/**','valuation/**','edge/**','.github/workflows/buyer-verification.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test buyer/test/verify.test.mjs valuation/test/engine.test.mjs edge/test/worker.test.mjs
+      - run: node buyer/cli.mjs valuation/data/buyer-pack.v1.json --summary
+  local-storage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 edge/scripts/migrate.py --apply-local
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+      - run: python3 buyer/edge-readback.py

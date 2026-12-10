@@ -32,3 +32,7 @@ NaFT の dMRV（証憑・再検証基盤）をバックエンドに、環境価�
 ## Edge Frontier
 
 [edge/](edge/README.md) — Cloudflare Workers/R2/D1 staging migration, content hashes and authenticated valuation API. No remote deployment yet.
+
+## Buyer Verification v1
+
+[buyer/](buyer/README.md) — 合成1ロットのオフライン証憑照合・金額再現・買い手用検証票。公的認証・購入適否は未確認。実資産・本番公開なし。

@@ -1,0 +1,78 @@
+{
+  "schema": "naft-buyer-pack/1",
+  "lot_id": "SYN-BUYER-001",
+  "methodology": "NAFT-SYNTHETIC@1",
+  "formula_version": "1.0.0",
+  "units": {
+    "quantity_micro": "micro_tCO2e",
+    "price_jpy_per_t": "JPY/tCO2e",
+    "probability_bps": "bps",
+    "fee_bps": "bps",
+    "cost_jpy": "JPY"
+  },
+  "price_assumption": {
+    "synthetic": true,
+    "source": "NAFT_RESEARCH_ASSUMPTION",
+    "as_of": "2026-12-10",
+    "value": "3000"
+  },
+  "evidence": [
+    {
+      "ref": "synthetic/lot.json",
+      "sha256": "ed0bf879eff6db1883bc4432521d081930158826671762856b2eb85c1739b69d",
+      "content": "{\"serial\":\"SYN-BUYER-001\",\"denomination_tco2e\":\"1.5\",\"registry_state\":\"MOCK_ISSUED\",\"custody\":\"MOCK_LOCKED\",\"duplicate_claim_flag\":false,\"synthetic\":true}"
+    },
+    {
+      "ref": "synthetic/manifest.json",
+      "sha256": "3e93297d728c658f0cdc59dadb0cae7562d664b49f238c3ae74299c0059c3546",
+      "content": "{\"schema\":\"naft-buyer-source-manifest/1\",\"lot_id\":\"SYN-BUYER-001\",\"methodology\":\"NAFT-SYNTHETIC@1\",\"evidence\":[{\"ref\":\"synthetic/lot.json\",\"sha256\":\"ed0bf879eff6db1883bc4432521d081930158826671762856b2eb85c1739b69d\"}]}"
+    }
+  ],
+  "preview_input": {
+    "schema": "naft-tokenization-preview-input/1",
+    "mode": "SYNTHETIC_REGISTRY",
+    "source_package_hash": "3e93297d728c658f0cdc59dadb0cae7562d664b49f238c3ae74299c0059c3546",
+    "formal_certification": false,
+    "certified_tco2e": null,
+    "registry_id": "NAFT-SYNTHETIC-REGISTRY",
+    "registry_permission": "SIMULATION_ONLY_NOT_LEGAL_CONSENT",
+    "items": [
+      {
+        "serial": "SYN-BUYER-001",
+        "denomination_tco2e": "1.5",
+        "registry_state": "MOCK_ISSUED",
+        "custody": "MOCK_LOCKED",
+        "duplicate_claim_flag": false,
+        "evidence_digest": "ed0bf879eff6db1883bc4432521d081930158826671762856b2eb85c1739b69d"
+      }
+    ],
+    "quote": {
+      "price_per_unit_jpy": "0",
+      "fee_bps": 0
+    }
+  },
+  "valuation_receipt": {
+    "schema": "naft-valuation-receipt/1",
+    "formula_version": "1.0.0",
+    "quantity_kind": "SYNTHETIC_REGISTRY",
+    "source_package_hash": "3e93297d728c658f0cdc59dadb0cae7562d664b49f238c3ae74299c0059c3546",
+    "preview_receipt_hash": "e4a1e6f5ff049bc6758c360b0cad7fd80c2950c5b36e2361be8addde4af0264f",
+    "scenario": {
+      "quantity_micro": "1500000",
+      "price_jpy_per_t": "3000",
+      "probability_bps": 10000,
+      "fee_bps": 250,
+      "cost_jpy": "0"
+    },
+    "result": {
+      "gross_jpy": "4500",
+      "expected_net_jpy": "4388",
+      "break_even_price_jpy_per_t": "0"
+    },
+    "valuation_status": "HYPOTHETICAL_NOT_MARKET_QUOTE",
+    "formal_certification": false,
+    "certified_tco2e": null,
+    "production_mint_authorized": false,
+    "receipt_hash": "4a3f99a3b8aaf7f6ed0f2ef92dde92c049ed43bf15e6efac3b04924975651581"
+  }
+}
