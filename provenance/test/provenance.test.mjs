@@ -129,6 +129,10 @@ test('baseline required, arbitrary digest and forged lineage leave active state 
   assert.throws(() => engine.apply({type: 'REVOCATION', sha256: '0'.repeat(64)}), /EVENT_TARGET_UNKNOWN/);
   const bad = signed({row: 2, lotId: 'SYN-RICE-A', version: 2, predecessor: '1'.repeat(64)});
   assert.throws(() => engine.apply({type: 'CORRECTION', envelope: bad.envelope}, {anchor: bad.anchor}), /CORRECTION_LINEAGE_MISMATCH/);
+  const malformed = bytesOf(methodDescriptor(''));
+  objects.add([[sha(malformed), malformed]]);
+  assert.throws(() => engine.apply({type: 'METHODOLOGY_UPDATE', previous_sha256: a.envelope.manifest.artifacts.methodology,
+    replacement_sha256: sha(malformed)}), /METHODOLOGY_UNSUPPORTED/);
   assert.deepEqual(engine.snapshot(), before);
   const [hash, data] = [...a.objects.entries()][0];
   const copied = objects.read(hash);

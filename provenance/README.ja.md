@@ -33,7 +33,7 @@ node provenance/cli.mjs graph "$scratch/demo/bundle" --anchor "$scratch/demo/dem
 node provenance/benchmark.mjs > benchmark.json
 ```
 
-合成データ32・128・512ロットで各5試行し、全件と差分で全ロットの結果が一致することを毎回確認しました。512ロットでの中央値は、1ロットの訂正で **268.700 → 0.665 ms**、8ロットの失効で **241.544 → 0.131 ms** でした。全件に影響する方法論記述の更新では **3.322 → 2.626 ms** で、規模によっては差分方式のほうが遅くなりました。この更新は再審査への振り分けを測定しており、改訂パックの再発行を含みません。測定区間から初期の全件検証、ファイルI/O、Pythonの起動を外しています。[データ生成条件](fixtures/benchmark.json) · [測定値と環境](benchmark-results.json) · [Google Colab用Notebook](colab.ipynb)
+合成データ32・128・512ロットで各5試行し、全件と差分で全ロットの結果が一致することを毎回確認しました。512ロットでの中央値は、1ロットの訂正で **267.419 → 0.796 ms**、8ロットの失効で **265.036 → 0.105 ms** でした。全件に影響する方法論記述の更新では **2.627 → 2.736 ms** で、全ロットを確認する差分方式がわずかに遅くなりました。この更新は再審査への振り分けを測定しており、改訂パックの再発行を含みません。測定区間から初期の全件検証、ファイルI/O、Pythonの起動を外しています。[データ生成条件](fixtures/benchmark.json) · [測定値と環境](benchmark-results.json) · [Google Colab用Notebook](colab.ipynb)
 
 ## 回帰検証
 

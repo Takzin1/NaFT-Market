@@ -1,6 +1,6 @@
 import {sha} from '../../buyer/src/verify.mjs';
-import {authenticate, ensure, exact, hashValue, HEX} from './manifest.mjs';
-import {methodDescriptor, verifyEvidence} from './evidence.mjs';
+import {authenticate, ensure, exact, HEX} from './manifest.mjs';
+import {validateMethod, verifyEvidence} from './evidence.mjs';
 import {ArtifactDependents, provenanceGraph} from './graph.mjs';
 
 /** Copy-on-admission content store. Existing object bytes cannot change behind cached results. */
@@ -118,7 +118,9 @@ export class ReverificationEngine {
       ensure(this.#methods.has(event.previous_sha256), 'EVENT_TARGET_UNKNOWN');
       ensure(!this.#superseded.has(event.replacement_sha256) && !this.#revoked.has(event.replacement_sha256), 'METHODOLOGY_SUCCESSOR_UNAVAILABLE');
       const old = JSON.parse(this.#objects.read(event.previous_sha256)), next = JSON.parse(this.#objects.read(event.replacement_sha256));
-      ensure(typeof next.revision === 'string' && old.revision !== next.revision && hashValue(next) === hashValue(methodDescriptor(next.revision)), 'METHODOLOGY_UNSUPPORTED');
+      validateMethod(old);
+      validateMethod(next);
+      ensure(old.revision !== next.revision, 'METHODOLOGY_REVISION_UNCHANGED');
       const existing = this.#superseded.get(event.previous_sha256);
       ensure(!existing || existing === event.replacement_sha256, 'METHODOLOGY_SUCCESSOR_CONFLICT');
       if (existing) affected = [];

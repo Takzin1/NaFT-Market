@@ -13,6 +13,11 @@ export const methodDescriptor = (revision = 'synthetic-research-1') => ({
   schema: 'naft-methodology-descriptor/1', methodology: METHODOLOGY, formula_version: VERSION,
   revision, input_kind: 'SYNTHETIC_INPUT', output_kind: 'HYPOTHETICAL_ESTIMATE'
 });
+export function validateMethod(method) {
+  ensure(exact(method, Object.keys(methodDescriptor())) && typeof method.revision === 'string'
+    && /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/.test(method.revision)
+    && isDeepStrictEqual(method, methodDescriptor(method.revision)), 'METHODOLOGY_UNSUPPORTED');
+}
 const parse = bytes => JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
 export const packBytes = normalized => Buffer.from(JSON.stringify(buildPack(normalized), null, 2) + '\n');
 
@@ -58,10 +63,7 @@ export function verifyEvidence(envelope, {anchor, read, python = true}) {
     ensure(Buffer.isBuffer(bytes) && sha(bytes) === hash, 'OBJECT_MISMATCH:' + kind);
     return [kind, bytes];
   }));
-  const method = parse(objects.methodology);
-  ensure(exact(method, Object.keys(methodDescriptor())) && typeof method.revision === 'string'
-    && /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/.test(method.revision)
-    && isDeepStrictEqual(method, methodDescriptor(method.revision)), 'METHODOLOGY_UNSUPPORTED');
+  validateMethod(parse(objects.methodology));
   const input = readInput({raw: objects.raw_csv, source: objects.source, mapping: objects.mapping, repairs: objects.repairs});
   ensure(input.canDistribute, 'SOURCE_RIGHTS_UNCONFIRMED');
   const row = mappedRows(input, true).find(item => item.line === m.row);
