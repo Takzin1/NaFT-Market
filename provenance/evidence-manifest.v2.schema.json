@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NaFT signed Evidence Manifest v2",
+  "type": "object",
+  "properties": {
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "naft-evidence-manifest/2"
+        },
+        "issuer_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$"
+        },
+        "issued_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "lot_id": {
+          "type": "string",
+          "pattern": "^SYN-[A-Z0-9-]{1,72}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "previous_manifest_sha256": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 9007199254740991
+        },
+        "source_kind": {
+          "const": "SYNTHETIC_INPUT"
+        },
+        "price_kind": {
+          "const": "RESEARCH_ASSUMPTION"
+        },
+        "result_kind": {
+          "const": "HYPOTHETICAL_ESTIMATE"
+        },
+        "artifacts": {
+          "type": "object",
+          "properties": {
+            "raw_csv": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "source": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "mapping": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "repairs": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "normalized": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "methodology": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "buyer_pack": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "valuation": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "raw_csv",
+            "source",
+            "mapping",
+            "repairs",
+            "normalized",
+            "methodology",
+            "buyer_pack",
+            "valuation"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema",
+        "issuer_id",
+        "issued_on",
+        "lot_id",
+        "version",
+        "previous_manifest_sha256",
+        "row",
+        "source_kind",
+        "price_kind",
+        "result_kind",
+        "artifacts"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "version": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "previous_manifest_sha256": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "previous_manifest_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "key_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{86}==$"
+        }
+      },
+      "required": [
+        "algorithm",
+        "key_sha256",
+        "value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "manifest",
+    "signature"
+  ],
+  "additionalProperties": false
+}

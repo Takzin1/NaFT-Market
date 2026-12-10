@@ -51,3 +51,9 @@ node ingestion/intake-cli.mjs check /tmp/naft-rice-intake \
 ```
 
 合成例は8行です。異常行を差し替えた後、指定の4行を承認し、再実行しても4件のままであることを確認しました。全手順、訂正と旧版の再検証、40件のテスト、未検証事項を取込READMEに記載しています。[実行手順](ingestion/README.md#evidence-intake-v2--合成の稲作csv)
+
+## Evidence Provenance and Incremental Re-verification
+
+[日本語](provenance/README.ja.md) · [English](provenance/README.md) · [PR監査](provenance/BASELINE_AUDIT.md)
+
+署名付きの Evidence Manifest v2 で合成CSV原本から試算額までを照合し、訂正・失効・方法論の更新が影響する証憑を再検証します。独立Python検証と全件・差分の比較Notebookを収録しています。
