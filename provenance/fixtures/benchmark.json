@@ -1,0 +1,10 @@
+{
+  "schema": "naft-provenance-benchmark-dataset/1",
+  "description": "Synthetic rice lots with hypothetical prices; no observations or external data",
+  "seed": 271828,
+  "sizes": [32, 128, 512],
+  "rows_per_source": 8,
+  "trials": 5,
+  "issued_on": "2026-12-10",
+  "scenarios": ["CORRECTION", "REVOCATION", "METHODOLOGY_UPDATE"]
+}

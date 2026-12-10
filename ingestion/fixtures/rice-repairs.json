@@ -1,0 +1,19 @@
+{
+  "raw_sha256": "656a2154a1af5179db350cf4588d50b5c94bec0d7a3f8b32dbaaa0c34118cd37",
+  "mapping_sha256": "d27280e832fecc193601a11fac4ced9f975223acf8ae99a8e25a6efcbdb3cc70",
+  "rows": [
+    {
+      "line": 6,
+      "cells": {
+        "Reported Quantity": "2"
+      }
+    },
+    {
+      "line": 7,
+      "cells": {
+        "Reported Quantity": "1",
+        "Quantity Unit": "tCO2e"
+      }
+    }
+  ]
+}

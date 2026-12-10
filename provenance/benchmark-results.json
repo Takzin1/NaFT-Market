@@ -1,0 +1,266 @@
+{
+  "schema": "naft-provenance-benchmark-report/1",
+  "dataset": {
+    "schema": "naft-provenance-benchmark-dataset/1",
+    "description": "Synthetic rice lots with hypothetical prices; no observations or external data",
+    "seed": 271828,
+    "sizes": [
+      32,
+      128,
+      512
+    ],
+    "rows_per_source": 8,
+    "trials": 5,
+    "issued_on": "2026-12-10",
+    "scenarios": [
+      "CORRECTION",
+      "REVOCATION",
+      "METHODOLOGY_UPDATE"
+    ]
+  },
+  "trials": 5,
+  "environment": {
+    "node": "v24.22.3",
+    "os": "linux",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "available_logical_cpus": 2
+  },
+  "measured_scope": "Same object and signature checks, exact JS normalization, buyer computation when applicable, and status comparison after every event. Baselines, process start, Python and file I/O are excluded.",
+  "reports": [
+    {
+      "lots": 32,
+      "event": "CORRECTION",
+      "affected": 1,
+      "full_recomputed": 32,
+      "incremental_recomputed": 1,
+      "full_p50_ms": 22.665,
+      "incremental_p50_ms": 1.123,
+      "median_ratio": 20.19,
+      "samples_ms": {
+        "full": [
+          25.330321999999995,
+          22.665294000000017,
+          35.308861999999976,
+          16.486385999999982,
+          17.556302999999957
+        ],
+        "incremental": [
+          1.1546150000000068,
+          1.1226669999999785,
+          1.271632000000011,
+          0.89559399999996,
+          0.737124000000108
+        ]
+      }
+    },
+    {
+      "lots": 32,
+      "event": "REVOCATION",
+      "affected": 8,
+      "full_recomputed": 32,
+      "incremental_recomputed": 8,
+      "full_p50_ms": 12.784,
+      "incremental_p50_ms": 0.077,
+      "median_ratio": 166.29,
+      "samples_ms": {
+        "full": [
+          13.504609999999957,
+          12.156011000000035,
+          12.466751000000045,
+          12.797451000000024,
+          12.78356000000008
+        ],
+        "incremental": [
+          0.07542399999999816,
+          0.07687599999997019,
+          0.08030100000007678,
+          0.07546400000001086,
+          0.08802300000002106
+        ]
+      }
+    },
+    {
+      "lots": 32,
+      "event": "METHODOLOGY_UPDATE",
+      "affected": 32,
+      "full_recomputed": 32,
+      "incremental_recomputed": 32,
+      "full_p50_ms": 0.355,
+      "incremental_p50_ms": 0.245,
+      "median_ratio": 1.45,
+      "samples_ms": {
+        "full": [
+          0.3616260000000011,
+          0.19068800000002284,
+          0.270479000000023,
+          0.36423100000001796,
+          0.3552270000000135
+        ],
+        "incremental": [
+          0.21252100000003793,
+          0.1841590000000224,
+          0.3360480000001189,
+          0.30759500000021944,
+          0.24491999999986547
+        ]
+      }
+    },
+    {
+      "lots": 128,
+      "event": "CORRECTION",
+      "affected": 1,
+      "full_recomputed": 128,
+      "incremental_recomputed": 1,
+      "full_p50_ms": 70.943,
+      "incremental_p50_ms": 0.707,
+      "median_ratio": 100.38,
+      "samples_ms": {
+        "full": [
+          66.53541600000017,
+          71.521661,
+          66.28032000000007,
+          70.94271600000002,
+          71.22472299999981
+        ],
+        "incremental": [
+          0.5815890000001218,
+          0.6427619999999479,
+          1.5486399999999776,
+          0.7067479999996067,
+          1.357702999999674
+        ]
+      }
+    },
+    {
+      "lots": 128,
+      "event": "REVOCATION",
+      "affected": 8,
+      "full_recomputed": 128,
+      "incremental_recomputed": 8,
+      "full_p50_ms": 64.375,
+      "incremental_p50_ms": 0.095,
+      "median_ratio": 676.89,
+      "samples_ms": {
+        "full": [
+          64.3536180000001,
+          60.4295790000001,
+          80.95021700000007,
+          64.37541500000043,
+          64.89261799999986
+        ],
+        "incremental": [
+          0.08784299999979339,
+          0.09340100000008533,
+          0.14545099999986633,
+          0.09510399999999208,
+          0.1744140000000698
+        ]
+      }
+    },
+    {
+      "lots": 128,
+      "event": "METHODOLOGY_UPDATE",
+      "affected": 128,
+      "full_recomputed": 128,
+      "incremental_recomputed": 128,
+      "full_p50_ms": 0.762,
+      "incremental_p50_ms": 0.744,
+      "median_ratio": 1.02,
+      "samples_ms": {
+        "full": [
+          0.7928309999997509,
+          0.761902000000191,
+          0.7843760000005204,
+          0.6369430000004286,
+          0.7448949999998149
+        ],
+        "incremental": [
+          0.7979889999996885,
+          1.5818910000007236,
+          0.7444550000000163,
+          0.6797969999997804,
+          0.6847450000004756
+        ]
+      }
+    },
+    {
+      "lots": 512,
+      "event": "CORRECTION",
+      "affected": 1,
+      "full_recomputed": 512,
+      "incremental_recomputed": 1,
+      "full_p50_ms": 267.419,
+      "incremental_p50_ms": 0.796,
+      "median_ratio": 336.03,
+      "samples_ms": {
+        "full": [
+          283.16431999999986,
+          267.41907100000026,
+          261.87463000000025,
+          293.0180339999988,
+          265.03297400000156
+        ],
+        "incremental": [
+          0.579106000000138,
+          0.775311999999758,
+          1.3449729999992996,
+          0.7958129999988159,
+          0.9785890000002837
+        ]
+      }
+    },
+    {
+      "lots": 512,
+      "event": "REVOCATION",
+      "affected": 8,
+      "full_recomputed": 512,
+      "incremental_recomputed": 8,
+      "full_p50_ms": 265.036,
+      "incremental_p50_ms": 0.105,
+      "median_ratio": 2526.58,
+      "samples_ms": {
+        "full": [
+          259.024155000001,
+          274.85215099999914,
+          274.10387100000116,
+          263.5806040000007,
+          265.0362090000017
+        ],
+        "incremental": [
+          0.09683599999880244,
+          0.12351699999999255,
+          0.09822800000074494,
+          0.10489899999993213,
+          0.1266009999999369
+        ]
+      }
+    },
+    {
+      "lots": 512,
+      "event": "METHODOLOGY_UPDATE",
+      "affected": 512,
+      "full_recomputed": 512,
+      "incremental_recomputed": 512,
+      "full_p50_ms": 2.627,
+      "incremental_p50_ms": 2.736,
+      "median_ratio": 0.96,
+      "samples_ms": {
+        "full": [
+          2.6273920000003272,
+          3.0539070000013453,
+          2.6248890000024403,
+          2.5607900000031805,
+          2.668763999998191
+        ],
+        "incremental": [
+          2.5299439999980677,
+          2.80821499999729,
+          2.7364159999997355,
+          2.5683920000010403,
+          2.7759470000019064
+        ]
+      }
+    }
+  ]
+}
