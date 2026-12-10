@@ -1,0 +1,9 @@
+{
+  "lot_id": "SYN-INGEST-001",
+  "quantity_tco2e": "1.5",
+  "price_jpy_per_t": "3000",
+  "probability_bps": 10000,
+  "fee_bps": 250,
+  "cost_jpy": "0",
+  "as_of": "2026-12-10"
+}

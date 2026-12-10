@@ -36,3 +36,7 @@ NaFT の dMRV（証憑・再検証基盤）をバックエンドに、環境価�
 ## Buyer Verification v1
 
 [buyer/](buyer/README.md) — 合成1ロットのオフライン証憑照合・金額再現・買い手用検証票。公的認証・購入適否は未確認。実資産・本番公開なし。
+
+## Data Ingestion Frontier v1
+
+[ingestion/](ingestion/README.md) — 合成JSON/CSVのローカル投入・重複排除・隔離・買い手検証パック生成。外部データ・本番未接続。
