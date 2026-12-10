@@ -1,0 +1,24 @@
+name: Data ingestion
+on:
+  push:
+    paths: ['ingestion/**','.github/workflows/data-ingestion.yml']
+  pull_request:
+    paths: ['ingestion/**','.github/workflows/data-ingestion.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test ingestion/test/ingest.test.mjs buyer/test/verify.test.mjs valuation/test/engine.test.mjs edge/test/worker.test.mjs
+      - run: |
+          node ingestion/cli.mjs synthetic-lot-v1 json ingestion/fixtures/lot.json "$RUNNER_TEMP/naft-ingestion" > "$RUNNER_TEMP/ingest.json"
+          PACK=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["pack_path"])' "$RUNNER_TEMP/ingest.json")
+          node buyer/cli.mjs "$PACK" --summary
