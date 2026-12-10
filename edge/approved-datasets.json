@@ -6,6 +6,7 @@
     "valuation/data/scenarios.v1.json",
     "valuation/data/assumptions.example.json",
     "valuation/data/price-observations.schema.json",
-    "ieee/fixtures/ieee-tokenization-synthetic-v1.json"
+    "ieee/fixtures/ieee-tokenization-synthetic-v1.json",
+    "valuation/data/buyer-pack.v1.json"
   ]
 }

@@ -1,0 +1,11 @@
+trial_id,case,workflow,elapsed_seconds,return_count,unresolved_count,unresolved_items,operator,observed_at,status
+T01,normal,PDF_EMAIL,,,,,,,NOT_MEASURED
+T01,normal,BUYER_PACK,,,,,,,NOT_MEASURED
+T02,missing_evidence,PDF_EMAIL,,,,,,,NOT_MEASURED
+T02,missing_evidence,BUYER_PACK,,,,,,,NOT_MEASURED
+T03,mismatch,PDF_EMAIL,,,,,,,NOT_MEASURED
+T03,mismatch,BUYER_PACK,,,,,,,NOT_MEASURED
+T04,version,PDF_EMAIL,,,,,,,NOT_MEASURED
+T04,version,BUYER_PACK,,,,,,,NOT_MEASURED
+T05,unit,PDF_EMAIL,,,,,,,NOT_MEASURED
+T05,unit,BUYER_PACK,,,,,,,NOT_MEASURED

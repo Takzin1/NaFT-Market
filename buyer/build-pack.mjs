@@ -1,0 +1,11 @@
+import {fromMRVPreview,VERSION} from '../valuation/src/engine.mjs';
+import {sha,METHODOLOGY,UNITS} from './src/verify.mjs';
+const lot={serial:'SYN-BUYER-001',denomination_tco2e:'1.5',registry_state:'MOCK_ISSUED',custody:'MOCK_LOCKED',duplicate_claim_flag:false,synthetic:true};
+const lotText=JSON.stringify(lot),digest=sha(lotText);
+const manifest=JSON.stringify({schema:'naft-buyer-source-manifest/1',lot_id:lot.serial,methodology:METHODOLOGY,evidence:[{ref:'synthetic/lot.json',sha256:digest}]});
+const {synthetic,...item}=lot;
+const preview={schema:'naft-tokenization-preview-input/1',mode:'SYNTHETIC_REGISTRY',source_package_hash:sha(manifest),formal_certification:false,certified_tco2e:null,registry_id:'NAFT-SYNTHETIC-REGISTRY',registry_permission:'SIMULATION_ONLY_NOT_LEGAL_CONSENT',items:[{...item,evidence_digest:digest}],quote:{price_per_unit_jpy:'0',fee_bps:0}};
+const price={synthetic:true,source:'NAFT_RESEARCH_ASSUMPTION',as_of:'2026-12-10',value:'3000'};
+const receipt=fromMRVPreview(preview,{price_jpy_per_t:price.value,probability_bps:10000,fee_bps:250,cost_jpy:'0'});
+const pack={schema:'naft-buyer-pack/1',lot_id:lot.serial,methodology:METHODOLOGY,formula_version:VERSION,units:UNITS,price_assumption:price,evidence:[{ref:'synthetic/lot.json',sha256:digest,content:lotText},{ref:'synthetic/manifest.json',sha256:sha(manifest),content:manifest}],preview_input:preview,valuation_receipt:receipt};
+console.log(JSON.stringify(pack,null,2));
