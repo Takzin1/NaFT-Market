@@ -21,7 +21,7 @@ jobs:
       - run: node --check greenshift/web/app.js
       - run: node --test greenshift/server.test.mjs ingestion/test/ingest.test.mjs buyer/test/verify.test.mjs valuation/test/engine.test.mjs edge/test/worker.test.mjs
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
