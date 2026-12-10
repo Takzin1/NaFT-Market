@@ -40,3 +40,14 @@ NaFT の dMRV（証憑・再検証基盤）をバックエンドに、環境価�
 ## Data Ingestion Frontier v1
 
 [ingestion/](ingestion/README.md) — 合成JSON/CSVのローカル投入・重複排除・隔離・買い手検証パック生成。外部データ・本番未接続。
+
+## Evidence Intake v2
+
+合成の稲作CSVを、行ごとの点検、明示承認、ローカル登録、買い手用パックの独立Python照合まで処理します。点検だけなら保存先は作成されません。
+
+```sh
+node ingestion/intake-cli.mjs check /tmp/naft-rice-intake \
+  ingestion/fixtures/rice-intake.csv ingestion/fixtures/rice-source.json ingestion/fixtures/rice-mapping.json
+```
+
+合成例は8行です。異常行を差し替えた後、指定の4行を承認し、再実行しても4件のままであることを確認しました。全手順、訂正と旧版の再検証、40件のテスト、未検証事項を取込READMEに記載しています。[実行手順](ingestion/README.md#evidence-intake-v2--合成の稲作csv)

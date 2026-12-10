@@ -1,13 +1,11 @@
-import {DatabaseSync} from 'node:sqlite';
-import {mkdirSync,readFileSync,writeFileSync,linkSync,unlinkSync} from 'node:fs';
-import {join,resolve} from 'node:path';
-import {randomUUID} from 'node:crypto';
+import {join} from 'node:path';
+import {openStorage,put,readObject} from './storage.mjs';
 import {sha,verify,METHODOLOGY,UNITS} from '../../buyer/src/verify.mjs';
 import {VERSION,fromMRVPreview} from '../../valuation/src/engine.mjs';
 
 export const MAX_BYTES=65536;
 export const SOURCE='synthetic-lot-v1';
-const FIELDS=['lot_id','quantity_tco2e','price_jpy_per_t','probability_bps','fee_bps','cost_jpy','as_of'];
+export const FIELDS=Object.freeze(['lot_id','quantity_tco2e','price_jpy_per_t','probability_bps','fee_bps','cost_jpy','as_of']);
 const ID=/^SYN-[A-Z0-9-]{1,72}$/;
 const DEC=/^(0|[1-9][0-9]{0,14})(\.[0-9]{1,6})?$/;
 const INT=/^(0|[1-9][0-9]{0,17})$/;
@@ -56,24 +54,11 @@ export function buildPack(v){
   const receipt=fromMRVPreview(preview,{price_jpy_per_t:v.price_jpy_per_t,probability_bps:v.probability_bps,fee_bps:v.fee_bps,cost_jpy:v.cost_jpy});
   return {schema:'naft-buyer-pack/1',lot_id:v.lot_id,methodology:METHODOLOGY,formula_version:VERSION,units:UNITS,price_assumption:{synthetic:true,source:'NAFT_RESEARCH_ASSUMPTION',as_of:v.as_of,value:v.price_jpy_per_t},evidence:[{ref:'synthetic/lot.json',sha256:digest,content:body},{ref:'synthetic/manifest.json',sha256:sha(manifest),content:manifest}],preview_input:preview,valuation_receipt:receipt};
 }
-const SQL='CREATE TABLE IF NOT EXISTS accepted (lot_id TEXT PRIMARY KEY, normalized_hash TEXT NOT NULL, normalized_json TEXT NOT NULL, pack_hash TEXT NOT NULL, created_at TEXT NOT NULL); CREATE TABLE IF NOT EXISTS receipts (source TEXT NOT NULL, format TEXT NOT NULL, raw_hash TEXT NOT NULL, lot_id TEXT NOT NULL REFERENCES accepted(lot_id), created_at TEXT NOT NULL, PRIMARY KEY(source,format,raw_hash)); CREATE TABLE IF NOT EXISTS quarantine (source TEXT NOT NULL, format TEXT NOT NULL, raw_hash TEXT NOT NULL, reason TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(source,format,raw_hash));';
-function put(root,raw){
-  const h=sha(raw),file=join(root,h),tmp=join(root,'.'+randomUUID());
-  try{
-    writeFileSync(tmp,raw,{flag:'wx',mode:0o600,flush:true});
-    try{linkSync(tmp,file)}catch(e){if(e.code!=='EEXIST')throw e}
-  }finally{try{unlinkSync(tmp)}catch(e){if(e.code!=='ENOENT')throw e}}
-  assert(sha(readFileSync(file))===h,'OBJECT_INTEGRITY');
-  return h;
-}
 export function insert(raw,{source,format,dir}){
   // Server-owned allowlist: unreviewed/real sources cannot enter this research-only pipeline.
   if(source!==SOURCE)return {status:'REJECTED',reason:'SOURCE_NOT_APPROVED',retained:false};
   if(!['json','csv'].includes(format)||!Buffer.isBuffer(raw)||raw.length===0||raw.length>MAX_BYTES)return {status:'REJECTED',reason:'FORMAT_OR_SIZE',retained:false};
-  const root=resolve(dir),objects=join(root,'objects');
-  mkdirSync(objects,{recursive:true,mode:0o700});
-  const db=new DatabaseSync(join(root,'index.sqlite'));
-  db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL; '+SQL);
+  const {db,objects}=openStorage(dir);
   const hash=sha(raw),now=new Date().toISOString();
   try{
     db.exec('BEGIN IMMEDIATE');
@@ -82,8 +67,8 @@ export function insert(raw,{source,format,dir}){
     const finish=r=>{db.exec('COMMIT');return r};
     const previous=q('SELECT * FROM receipts WHERE source=? AND format=? AND raw_hash=?',source,format,hash);
     const read=(lot,rawHash,status)=>{
-      assert(sha(readFileSync(join(objects,rawHash)))===rawHash,'RAW_INTEGRITY');
-      assert(sha(readFileSync(join(objects,lot.pack_hash)))===lot.pack_hash,'PACK_INTEGRITY');
+      readObject(objects,rawHash,'RAW_INTEGRITY');
+      readObject(objects,lot.pack_hash,'PACK_INTEGRITY');
       return {status,lot_id:lot.lot_id,raw_hash:rawHash,normalized_hash:lot.normalized_hash,pack_hash:lot.pack_hash,pack_path:join(objects,lot.pack_hash)};
     };
     if(previous)return finish(read(q('SELECT * FROM accepted WHERE lot_id=?',previous.lot_id),hash,'DUPLICATE_RAW'));

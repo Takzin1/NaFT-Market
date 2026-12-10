@@ -1,0 +1,12 @@
+{
+  "source_id": "synthetic-lot-v1",
+  "origin": "Repository fixture ingestion/fixtures/rice-intake.csv",
+  "acquired_on": "2026-12-10",
+  "provider": "NaFT Market synthetic fixture",
+  "rights": {
+    "use": "ALLOWED",
+    "redistribution": "ALLOWED",
+    "terms": "Synthetic example values and the corresponding buyer packs may be reused for this repository's intake demonstration. Rows without affirmative terms are excluded."
+  },
+  "data_version": "synthetic-rice-1"
+}

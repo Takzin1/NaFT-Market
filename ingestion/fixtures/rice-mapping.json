@@ -1,0 +1,23 @@
+{
+  "version": "synthetic-rice-columns-1",
+  "columns": {
+    "lot_id": "Farm Lot",
+    "quantity_tco2e": "Reported Quantity",
+    "price_jpy_per_t": "Scenario Price JPY",
+    "probability_bps": "Delivery Chance",
+    "fee_bps": "Service Fee",
+    "cost_jpy": "Scenario Cost JPY",
+    "as_of": "Scenario Date"
+  },
+  "rights_column": "Row Terms",
+  "units": {
+    "version": "synthetic-rice-units-1",
+    "fields": {
+      "quantity_tco2e": {"value": "tCO2e", "column": "Quantity Unit"},
+      "price_jpy_per_t": {"value": "JPY/tCO2e"},
+      "probability_bps": {"value": "bps"},
+      "fee_bps": {"value": "bps"},
+      "cost_jpy": {"value": "JPY"}
+    }
+  }
+}
