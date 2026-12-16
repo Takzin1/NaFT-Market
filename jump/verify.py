@@ -28,6 +28,7 @@ def ident(x):
 
 def replay(envelope, anchor):
     m = verify_signature(envelope["manifest"], envelope["signature"], anchor)
+    need(keys(m, ("schema", "issuer_id", "claim", "decision", "market", "dependencies", "history", "buyer", "raw", "pdf")), "SCHEMA")
     need(m["schema"] == "naft-agricultural-buyer/2" and m["issuer_id"] == "SYN-JUMP", "SCHEMA")
     claim, review, market = m["claim"], m["decision"], m["market"]
     need(claim["format"] == "csv" and m["pdf"] is None, "CSV_ONLY")
@@ -36,6 +37,7 @@ def replay(envelope, anchor):
     src, method = claim["source"], claim["method"]
     name = {"1.0": "method", "2.0": "method-2"}[method["version"]]
     need(encoded(method) == encoded(strict_json((ROOT / "fixtures" / (name + ".json")).read_bytes())), "PACK")
+    need(keys(src, ("source", "acquired", "farm", "field", "activity", "start", "end", "use", "redistribution")), "SOURCE")
     need(src["use"] == src["redistribution"] == "SYNTHETIC_ALLOWED" and
          all(ident(src[k]) for k in ("farm", "field", "activity", "source")), "RIGHTS_OR_ID")
     need(method["from"] <= src["start"] <= src["end"] <= method["to"] and
@@ -61,6 +63,7 @@ def replay(envelope, anchor):
                     inputs=inputs, refs=refs, evidence=evidence, micro=q)
     scope = digest(expected)
     need(encoded({**expected, "scope": scope}) == encoded(claim), "CLAIM")
+    need(keys(review, ("scope", "actor", "at", "expires", "reason")), "DECISION")
     need(review["scope"] == scope and ident(review["actor"]) and review["reason"] == "SYNTHETIC_REPLAY_REVIEWED"
          and instant(review["at"]) and instant(review["expires"]) and src["acquired"] <= review["at"] < review["expires"], "DECISION")
     previous, seen, at = None, set(), ""
@@ -71,7 +74,7 @@ def replay(envelope, anchor):
         seen.add(event["scope"])
     need(m["history"][-1]["scope"] == scope and at == review["at"], "HEAD")
     need(market == dict(state="VERIFIED", eligible=False, verifiedMicro=None, certifiedMicro=None, registry="UNCONFIRMED"), "MARKET")
-    deps = dict(evidence=digest([sha(raw)] * len(evidence)), field=digest([src["field"], inputs["area"]]),
+    deps = dict(evidence=digest([src, "csv", [sha(raw)] * len(evidence)]), field=digest([src["field"], inputs["area"]]),
                 formula=digest(method["formula"]), factor=digest(f), method=digest(method), approval=digest(review),
                 eligibility=digest(market), threshold=f["extension"])
     need(deps == m["dependencies"], "DEPENDENCIES")

@@ -186,7 +186,7 @@
       "registry": "UNCONFIRMED"
     },
     "dependencies": {
-      "evidence": "2d8e72878795d9ea54edc712c87110da1fe6ecb54fa95cb3a8ff4e697d0e9b2a",
+      "evidence": "293e50259c6f9ff27dfa73fc3865e73d23c414331620fa78ff4d8294399bff3e",
       "field": "0d723c924fe7c12434b6b6ea052c97024f7962b0df2dc132f323bc958a7f28f8",
       "formula": "5fd1880a6b7031cffb3a19b1be0c1b33cf9d05db3452f548e5cd98e06daaed86",
       "factor": "277ebcab4ff361e74ea3ebd6ed7911cdf9a2003b55d46900a2e661016d0cb3a9",
@@ -286,7 +286,7 @@
   },
   "signature": {
     "algorithm": "Ed25519",
-    "key_sha256": "675a0c30df03cc9bad3c11cc3e0fff930a549d2f2f2889657fce9dd6a105acce",
-    "value": "8YPu/7y095GTTb813Y7FGgb5dpAQy6+OtWVNLpz8LGSHE09gRzLh09n+FdZJ9YpD14IrOT4gWvtKf0iccYMoCQ=="
+    "key_sha256": "7ca74bb0945010f045d903a77aa64348970aef835577a134890276e2b97946e4",
+    "value": "IqVnBZG7ajWU1dwf+3DbTn+SVnB9aKvOLakUJZ53vxDkHMkazlJR6OHa21GuMEnc+nuji4X8l3GI2D/wX22lDA=="
   }
 }

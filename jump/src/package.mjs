@@ -14,13 +14,13 @@ function assemble(input,decision,prior) {
   ensure(exact(decision,['scope','actor','at','expires','reason']) && decision.scope===scope &&
     id(decision.actor) && decision.reason==='SYNTHETIC_REPLAY_REVIEWED' &&
     instant(decision.at) && instant(decision.expires) && decision.at>=source.acquired && decision.at<decision.expires,'STALE_OR_INVALID_DECISION');
-  let last=null;
+  let last=null,lastAt='';
   const scopes=new Set();
   for (const e of prior) {
     ensure(exact(e,['at','scope','previous','result']) && e.previous===last && HEX.test(e.scope)
-      && !scopes.has(e.scope) && instant(e.at) && e.at<=decision.at && e.result==='REPRODUCED','HISTORY');
+      && !scopes.has(e.scope) && instant(e.at) && lastAt<=e.at && e.at<=decision.at && e.result==='REPRODUCED','HISTORY');
     scopes.add(e.scope);
-    last=hashValue(e);
+    last=hashValue(e);lastAt=e.at;
   }
   ensure(!scopes.has(scope),'HISTORY');
   const quantity=(BigInt(micro)/1000000n)+'.'+String(micro%1000000).padStart(6,'0');
@@ -45,13 +45,24 @@ export function issue(dir,input,decision,previous=null,privateKey=generateKeyPai
     const rows=db.prepare('SELECT * FROM jump WHERE activity=? ORDER BY rev').all(claim.claimId);
     const load=r=>JSON.parse(readObject(objects,r.digest));
     const head=rows.at(-1);
-    if(head?.scope===claim.scope) {
-      const existing=load(head);
-      verifyPackage(existing.envelope,existing.anchor);
-      return existing;
+    const existing=head?load(head):null;
+    if(existing) {
+      const old=verifyPackage(existing.envelope,existing.anchor);
+      const oldClaim=existing.envelope.manifest.claim;
+      ensure(old.scope===head.scope && oldClaim.claimId===claim.claimId,'HISTORY');
+      for(const k of ['farm','field','start','end'])
+        ensure(oldClaim.source[k]===claim.source[k],'IDENTITY_CHANGE');
+      if(head.scope===claim.scope) return existing;
+    }
+    // An activity rename must never re-use a plot-period or evidence identity.
+    for (const other of db.prepare('SELECT * FROM jump WHERE activity<>?').all(claim.claimId)) {
+      const c=load(other).envelope.manifest.claim;
+      const samePlot=c.source.field===claim.source.field;
+      ensure(!(samePlot && c.source.start<=claim.source.end && claim.source.start<=c.source.end),'PLOT_OVERLAP');
+      ensure(!c.evidence.some(a=>claim.evidence.some(b=>a.evidence===b.evidence)),'EVIDENCE_ID_REUSE');
     }
     ensure((head?.scope??null)===previous,'CORRECTION_REQUIRES_CURRENT_SCOPE');
-    const prior=head?load(head).envelope.manifest.history:[];
+    const prior=existing?.envelope.manifest.history??[];
     ensure(prior.length===rows.length && rows.every((r,i)=>r.scope===prior[i].scope) &&
       (!prior.length || prior.at(-1).at<=decision.at),'HISTORY');
     const manifest=assemble(input,decision,prior);
@@ -73,6 +84,8 @@ export function verifyPackage({manifest:m,signature:s},anchor) {
   ensure(anchor?.schema==='naft-evidence-trust-anchor/1' && anchor.issuer_id===issuer && s.algorithm==='Ed25519'
     && anchor.manifest_sha256===hashValue(m),'PIN');
   const der=Buffer.from(anchor.spki_base64,'base64'),key=createPublicKey({key:der,type:'spki',format:'der'});
+  ensure(der.toString('base64')===anchor.spki_base64 && key.export({type:'spki',format:'der'}).equals(der)
+    && Buffer.from(s.value,'base64').toString('base64')===s.value,'SIGNATURE_ENCODING');
   ensure(key.asymmetricKeyType==='ed25519' && sha(der)===anchor.key_sha256 && s.key_sha256===anchor.key_sha256
     && verify(null,bytesOf(m),key,Buffer.from(s.value,'base64')),'SIGNATURE');
   const expected=assemble({raw:Buffer.from(m.raw,'base64'),format:m.claim.format,source:m.claim.source,

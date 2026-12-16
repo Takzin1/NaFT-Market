@@ -9,7 +9,7 @@ test('operator projection refuses expiry boundary, changed claim, certification 
   for(const [patch,state] of [[{},'VERIFIED'],[{claim:null},'EVIDENCE_PENDING'],[{claim:{}},'ESTIMATED'],
     [{submitted:true},'CERTIFICATION_PENDING'],[{envelope:null},'UNDER_REVIEW'],[{retired:true},'RETIRED'],
     [{duplicate:true},'SUSPENDED'],[{at:snap.envelope.manifest.decision.expires},'SUSPENDED'],
-    [{revoked:true},'SUSPENDED'],[{anchor:null},'SUSPENDED'],[{claim:{scope:'changed'}},'SUSPENDED']]){
+    [{claim:{...snap.claim,micro:987}},'SUSPENDED'],[{revoked:true},'SUSPENDED'],[{anchor:null},'SUSPENDED'],[{claim:{scope:'changed'}},'SUSPENDED']]){
     const view=marketView({...snap,...patch,certified:true});
     assert.equal(view.state,state);
     assert.equal(view.eligible,false);

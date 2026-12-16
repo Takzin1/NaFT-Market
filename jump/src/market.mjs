@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from 'node:util';
 import {instant} from './agriculture.mjs';
 import {verifyPackage} from './package.mjs';
 
@@ -15,7 +16,7 @@ export function marketView({claim,envelope,anchor,at,retired=false,duplicate=fal
   if(!envelope) return stop('UNDER_REVIEW','DECISION_REQUIRED');
   try {
     const replay=verifyPackage(envelope,anchor);
-    if(replay.scope!==claim.scope || at<replay.asOf || at>=envelope.manifest.decision.expires)
+    if(!isDeepStrictEqual(claim,envelope.manifest.claim) || replay.scope!==claim.scope || at<replay.asOf || at>=envelope.manifest.decision.expires)
       return stop('SUSPENDED','STALE_DECISION');
     return submitted===true?stop('CERTIFICATION_PENDING','EXTERNAL_REVIEW_UNCONFIRMED'):stop('VERIFIED','SYNTHETIC_ONLY');
   } catch {return stop('SUSPENDED','REPLAY_FAILED');}

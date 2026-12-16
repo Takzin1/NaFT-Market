@@ -11,6 +11,9 @@ test('approval pin, immutable corrections, idempotence and JS/Python reproductio
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const input=defaults(),first=issue(dir,input,decision);
   assert.deepEqual(issue(dir,input,decision),first);
+  const renamed={...input,source:{...input.source,activity:'SYN-OTHER'},
+    raw:Buffer.from(String(input.raw).replaceAll('SYN-A1','SYN-OTHER'))};
+  assert.throws(()=>issue(dir,renamed,{...decision,scope:inspect(renamed).scope}),/PLOT_OVERLAP/);
   const changed={...input,raw:Buffer.from(String(input.raw).replace('20000','10000'))};
   assert.throws(()=>issue(dir,changed,decision),/REINSPECT/);
   const next={...decision,scope:inspect(changed).scope};

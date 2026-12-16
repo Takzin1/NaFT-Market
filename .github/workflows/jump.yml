@@ -1,0 +1,37 @@
+name: JUMP research
+on:
+  pull_request:
+    paths: ['jump/**', 'provenance/**', 'buyer/**', 'valuation/**', 'ingestion/**', '.github/workflows/jump.yml']
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install -r jump/requirements.txt
+      - run: node --test greenshift/server.test.mjs ingestion/test/*.test.mjs buyer/test/*.test.mjs valuation/test/*.test.mjs edge/test/*.test.mjs provenance/test/*.test.mjs
+      - run: |
+          node --test jump/tests/{agriculture,delta,package,market,economics}.test.mjs
+          node jump/cli.mjs verify jump/fixtures/buyer/package.json jump/fixtures/buyer/anchor.json
+          python3 jump/verify.py jump/fixtures/buyer/package.json jump/fixtures/buyer/anchor.json
+          node jump/research/bench.mjs --quick > "$RUNNER_TEMP/raw.json"
+          python3 jump/research/summary.py "$RUNNER_TEMP/raw.json"
+      - if: matrix.node == 24
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.57.0
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          PLAYWRIGHT_ENTRY="$RUNNER_TEMP/browser/node_modules/playwright/index.mjs" node --test greenshift/browser.test.mjs jump/tests/browser.test.mjs

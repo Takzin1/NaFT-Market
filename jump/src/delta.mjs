@@ -7,7 +7,7 @@ const keys=['evidence','field','formula','factor','method','approval','eligibili
 export function dependencies(c,approval,eligibility) {
   const m=c.method;
   return {
-    evidence:hashValue(c.evidence.map(r=>r.rawHash)),field:hashValue([c.source.field,c.inputs.area]),
+    evidence:hashValue([c.source,c.format,c.evidence.map(r=>r.rawHash)]),field:hashValue([c.source.field,c.inputs.area]),
     formula:hashValue(m.formula),factor:hashValue(m.factors),method:c.methodHash,
     approval:hashValue(approval),eligibility:hashValue(eligibility),threshold:m.factors.extension
   };
