@@ -52,7 +52,15 @@ export function issue(dir,input,decision,previous=null,privateKey=generateKeyPai
       ensure(old.scope===head.scope && oldClaim.claimId===claim.claimId,'HISTORY');
       for(const k of ['farm','field','start','end'])
         ensure(oldClaim.source[k]===claim.source[k],'IDENTITY_CHANGE');
-      if(head.scope===claim.scope) return existing;
+      if(head.scope===claim.scope) {
+        // Buyer v1 hashes insertion-ordered JSON. Old content-addressed snapshots
+        // may be sorted for signing. Rebuild only after signature and full replay.
+        const m=existing.envelope.manifest;
+        const restored=assemble(input,m.decision,m.history.slice(0,-1));
+        ensure(hashValue(restored)===existing.anchor.manifest_sha256,'REPLAY_MISMATCH');
+        existing.envelope.manifest=restored;
+        return existing;
+      }
     }
     // An activity rename must never re-use a plot-period or evidence identity.
     for (const other of db.prepare('SELECT * FROM jump WHERE activity<>?').all(claim.claimId)) {
@@ -72,7 +80,7 @@ export function issue(dir,input,decision,previous=null,privateKey=generateKeyPai
     const result={envelope:{manifest,signature},anchor};
     put(objects,input.raw);
     if(input.pdf) put(objects,input.pdf);
-    const digest=put(objects,bytesOf(result));
+    const digest=put(objects,Buffer.from(JSON.stringify(result)));
     syncObjects(objects);
     db.prepare('INSERT INTO jump(activity,scope,digest) VALUES(?,?,?)').run(claim.claimId,claim.scope,digest);
     db.exec('COMMIT');

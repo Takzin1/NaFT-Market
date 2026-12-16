@@ -10,7 +10,8 @@ test('approval pin, immutable corrections, idempotence and JS/Python reproductio
   const dir=mkdtempSync('/tmp/jump-test-');
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const input=defaults(),first=issue(dir,input,decision);
-  assert.deepEqual(issue(dir,input,decision),first);
+  const retry=issue(dir,input,decision);
+  assert.equal(JSON.stringify(retry),JSON.stringify(first));
   const renamed={...input,source:{...input.source,activity:'SYN-OTHER'},
     raw:Buffer.from(String(input.raw).replaceAll('SYN-A1','SYN-OTHER'))};
   assert.throws(()=>issue(dir,renamed,{...decision,scope:inspect(renamed).scope}),/PLOT_OVERLAP/);
@@ -23,12 +24,12 @@ test('approval pin, immutable corrections, idempotence and JS/Python reproductio
   assert.equal(db.prepare('select count(*) n from jump').get().n,2);db.close();
   assert.equal(second.envelope.manifest.history.length,2);
   assert.throws(()=>verifyPackage(second.envelope,first.anchor),/PIN/);
-  for(const {envelope,anchor} of [first,second]){
+  for(const {envelope,anchor} of [first,retry,second]){
     const py=()=>JSON.parse(execFileSync('python3',['jump/verify.py',dir+'/p',dir+'/a'],{stdio:['ignore','pipe','pipe']}));
     writeFileSync(dir+'/p',JSON.stringify(envelope));
     writeFileSync(dir+'/a',JSON.stringify(anchor));
     const result=verifyPackage(envelope,anchor);
-    assert.equal(result.grossJPY,envelope===first.envelope?'4500':'2250');
+    assert.equal(result.grossJPY,envelope===second.envelope?'2250':'4500');
     assert.deepEqual(py(),result);
     const altered=structuredClone(envelope);
     altered.manifest.market.eligible=true;
