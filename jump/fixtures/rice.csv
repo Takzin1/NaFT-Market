@@ -1,0 +1,5 @@
+evidence,farm,field,activity,start,end,kind,value,unit
+SYN-E1,SYN-F1,SYN-P1,SYN-A1,2026-05-01,2026-09-30,area,20000,m2
+SYN-E2,SYN-F1,SYN-P1,SYN-A1,2026-05-01,2026-09-30,baseline,10,day
+SYN-E3,SYN-F1,SYN-P1,SYN-A1,2026-05-01,2026-09-30,drainage,18,day
+SYN-E4,SYN-F1,SYN-P1,SYN-A1,2026-05-01,2026-09-30,material,50,kg

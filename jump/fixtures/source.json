@@ -1,0 +1,6 @@
+{
+  "source":"SYN-FARM-LOG", "acquired":"2026-10-01T00:00:00Z",
+  "use":"SYNTHETIC_ALLOWED", "redistribution":"SYNTHETIC_ALLOWED",
+  "farm":"SYN-F1", "field":"SYN-P1", "activity":"SYN-A1",
+  "start":"2026-05-01", "end":"2026-09-30"
+}
