@@ -57,3 +57,9 @@ node ingestion/intake-cli.mjs check /tmp/naft-rice-intake \
 [日本語](provenance/README.ja.md) · [English](provenance/README.md) · [PR監査](provenance/BASELINE_AUDIT.md)
 
 署名付きの Evidence Manifest v2 で合成CSV原本から試算額までを照合し、訂正・失効・方法論の更新が影響する証憑を再検証します。独立Python検証と全件・差分の比較Notebookを収録しています。
+
+## OPERATION JUMP — 農業証憑と経済価値
+
+[合成1圃場の実行手順](jump/README.md) · [実験結果と限界](jump/docs/research.md) · [JA向け実証準備資料](jump/poc/README.md)
+
+`node jump/server.mjs` で研究用の運用画面を起動。算定・署名照合・費用比較・取引制限を確認できます。制度認証や実際の売買は行いません。
