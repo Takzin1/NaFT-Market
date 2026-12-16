@@ -1,0 +1,7 @@
+{
+  "schema": "naft-evidence-trust-anchor/1",
+  "issuer_id": "SYN-JUMP",
+  "key_sha256": "675a0c30df03cc9bad3c11cc3e0fff930a549d2f2f2889657fce9dd6a105acce",
+  "spki_base64": "MCowBQYDK2VwAyEAce3XZRBZrQpZusR6vaL4MdlyHQLd1EGd6bngSoR3+RI=",
+  "manifest_sha256": "8af4cad20b37958fdc3b1f6aa8d613a3f33495f3c4c5b95c8e4adc1492785b75"
+}

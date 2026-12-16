@@ -82,6 +82,11 @@ def authenticate(envelope, anchor):
          else HEX.fullmatch(m["previous_manifest_sha256"])) and m["source_kind"] == "SYNTHETIC_INPUT" and
          m["price_kind"] == "RESEARCH_ASSUMPTION" and m["result_kind"] == "HYPOTHETICAL_ESTIMATE" and keys(m["artifacts"], ARTIFACTS),
          "MANIFEST_SCHEMA")
+    return verify_signature(m, s, anchor)
+
+
+def verify_signature(m, s, anchor):
+    """Check the independently pinned message. Caller must validate its schema."""
     need(keys(s, ("algorithm", "value", "key_sha256")) and s["algorithm"] == "Ed25519" and HEX.fullmatch(s["key_sha256"]),
          "SIGNATURE_SCHEMA")
     need(keys(anchor, ("schema", "issuer_id", "key_sha256", "spki_base64", "manifest_sha256"))
