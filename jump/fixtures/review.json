@@ -1,0 +1,10 @@
+{
+  "previous": null,
+  "decision": {
+    "scope": "3eed0a2f07ac39f018d485c4b98cf302d792e8c33ddd8bb3c5e48703b65de63c",
+    "actor": "SYN-REVIEWER",
+    "at": "2026-10-02T00:00:00Z",
+    "expires": "2026-11-01T00:00:00Z",
+    "reason": "SYNTHETIC_REPLAY_REVIEWED"
+  }
+}

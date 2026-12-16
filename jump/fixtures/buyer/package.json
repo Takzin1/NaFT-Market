@@ -1,0 +1,292 @@
+{
+  "manifest": {
+    "schema": "naft-agricultural-buyer/2",
+    "issuer_id": "SYN-JUMP",
+    "claim": {
+      "claimId": "SYN-A1",
+      "source": {
+        "source": "SYN-FARM-LOG",
+        "acquired": "2026-10-01T00:00:00Z",
+        "use": "SYNTHETIC_ALLOWED",
+        "redistribution": "SYNTHETIC_ALLOWED",
+        "farm": "SYN-F1",
+        "field": "SYN-P1",
+        "activity": "SYN-A1",
+        "start": "2026-05-01",
+        "end": "2026-09-30"
+      },
+      "format": "csv",
+      "method": {
+        "id": "SYN-RICE-DRAINAGE",
+        "version": "1.0",
+        "reference": "AG-005",
+        "referenceUrl": "https://www.maff.go.jp/j/kanbo/kankyo/seisaku/climate/jcredit/241226.html",
+        "status": "RESEARCH_ASSUMPTIONS_ONLY",
+        "officialFactor": null,
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "units": {
+          "area": "m2",
+          "baseline": "day",
+          "drainage": "day",
+          "material": "kg"
+        },
+        "factors": {
+          "saving": 750,
+          "m2PerHa": 10000,
+          "microPerKg": 1000,
+          "extension": 7
+        },
+        "factorUnits": {
+          "saving": "kgCO2e/ha",
+          "extension": "day",
+          "microPerKg": "micro_tCO2e/kgCO2e",
+          "m2PerHa": "m2/ha"
+        },
+        "factorSource": "SYNTHETIC_SCENARIO_NOT_OFFICIAL",
+        "conditions": [
+          [
+            "gt",
+            "area",
+            0
+          ],
+          [
+            "gte",
+            [
+              "sub",
+              "drainage",
+              "baseline"
+            ],
+            "extension"
+          ]
+        ],
+        "exclude": "IF_ANY_CONDITION_FALSE",
+        "allocation": "SINGLE_PLOT_100_PERCENT",
+        "formula": [
+          "floorDiv",
+          [
+            "mul",
+            "area",
+            "saving",
+            "microPerKg"
+          ],
+          "m2PerHa"
+        ],
+        "resultUnit": "micro_tCO2e",
+        "rounding": "FLOOR_ONCE",
+        "uncertainty": "UNQUANTIFIED",
+        "tables": {}
+      },
+      "methodHash": "ee3a6656c5309eeccc52edf8d49dee24a0a064fe98afaec0da1a4be768bf6743",
+      "inputs": {
+        "area": 20000,
+        "baseline": 10,
+        "drainage": 18,
+        "material": 50
+      },
+      "refs": {
+        "area": "SYN-E1",
+        "baseline": "SYN-E2",
+        "drainage": "SYN-E3",
+        "material": "SYN-E4"
+      },
+      "evidence": [
+        {
+          "source": "SYN-FARM-LOG",
+          "acquired": "2026-10-01T00:00:00Z",
+          "use": "SYNTHETIC_ALLOWED",
+          "redistribution": "SYNTHETIC_ALLOWED",
+          "farm": "SYN-F1",
+          "field": "SYN-P1",
+          "activity": "SYN-A1",
+          "start": "2026-05-01",
+          "end": "2026-09-30",
+          "evidence": "SYN-E1",
+          "kind": "area",
+          "value": "20000",
+          "unit": "m2",
+          "rawHash": "0d8fcd35917f3e54d1e5ec15cbf2a4df4dce54234f607e62a073a9e33c3d7bce",
+          "version": "1.0",
+          "missing": false,
+          "verification": "STRUCTURE_CHECKED"
+        },
+        {
+          "source": "SYN-FARM-LOG",
+          "acquired": "2026-10-01T00:00:00Z",
+          "use": "SYNTHETIC_ALLOWED",
+          "redistribution": "SYNTHETIC_ALLOWED",
+          "farm": "SYN-F1",
+          "field": "SYN-P1",
+          "activity": "SYN-A1",
+          "start": "2026-05-01",
+          "end": "2026-09-30",
+          "evidence": "SYN-E2",
+          "kind": "baseline",
+          "value": "10",
+          "unit": "day",
+          "rawHash": "0d8fcd35917f3e54d1e5ec15cbf2a4df4dce54234f607e62a073a9e33c3d7bce",
+          "version": "1.0",
+          "missing": false,
+          "verification": "STRUCTURE_CHECKED"
+        },
+        {
+          "source": "SYN-FARM-LOG",
+          "acquired": "2026-10-01T00:00:00Z",
+          "use": "SYNTHETIC_ALLOWED",
+          "redistribution": "SYNTHETIC_ALLOWED",
+          "farm": "SYN-F1",
+          "field": "SYN-P1",
+          "activity": "SYN-A1",
+          "start": "2026-05-01",
+          "end": "2026-09-30",
+          "evidence": "SYN-E3",
+          "kind": "drainage",
+          "value": "18",
+          "unit": "day",
+          "rawHash": "0d8fcd35917f3e54d1e5ec15cbf2a4df4dce54234f607e62a073a9e33c3d7bce",
+          "version": "1.0",
+          "missing": false,
+          "verification": "STRUCTURE_CHECKED"
+        },
+        {
+          "source": "SYN-FARM-LOG",
+          "acquired": "2026-10-01T00:00:00Z",
+          "use": "SYNTHETIC_ALLOWED",
+          "redistribution": "SYNTHETIC_ALLOWED",
+          "farm": "SYN-F1",
+          "field": "SYN-P1",
+          "activity": "SYN-A1",
+          "start": "2026-05-01",
+          "end": "2026-09-30",
+          "evidence": "SYN-E4",
+          "kind": "material",
+          "value": "50",
+          "unit": "kg",
+          "rawHash": "0d8fcd35917f3e54d1e5ec15cbf2a4df4dce54234f607e62a073a9e33c3d7bce",
+          "version": "1.0",
+          "missing": false,
+          "verification": "STRUCTURE_CHECKED"
+        }
+      ],
+      "micro": 1500000,
+      "scope": "3eed0a2f07ac39f018d485c4b98cf302d792e8c33ddd8bb3c5e48703b65de63c"
+    },
+    "decision": {
+      "scope": "3eed0a2f07ac39f018d485c4b98cf302d792e8c33ddd8bb3c5e48703b65de63c",
+      "actor": "SYN-REVIEWER",
+      "at": "2026-10-02T00:00:00Z",
+      "expires": "2026-11-01T00:00:00Z",
+      "reason": "SYNTHETIC_REPLAY_REVIEWED"
+    },
+    "market": {
+      "state": "VERIFIED",
+      "eligible": false,
+      "verifiedMicro": null,
+      "certifiedMicro": null,
+      "registry": "UNCONFIRMED"
+    },
+    "dependencies": {
+      "evidence": "293e50259c6f9ff27dfa73fc3865e73d23c414331620fa78ff4d8294399bff3e",
+      "field": "0d723c924fe7c12434b6b6ea052c97024f7962b0df2dc132f323bc958a7f28f8",
+      "formula": "5fd1880a6b7031cffb3a19b1be0c1b33cf9d05db3452f548e5cd98e06daaed86",
+      "factor": "277ebcab4ff361e74ea3ebd6ed7911cdf9a2003b55d46900a2e661016d0cb3a9",
+      "method": "ee3a6656c5309eeccc52edf8d49dee24a0a064fe98afaec0da1a4be768bf6743",
+      "approval": "b82f4598ea51038f791c953dc539801af871028c6b6b911a82561c9e4f6adca5",
+      "eligibility": "972d56861af5648ba0b8a9a05c14d3a8c7a3e89c85ab501c08d50ce07215808f",
+      "threshold": 7
+    },
+    "history": [
+      {
+        "scope": "3eed0a2f07ac39f018d485c4b98cf302d792e8c33ddd8bb3c5e48703b65de63c",
+        "previous": null,
+        "at": "2026-10-02T00:00:00Z",
+        "result": "REPRODUCED"
+      }
+    ],
+    "buyer": {
+      "schema": "naft-buyer-pack/1",
+      "lot_id": "SYN-A1",
+      "methodology": "NAFT-SYNTHETIC@1",
+      "formula_version": "1.0.0",
+      "units": {
+        "quantity_micro": "micro_tCO2e",
+        "price_jpy_per_t": "JPY/tCO2e",
+        "probability_bps": "bps",
+        "fee_bps": "bps",
+        "cost_jpy": "JPY"
+      },
+      "price_assumption": {
+        "synthetic": true,
+        "source": "NAFT_RESEARCH_ASSUMPTION",
+        "as_of": "2026-10-02",
+        "value": "3000"
+      },
+      "evidence": [
+        {
+          "ref": "synthetic/lot.json",
+          "sha256": "ff5b9fdebece8da26fc385a0579a9353f869763e9f2b5bad1d2c84244cefc714",
+          "content": "{\"serial\":\"SYN-A1\",\"denomination_tco2e\":\"1.5\",\"registry_state\":\"MOCK_ISSUED\",\"custody\":\"MOCK_LOCKED\",\"duplicate_claim_flag\":false,\"synthetic\":true}"
+        },
+        {
+          "ref": "synthetic/manifest.json",
+          "sha256": "5b5a14e0a8f7b9182e35d37f8fa90a2844ba78963ad7fce14484f2c80e6c41b8",
+          "content": "{\"schema\":\"naft-buyer-source-manifest/1\",\"lot_id\":\"SYN-A1\",\"methodology\":\"NAFT-SYNTHETIC@1\",\"evidence\":[{\"ref\":\"synthetic/lot.json\",\"sha256\":\"ff5b9fdebece8da26fc385a0579a9353f869763e9f2b5bad1d2c84244cefc714\"}]}"
+        }
+      ],
+      "preview_input": {
+        "schema": "naft-tokenization-preview-input/1",
+        "mode": "SYNTHETIC_REGISTRY",
+        "source_package_hash": "5b5a14e0a8f7b9182e35d37f8fa90a2844ba78963ad7fce14484f2c80e6c41b8",
+        "formal_certification": false,
+        "certified_tco2e": null,
+        "registry_id": "NAFT-SYNTHETIC-REGISTRY",
+        "registry_permission": "SIMULATION_ONLY_NOT_LEGAL_CONSENT",
+        "items": [
+          {
+            "serial": "SYN-A1",
+            "denomination_tco2e": "1.5",
+            "registry_state": "MOCK_ISSUED",
+            "custody": "MOCK_LOCKED",
+            "duplicate_claim_flag": false,
+            "evidence_digest": "ff5b9fdebece8da26fc385a0579a9353f869763e9f2b5bad1d2c84244cefc714"
+          }
+        ],
+        "quote": {
+          "price_per_unit_jpy": "0",
+          "fee_bps": 0
+        }
+      },
+      "valuation_receipt": {
+        "schema": "naft-valuation-receipt/1",
+        "formula_version": "1.0.0",
+        "quantity_kind": "SYNTHETIC_REGISTRY",
+        "source_package_hash": "5b5a14e0a8f7b9182e35d37f8fa90a2844ba78963ad7fce14484f2c80e6c41b8",
+        "preview_receipt_hash": "7b48268b9ac84fb558008479392be9c93ae71f723cf95b06385dd010126062d9",
+        "scenario": {
+          "quantity_micro": "1500000",
+          "price_jpy_per_t": "3000",
+          "probability_bps": 10000,
+          "fee_bps": 0,
+          "cost_jpy": "0"
+        },
+        "result": {
+          "gross_jpy": "4500",
+          "expected_net_jpy": "4500",
+          "break_even_price_jpy_per_t": "0"
+        },
+        "valuation_status": "HYPOTHETICAL_NOT_MARKET_QUOTE",
+        "formal_certification": false,
+        "certified_tco2e": null,
+        "production_mint_authorized": false,
+        "receipt_hash": "33f83039ec69134576232ddce7504627200f83807f010703d7a80d987e29460f"
+      }
+    },
+    "raw": "ZXZpZGVuY2UsZmFybSxmaWVsZCxhY3Rpdml0eSxzdGFydCxlbmQsa2luZCx2YWx1ZSx1bml0ClNZTi1FMSxTWU4tRjEsU1lOLVAxLFNZTi1BMSwyMDI2LTA1LTAxLDIwMjYtMDktMzAsYXJlYSwyMDAwMCxtMgpTWU4tRTIsU1lOLUYxLFNZTi1QMSxTWU4tQTEsMjAyNi0wNS0wMSwyMDI2LTA5LTMwLGJhc2VsaW5lLDEwLGRheQpTWU4tRTMsU1lOLUYxLFNZTi1QMSxTWU4tQTEsMjAyNi0wNS0wMSwyMDI2LTA5LTMwLGRyYWluYWdlLDE4LGRheQpTWU4tRTQsU1lOLUYxLFNZTi1QMSxTWU4tQTEsMjAyNi0wNS0wMSwyMDI2LTA5LTMwLG1hdGVyaWFsLDUwLGtnCg==",
+    "pdf": null
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_sha256": "7ca74bb0945010f045d903a77aa64348970aef835577a134890276e2b97946e4",
+    "value": "IqVnBZG7ajWU1dwf+3DbTn+SVnB9aKvOLakUJZ53vxDkHMkazlJR6OHa21GuMEnc+nuji4X8l3GI2D/wX22lDA=="
+  }
+}

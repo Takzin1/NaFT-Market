@@ -1,0 +1,10 @@
+origin 6d3c1d0701db1f5aa540cfc17061030bbadfba5a import: 本体（core）とIEEE版（ieee）を転記
+origin/feat/buyer-verification-v1 8977055e269479c25699e2303acf0a91026d5d4e feat: offline buyer verification pack, independent replay and local storage parity
+origin/feat/data-ingestion-v1 253bb62247ae6c8570a9e408b2d608dbaae0275e feat: local synthetic data ingestion and buyer pack pipeline
+origin/feat/edge-frontier 14fde63bce4b5497c324de453f95b1a431ebd9e8 feat: add Cloudflare staging migration and authenticated research valuation API
+origin/feat/evidence-provenance-v2 ae90186e114b16863e6bc522505d591925957961 fix(provenance): require supported methodology before invalidation
+origin/feat/green-shift-demo 422067e6620c12f09e98ed7a753bd8cc23289340 fix: pin browser CI to Playwright-supported Ubuntu 24.04
+origin/feat/p85-carbon-exchange 684906b6e67469aab29c12761c7e9e6589d8563f feat(settlement): execution version 4, settlement center, DvP model checks and benchmark
+origin/feat/quantitative-valuation e965ee72c950ff6263c02393f08daca9538b4b22 feat: add versioned economic valuation, independent oracle, Colab and optimized sweep
+origin/feat/testnet-token-conversion 7218e28ddf7bb00abe29e5ca816e8131d7004875 test: avoid removed Foundry testFail prefix
+origin/main 6d3c1d0701db1f5aa540cfc17061030bbadfba5a import: 本体（core）とIEEE版（ieee）を転記

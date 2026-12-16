@@ -1,0 +1,140 @@
+origin/claude/confident-knuth-4zv6wi 28c5edcb9b249eb37ac0351dbcaaea22a5259f0b feat(export): offline research evidence bundle for the NaFT Market sandbox
+origin/codex/ieee-climatechain-mrv 6f7717da6e737c946b9b09e073a2dfc1ebd4e7fa feat: complete IEEE demo candidate lifecycle and double-counting guards
+origin/docs/browser-smoke-status 6d2b5e0b4d1c493d2dd152315b58bb70febd6fa1 docs: distinguish Chrome smoke from full browser QA
+origin/docs/dmrv-source-evidence-20261025 58a8def0f31d1e235a391bb5f83f405547ce330d docs: expose five-source literature dossier from README
+origin/docs/gikuten-video-85s-2026 a11742c368b70e63db1eb9d80ab217ebe18856a8 docs(gikuten): add 2026 application form copy and 10-page submission checklist
+origin/docs/p81-5-yomiyasu-documentation-overhaul 66cf1c4029f76f0d4cc390d3074c0f6cfa33f606 docs: NaFT Core README as a version-aware MRV evidence compiler; Japanese UI link labels
+origin/docs/readme-judge-first-rewrite-20261103 6f1dd6d035e41c33da1486085da0d16d0e4ad8fd docs: normalize archived README whitespace and final newline
+origin/feat/activity-change-impact 362a6e25c84c470c935b10c19fc4305fbfd2f8e2 docs: update impact-analysis implementation status
+origin/feat/asia-mrv-baseline-parity-20261018 1a53db796ff0cd941b78f790d773f50942673fae test(mrv): reject altered source values in IPCC example replay
+origin/feat/asia-observation-source-harvest-dock-20261019 9af13f6d751b0a5e63c8a419ad0d7fd70160c902 fix(mrv): allow CN provenance for explicit Chinese observation unit adapters
+origin/feat/asia-observation-source-harvest-dock-protocol-20261019 007f52b1ad2b3b04e8bcbe0506a04ad5ba2aa2f5 fix(test): compare complete hourly original header and daily registered prefix correctly
+origin/feat/bluecarbon-edition-bridge-v1 70991da3728da69b469e60dc6ba6e1cdcd322051 Merge main into Blue Carbon bridge branch; retain all regression tests
+origin/feat/climatechain-ja-full 64a56c6abeb02467cc5769db2aad3a1d0661f727 feat: ClimateChain画面の未訳68件を日本語化し置換の死角2件を修正
+origin/feat/demo-gif-reviewer-demo bba09e170b543185304186f7a6df309d569cfa87 docs: remove misnamed demo-final.gif
+origin/feat/github-pages-demo 3fb576a4ad735c8ba94326b29bba4ce48847affb chore: disable Jekyll for static reviewer demo
+origin/feat/greenshift-p81-p83 460643d9ffc693db325abc0f585aa0690ef27c14 feat(P89-P90): replayable decisions, shadow valuation and submission draft
+origin/feat/ieee-major-capabilities-ja-20261025 1fb60d091b4605f146a75019d95b33d313ab5efb docs: link Japanese IEEE migration follow-on roadmap
+origin/feat/incremental-compiler-replay-v1 ed9a2959657c729ace41d2c27ec60186cdfb1b07 ci: capture no-claim research timing alongside incremental oracle tests
+origin/feat/ipcc-ph-independent-oracle-20261018 941932b5ef7abd01df9088387ff2e30e732cd3b5 feat(mrv): add independent IPCC rounding-stage and PH JCM gas boundary oracles
+origin/feat/ja-ag005-gxets-cost-sync-20261018 bd5d9b53ee7c7e581a44b31d5d5ab0277d5f13e9 feat(ja): add bounded AG-005/GX-ETS reference calculations and sync IEEE cost estimator
+origin/feat/ja-original-observation-attribution-gate-20261018 b2e12d2151dc25f452da7c779fc455a89fe604c8 feat(japan): add synthetic matched-context area-rate attribution, preserve primary-data fail-closed
+origin/feat/ja-published-field-replay-attribution-20261018 e3e38edfd9f30499798eb47bd9b150c9704087bb test(ja): check browser fixture matches source JSON and scripts loaded
+origin/feat/japan-aggregate-reconciliation-20261019 2d536ea26cf0bca2e49c24eb3b855a55833c3745 docs(japan): require reported-value decimal grid for precision comparisons
+origin/feat/japan-cn-native-source-preflight-20261019 9ffeecc5701985cecd04d41e06d368453ada0467 docs(japan): link native China source preflight from README
+origin/feat/japan-ieee-independent-oracle-sync-20261019 bb2c76206d2b14c92b34638ea671bf9f34edc218 feat(japan): sync IEEE independent flux oracle and verify production adapter parity
+origin/feat/japan-native-ch4-original-bytes-fix-20261019 75fe9a54c04a3d6ad6234f984441ca2e8eedce5b docs(japan): note empirical original header fix and metadata acquisition in README
+origin/feat/japan-observation-adapter-qc-20261019 2573145db8ffc2cf739da49f00c333759b149c0c feat(mrv): typed CH4 observation adapters, explicit QC coverage and independent oracles
+origin/feat/japan-offline-observation-import-20261019 401c4b8c94d29d1ebce1aae80fd964aea1bb5d36 docs(japan): link local observation CSV import from README
+origin/feat/japan-original-field-observations-20261018 c37b107930ea84ee4d8221ce1afc6c3061485c33 fix(japan): embed source-mirrored paper aggregates without network fetch; assert fixture parity
+origin/feat/japan-raw-flux-integrity-replay-20261019 f9232ba219e7fa2286eb133f13b696c8cb360b62 fix(docs): resolve observed-aggregate reference from docs path
+origin/feat/japanflux-jp-hrt-badm-conflict-audit-20261019 66b521a57a9430fb45e88a645773cbe18bc306b7 docs(japan): surface BADM CH4 method and measurement start conflicts in README
+origin/feat/japanflux-jp-hrt-v200-source-gate-20261019 fd71530f8b4aef7de78a1a39796fbbd242e2efb2 docs(japan): introduce JP-Hrt v2 real ZIP provenance/QC source gates
+origin/feat/jp-hrt-thesis-protocol-lineage-20261019 e41b00f5c12b0d0fcd346633e383668d03fb363d docs(rice): cross-program study pack and conflicting 2024 Gold Standard tier numbering
+origin/feat/mitou-impact-proof-harness 23335e8191662e02a6718af353f488951428773c docs: document bounded impact soundness evidence
+origin/feat/mitou-mrv-core ac4f8b5a802fc63071d71ef145ef5755896a0e57 docs: bound 100-claim experiment claims
+origin/feat/mitou-reviewer-demo 043da9d5290e7e2d096cda8fa5d7e29e0c88e2ea docs: document shared reviewer impact computation
+origin/feat/mrv-visibility-performance 6fac0dddfcfec091bad51a69365cf0e043b9608e feat: visualize MRV progress and reduce render overhead
+origin/feat/naft-audit-readiness-report-20261019 0d757d5fe69212f66acb0c5539d8e7538ccf2a84 docs(mrv): add public reproducibility commands for bounded research-readiness report
+origin/feat/naft-evidence-readiness-ja-20261102 c2168f5455bc1c1e9525145a6666a683ffb5e02b test(browser): cover real mobile source readiness route, no approval controls and QC warnings
+origin/feat/opm-fair-interoperability 3bee0f4566641544bd950eb776da0e72fe0f2965 docs: index OPM v1.1 and FAIR provenance research bridge
+origin/feat/p1-rice-methods-independent-replay-ja-20261102 306136a20dd7568942cd272638ca2218cfc2c7df docs(P2): source 2026 Verra active-method status, Gold SOC risk update and J-Credit version-confirmation backlog
+origin/feat/p10-climatetech-design-data-explorer-20261103 c2f8ba2aec94da6c95128afd55409aca8b5d4b96 test(ci): run real 390px/1280px Chrome GX Atlas interaction and layout smoke after legacy reviewer tests
+origin/feat/p11-real-file-chamber-ingest-20261103 8c71dad304fca50335139b0879f9f953ae1d488d docs: surface P11 physically imported chamber data and real rice dataset provenance without fabricated credit claims
+origin/feat/p12-estat-2025-original-xls-prefecture-20261103 029c6578b7069bcbbecd64fc6c58449dbbd8561a docs: announce real 2025 e-Stat original XLS 47-pref ingestion with P12 replay guard and GX panel
+origin/feat/p13-estat-2023-2024-original-rice-xls-20261103 a7519aaf3a512c7220a71bea3b19d5085815972f docs(P13): capture four genuine conflicting legacy-P9 yield values
+origin/feat/p14-gimje-real-zip-xlsx-audited-20261103 0ce7e39fc5b7c774fbd57b24194ed8a6ec4fb3fb docs(P14): record real Gimje source acquisition, 1422 measured CH4 flux rows and no-certification boundary
+origin/feat/p15-gimje-real-sampling-cadence-qc-20261103 dd0e3668037bd9c80fa0d478cf7071e0b024fcb0 fix(P15): update aggregate stage stats by group key, not raw scalar key
+origin/feat/p16-jp-six-crops-1883-2022-real-zip-20261103 f2af0c56b51e93d361cd9280f97da6a4b3b67645 fix(P16): correct 1924 Soybean national area vector to exact verified original bytes
+origin/feat/p17-japan-crop-1883-2022-full-remaster-20261103 1b10dfc6d72e3d548c4e58838cbf619e450a58f1 docs(P17): link six published complete remastered data files and explicit source rights limits
+origin/feat/p18-maff-ag005-two-source-guides-20261103 24edd852a2af18fe65a265bc840f495a19cceae8 feat(P18): audit two MAFF midseason-drain PDFs and gate parcel evidence by crop year
+origin/feat/p19-asia-rice-ch4-2001-2015-geotiff-live-atlas cb2e794bcab192424471b8a9019654bb7b5ad800 feat(P19): production Asia CH4 annual raster atlas with 15-year spatial map, source gates, and Chrome regression
+origin/feat/p2-method-provenance-soc-guard-20261102 e840bf8d378c45b1efcd59f32b7dc07dbd53224f docs: explain fail-closed AG-005 version and SOC evidence gate with executable CLI
+origin/feat/p20-annual-rice-ch4-offline-exact-replay-20261103 574c630504a318b86e1d390cc2a8f1d277a2ad0d feat(P20): replay 15 annual rice CH4 GeoTIFF originals against deployed P19 tiles
+origin/feat/p21-jaxa-lulc-2024-first-three-source-tiles 481bf893ec1cc50bae109ef02d23f4fd78743867 test(P21): include one table header row in 15-class table assertion
+origin/feat/p22-jaxa-lulc-2024-batch02-n30e129 a0344c153230d38ea6bd086b5c7066744ea41c8b feat(P22): add JAXA LC_N30E129 2024 landcover source as second tile batch
+origin/feat/p23-jaxa-landcover-batch03-six-geotiffs-20261103 29bbae3e02ad3dbde4c61140f349b2e9de577200 docs: add P23 section to research log after merging main
+origin/feat/p24-jaxa-landcover-batch04-six-tiles-20261103 e2c2d2e8a3e27fb7d29c5ab5b1352c43466cb262 test(P23): preserve historical 10-tile manifest parity while P24 adds 6 more
+origin/feat/p25-jaxa-lulc-batch05-six-tiles-20261104 e6e711fd3e715c3cc9ce33025be7841511595583 feat(P25): verify 6 user-supplied JAXA 2024 LULC rasters and extend GX Atlas to 22 tiles
+origin/feat/p26-global-registry-bluecarbon-intake 6fea951f9b8816e4e99699490738f89127a18641 docs(p26): surface official 2026 fude download + eMAFF chiban links and 7 government/IPCC PDFs
+origin/feat/p27-sea9-zenodo-v100-intake 277226dd531b3113f077bc21473a40f03c1c79e3 fix(p27): preserve invalid isotope sampling date-range error instead of masking with broad ValueError
+origin/feat/p29-hokkaido-soil-shapefile-source-20261109 a09ca225f37ac85a521ef61b6c15e87fd1cd79d3 test(p29): retain exact provenance label for UI regression
+origin/feat/p3-offline-method-source-intake-20261102 2a3867abebbafed8355948975c2f6d7077eaba89 docs: link P3 offline publisher-source intake and bound attestation claims from README
+origin/feat/p30-aomori-soil-gis-20261109 e15e051064974bf41c223e3d74cdd246ccc3c29c feat(p30): wire Aomori GIS source panel and CI, keep Hokkaido intact
+origin/feat/p31-iwate-soil-gis-20261109 4bccf1af17980ee969430135334de5225d135465 feat(P31): connect Iwate GIS panel to GX Atlas and regression CI
+origin/feat/p32-miyagi-soil-gis-20261109 8983ff338e0daabd6efee3f17b13d705081c1aff feat(P32): wire Miyagi soil GIS into read-only GX Atlas and CI
+origin/feat/p33-yamagata-soil-gis-20261109 a36900b099cfd74fb2454cafdb4234cf37047308 feat(P33): connect Yamagata soil GIS dashboard and CI while preserving four existing prefectures
+origin/feat/p34-akita-soil-gis-20261109 a88336f12903bc00289deb7175fd74854bc0eb45 feat(P34): wire Akita soil GIS panel and regression tests to NaFT
+origin/feat/p35-fukushima-soil-gis-20261109 9584c826dbebc35415ef335e2e3dc98010156eb7 feat(P35): wire Fukushima soil GIS into GX Atlas and regression runner
+origin/feat/p36-ibaraki-soil-gis-20261109 fb1364ceb27b22debf232f71ca79df39bbbe66e3 feat(P36): wire Ibaraki source-audited panel and conflict regression into NaFT
+origin/feat/p37-tochigi-soil-gis-20261109 b7dd4313e89570be9af6edccd0b75da239fd260e test(P37): independently assert anomalous-foreign-code and total-count mutation guards
+origin/feat/p38-saitama-soil-gis-20261109 30094f117dea7a5ab90e9bd68ce5e5d2fa7a3001 feat(P38): wire Saitama soil GIS panel and 215-pair integrity checks into NaFT
+origin/feat/p39-gunma-soil-gis-20261109 3ae3af935fdd712f98de344cf375a1fc5265c40e feat(P39): wire Gunma soil Atlas and 94-pair regression checks
+origin/feat/p4-method-source-change-impact-20261102 af3364de14f5989c88514c1f075cbae2a8e677ca docs: announce P4 version-drift and local PDF impact-review pipeline with strict certification limits
+origin/feat/p40-tokyo-soil-gis-20261109 ffd0dba3ac6419bac7d1116cda5b74a8b43bef3e feat(P40): connect Tokyo soil GIS, island subprefecture panel and 472-record CI coverage
+origin/feat/p41-chiba-soil-gis-20261109 35820a99e166a94859a7cef26c0918452cb94059 feat(P41): wire Chiba soil dashboard and prefecture-code audit to NaFT
+origin/feat/p42-kanagawa-soil-gis-20261109 f9fa8c0d34ec8a4161dac7c3d013afdc602d095d feat(P42): wire Kanagawa soil panel and original-code/GUN integrity checks into NaFT
+origin/feat/p43-niigata-soil-gis-20261109 948b707b9d88f695269458cd1711d1352a56989e feat(P43): connect Niigata GIS panel and nonbijective municipality-code guards to NaFT
+origin/feat/p44-ishikawa-soil-gis-20261110 fb8d2f6611c667925839bf241c990eabba07302a fix(P44): correct historical Nonoichi feature-count assertion syntax
+origin/feat/p45-toyama-soil-gis-20261110 318c4369116bab2cc16832c2043a35a747355475 feat(P45): wire Toyama soil GIS browser view, provenance audit and regression checks
+origin/feat/p46-fukui-soil-gis-20261110 acc87be564ccf790d2d388c784a832b781c604cf feat(P46): connect Fukui soil source panel and full suite regression tests
+origin/feat/p47-yamanashi-soil-gis-20261110 257db159eba0c78b4861656cb7f386e00599da73 feat(P47): load Yamanashi soil GIS, route in GX Atlas and enforce provenance CI
+origin/feat/p48-nagano-soil-gis-20261110 64234c1c801a6b01b088946e2905477589b7f72b feat(P48): wire Nagano GIS source-audited panel and audit/test into NaFT CI
+origin/feat/p49-gifu-soil-gis-20261110 fcc582c6949eff42974ccf60e4ea10168e7172ef feat(P49): wire Gifu soil GIS panel and source/soil-null regression into NaFT
+origin/feat/p5-official-clause-evidence-graph-20261102 6bcd42fd58ca93d4962fe4674b6d5ee51b34a1bc docs: P5 14-clause research evidence dependency graph, GS SOC effective-period update and limits
+origin/feat/p50-shizuoka-soil-gis-20261110 6a5dac6836718529ef724a1cbb9322a093759872 fix(P50): separately test foreign-prefecture and domestic landuse tampering guards
+origin/feat/p51-aichi-soil-gis-20261110 1b1a1d0a9b746da54f60da2b30d2aa702e18ab24 feat(P51): wire Aichi soil GIS panel and provenance audits into NaFT
+origin/feat/p52-mie-soil-gis-20261110 363ab70c0d29ad2ed3d7b73d3c1a687742b86285 feat(P52): integrate Mie source-audited soil panel into GX Data Atlas and CI
+origin/feat/p53-shiga-soil-gis-20261110 36b196aa969c524659f39274194fd5b3a86c66ff feat(P53): wire Shiga soil GIS into GX Atlas and CI
+origin/feat/p54-kyoto-soil-gis-20261110 1bf8b079c6b373eee50479e317f18490ca4c0a20 feat(P54): wire Kyoto soil GIS into Data Atlas and shared test runner
+origin/feat/p55-osaka-soil-gis-20261110 65200a33df18aacfefdac0301462640129c1404b feat(P55): wire Osaka 764-polygon panel and source audits into NaFT
+origin/feat/p56-hyogo-soil-gis-20261110 1783dee3a0e24e0879876fd50e6b301e9235bd60 feat(P56): wire Hyogo source-audited soil GIS into GX Data Atlas and CI
+origin/feat/p57-nara-soil-gis-20261110 8a34165cfaf6dc0598048918348cad869448e212 feat(P57): wire Nara 855 soil polygons into Atlas and CI checks
+origin/feat/p58-wakayama-soil-gis-20261110 0b75b4163ac8803dbfa7c52b19eb9fba9110ddbf feat(P58): wire Wakayama soil GIS panel and source audits into GX Data Atlas
+origin/feat/p59-tottori-soil-gis-20261110 92c614d0ff20db41f79c8668ac5a36ab8c3d0844 data(P59): integrate audited Tottori soil GIS source and GX Atlas panel
+origin/feat/p6-verified-local-originals-evidence-20261102 1cef2b09f368bcc5329caa89dfdc5bac0bd01f76 docs: add page-grounded user-supplied original source verification to NaFT research README
+origin/feat/p60-shimane-soil-gis-20261110 0cb75eb4380b42a01a3d84b7e0e2a5c4df46f592 data(P60): integrate audited Shimane agricultural soil GIS (927 polygons)
+origin/feat/p61-okayama-soil-gis-20261110 9b6bfc7f24ea351661ed3e10f1de292b8875e8da fix(P61): correct original DBF file SHA-256 in provenance ledger
+origin/feat/p62-hiroshima-soil-gis-20261110 4d5ea05b352972ebf68302e6619186fc0596751d data(P62): integrate audited Hiroshima soil GIS (1,209 polygons)
+origin/feat/p63-yamaguchi-soil-gis-20261110 23144f0ef51e5e5e2abb84232dd738e3c54d6ea1 data(P63): integrate audited Yamaguchi agricultural soil GIS (1,033 polygons)
+origin/feat/p64-tokushima-soil-gis-20261110 0efa0bc6f91ea8c1ee5c2452865fec40ceed36f7 data(P64): integrate audited Tokushima agricultural soil GIS (692 polygons)
+origin/feat/p65-kagawa-soil-gis-20261110 b2e7774c16fd8bb6fd9e7b59eabb10d7d88ab6c3 data(P65): integrate audited Kagawa agricultural soil GIS (508 polygons)
+origin/feat/p66-ehime-soil-gis-20261110 64620b857e959df789b9a230027e41be33af1a7a data(P66): integrate audited Ehime agricultural soil GIS (629 polygons)
+origin/feat/p67-kochi-soil-gis-20261110 77aa67b3e1deb4483e3f5b4f960e3eba9ac81d1d data(P67): integrate audited Kochi agricultural soil GIS (767 polygons)
+origin/feat/p68-fukuoka-soil-gis-20261110 71564bda4e5b06f7496648b7aefdff212b4070e2 test(P68): add private original verification, GX atlas wiring and regression checks
+origin/feat/p69-saga-soil-gis-20261110 212ee50547fcfde2bc85eb690db189477e81141d test(P69): verify Saga source quality exception, local original replay and GX atlas integration
+origin/feat/p7-observation-data-intake-and-qc-20261102 e9ea83d4fb96c566c4082486eff733999ec42c23 fix(P7 test): construct genuinely malformed UTF-8 bytes rather than UTF-8-encoded Unicode literals
+origin/feat/p70-nagasaki-soil-gis-20261110 462b456be6e7672ae328186f78594b97aad3aff6 test(P70): add original-source audit replay and Nagasaki GX atlas regression
+origin/feat/p71-oita-soil-gis-20261110 0091344c1bcf7c56df1c9b1c78084ebb6cd39b63 test(P71): add private ZIP verification, Oita atlas wiring and regression checks
+origin/feat/p72-kumamoto-soil-gis-20261110 a6a475a7cb0a5f5a437de82e1ac22ac0007a2f08 test(P72): add Kumamoto source audit replay, atlas wiring and regression checks
+origin/feat/p73-miyazaki-soil-gis-20261110 a630b073e100c9f5728ac1dfcefe173ab81c8b2f data(P73): integrate audited Miyazaki agricultural soil GIS (756 polygons)
+origin/feat/p74-kagoshima-soil-gis-20261110 d87d81c1cf1cf437916afd8918490d2939547529 fix(P74): remove trailing blank line to satisfy git diff --check
+origin/feat/p75-okinawa-soil-gis-20261110 25bd0ee66cd22e5b35f03f9f8d4bf93531eb277a fix(P75): remove trailing blank lines from national and Okinawa audit docs
+origin/feat/p76-national-soil-evidence-registry-20261110 a136e6f454d378ad777f765c63f0698cd33b7358 docs(P76): clarify offline static evidence snapshot and zero browser network requests
+origin/feat/p77-field-identity-2026-11-11 04e76705301e52ca1e200578da258a31f69a1ca5 feat(P77): connect local-first field identity research to GX Atlas and CI
+origin/feat/p78-forest-stand-gis-20261118 8d83e63e6dac89651fed5355fbf724bd509f9921 fix: correct PDF marker and receipt newline escape sequences
+origin/feat/p78-p80-forest-ag005-worklist 7c6caea857c8b14a64f7d56060e19235f271f63d chore(P78): mark CRLF forest register fixtures as intentional for whitespace checks
+origin/feat/p8-gimje-zenodo-native-docking-20261102 85c0a04a120a87d59aa7797e30988fbdd0075517 docs: P8 reproducible Gimje raw ZIP/XLSX intake dock to P7 with strict provenance and licensing boundary
+origin/feat/p80-environmental-valuation f8123bb28f2c9b658fdb9c3c56f962135176dcd0 fix(valuation): reject unknown observation provenance before quoting
+origin/feat/p805-integrated-evidence-valuation 981c498aba959986c20ff629d7543cb8fc962006 docs(P80.5): preserve README English-summary contract after integration
+origin/feat/p9-47pref-agriculture-pdf-coverage-20261103 0288a9c7cda1b663bda5c7692396146ea2e40621 docs: expose P9 47-prefecture agricultural PDF statistics, 15 regional evidence sources and safe historical AG005 formula preview
+origin/feat/primary-industry-mrv 4d239ebd520d33229339f03b3ff54f5fca4ce76b feat: add primary-industry MRV reference workflow and monitoring packages
+origin/feat/provenance-why-where-foundations 3711e4c4aa9e61c112ff4d6fe4025ee1c3f7a9e7 docs: link two-paper provenance extension from developer index
+origin/feature/gikuten-japanese-demo 6f069e5483de9685ee647d385094be878b782b9c test: check stylesheet href rather than script src
+origin/fix/load-reviewer-demo d8c79e0ed51fd624896a12ea6559157f6695dc25 test: prevent silent reviewer demo script omission
+origin/fix/mitou-integrity-ja-reviewer 02a2632cfc521fb9943859609b0dc777d6f4ebbb docs/ui: make synthetic fixture ratio non-performance explicit
+origin/fix/p28-prefecture-data-intake-20261109 2cee9ccd885ddb98bc1288958d70b1877bcd0ac4 fix(p28): wire prefectural source intake into GX Atlas and CI
+origin/fix/pages-proof-gate 22ccd0045a92b35b6364096da23ae3b7fc7adb87 ci: gate Pages deploy on impact proof report
+origin/hackathon/ieee-climatechain-2026 c87b534877293133ad92ac398b95936608bfd91b docs(ieee): record practical MRV scenario, SVG architecture and 1234 green assertions
+origin/main 24177fd17f71e790157078205fdf339a76d629b1 feat(P77): offline MAFF annual polygon field identity, HITL linkage and evidence lineage
+origin/release/ieee-climatechain-2026 6f7717da6e737c946b9b09e073a2dfc1ebd4e7fa feat: complete IEEE demo candidate lifecycle and double-counting guards
+origin/release/ieee-climatechain-2026-candidate 1743ede3db7b0ef5fdfcdd89804a81ac6ad8b0c4 docs(ieee): align ieee-climatechain-2026.md with completed Sepolia proof
+origin/release/ieee-climatechain-2026-design-candidate 6913b85dafa2777935172d11329673d29f7d9a6d test(climatechain): enforce mobile/desktop design, live 30-70 bar and scoped theme
+origin/release/ieee-climatechain-2026-practical-candidate c87b534877293133ad92ac398b95936608bfd91b docs(ieee): record practical MRV scenario, SVG architecture and 1234 green assertions
+origin/research/carboncredit-link-audit-20261025 1e1ae8089d5d3dce34b6d521466e543bdaae8694 docs: expose vetted carbon-credit link audit without implying data validation
+origin/test/browser-compiler-attestation c8a62d750a681f5f9259cfcaea06ed68aba12d76 ci: name full browser verification scope
+origin/test/browser-file-recheck d8ff2a302fec40782cc856dd53968fa0f471f5e6 ci: name Evidence browser verification scope
+origin/test/browser-six-route-flow 4e1500f377cc0be159745654831055f58c968b8c docs: update browser verification backlog
+origin/test/impact-evidence-matrix c8a437ba76261900dd7d06d67f464c398abe69e4 docs: expand Mitou Evidence-change proof scope
+origin/test/lineage-cycle-hardening 73f3d077ddce854003518629c88931ba050d16a0 docs: record dedicated lineage cycle regression
+origin/test/reviewer-browser-smoke 9235ef62b80360db19faeb3c89a6466812d73d7e test: verify Reviewer Demo route in headless Chrome

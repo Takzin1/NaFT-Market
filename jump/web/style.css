@@ -1,0 +1,22 @@
+:root{--ink:#132b27;--muted:#49665e;--green:#086c56;--line:#d5e2da;--paper:#f3f7f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:16px/1.65 system-ui,sans-serif;color:var(--ink)}
+header,.intro{display:flex;justify-content:space-between;align-items:center;gap:15px}
+header{background:#113c32;color:white;padding:16px max(5%,calc((100% - 1100px)/2));font-size:14px}
+strong{font-size:22px} small{letter-spacing:.08em;font-weight:600}
+main{width:min(1100px,92%);margin:36px auto}h1,h2{margin:0 0 16px;line-height:1.4}
+.intro button{background:none;border:1px solid var(--green);color:var(--green)}
+.summary,.layout{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+.summary div,article{border:1px solid var(--line);background:white;padding:22px;border-radius:12px}
+.summary div{font-size:14px;color:var(--muted)}b{display:block;font-size:25px;color:var(--ink)}
+#state{color:#974422}#note{border-left:4px solid #c99530;background:#fff7de;padding:12px}
+.layout{grid-template-columns:220px minmax(0,1fr)}nav button{display:block;color:var(--muted);background:none;text-align:left;width:100%}
+button,select,input{padding:10px 14px;border:1px solid var(--line);border-radius:7px;font:inherit;max-width:100%;margin:4px 4px 4px 0}
+button,nav button.active{background:var(--green);color:white;border:0;cursor:pointer;font-weight:600}
+button:disabled{opacity:.55;cursor:default}nav button:hover{background:#d5e2da;color:var(--ink)}
+code{display:block;background:var(--paper);padding:14px;margin-bottom:15px}
+article{overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;margin-top:15px}
+td,th{padding:9px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+#options label{display:inline-grid;width:48%;margin-right:1%}
+@media(max-width:740px){.layout{display:block}nav{display:flex;overflow:auto;margin:15px 0}nav button{white-space:nowrap}
+h1{font-size:22px}.summary{gap:5px}.summary div{padding:8px;font-size:12px}b{font-size:16px}article{padding:15px}.intro{flex-wrap:wrap;margin-bottom:12px}td,th{padding:4px;font-size:13px}}

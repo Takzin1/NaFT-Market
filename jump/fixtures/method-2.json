@@ -1,0 +1,61 @@
+{
+  "id": "SYN-RICE-DRAINAGE",
+  "version": "2.0",
+  "reference": "AG-005",
+  "referenceUrl": "https://www.maff.go.jp/j/kanbo/kankyo/seisaku/climate/jcredit/241226.html",
+  "status": "RESEARCH_ASSUMPTIONS_ONLY",
+  "officialFactor": null,
+  "from": "2026-01-01",
+  "to": "2026-12-31",
+  "units": {
+    "area": "m2",
+    "baseline": "day",
+    "drainage": "day",
+    "material": "kg"
+  },
+  "factors": {
+    "saving": 650,
+    "m2PerHa": 10000,
+    "microPerKg": 1000,
+    "extension": 9
+  },
+  "factorUnits": {
+    "saving": "kgCO2e/ha",
+    "extension": "day",
+    "microPerKg": "micro_tCO2e/kgCO2e",
+    "m2PerHa": "m2/ha"
+  },
+  "factorSource": "SYNTHETIC_SCENARIO_NOT_OFFICIAL",
+  "conditions": [
+    [
+      "gt",
+      "area",
+      0
+    ],
+    [
+      "gte",
+      [
+        "sub",
+        "drainage",
+        "baseline"
+      ],
+      "extension"
+    ]
+  ],
+  "exclude": "IF_ANY_CONDITION_FALSE",
+  "allocation": "SINGLE_PLOT_100_PERCENT",
+  "formula": [
+    "floorDiv",
+    [
+      "mul",
+      "area",
+      "saving",
+      "microPerKg"
+    ],
+    "m2PerHa"
+  ],
+  "resultUnit": "micro_tCO2e",
+  "rounding": "FLOOR_ONCE",
+  "uncertainty": "UNQUANTIFIED",
+  "tables": {}
+}
