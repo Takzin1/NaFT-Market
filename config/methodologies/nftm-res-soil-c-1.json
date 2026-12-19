@@ -1,0 +1,210 @@
+{
+  "schema": "nftm-methodology-pack/1",
+  "methodology_id": "NFTM-RES-SOIL-C",
+  "methodology_version": "1",
+  "title": "Research protocol: agricultural soil carbon, synthetic parameters",
+  "category": "SOIL_CARBON",
+  "provenance": "RESEARCH_ASSUMPTION",
+  "status": "EXECUTABLE",
+  "source_reference": {
+    "kind": "RESEARCH_PROTOCOL",
+    "title": "NFTM soil carbon protocol",
+    "url": "urn:nftm:research-protocol:nftm-soil-carbon-protocol",
+    "document_sha256": null,
+    "checked_on": null,
+    "note": "Research protocol of this repository. Its parameters are labelled assumptions; it is not a published methodology."
+  },
+  "supersedes": null,
+  "version_note": "First research version.",
+  "applicable_conditions": [
+    {
+      "id": "area_positive",
+      "input": "area_ha",
+      "op": "gt",
+      "value": "0",
+      "description": "The field has a positive area."
+    },
+    {
+      "id": "practice_listed",
+      "input": "practice",
+      "op": "in",
+      "values": [
+        "COVER_CROP",
+        "REDUCED_TILLAGE",
+        "ORGANIC_AMENDMENT"
+      ],
+      "description": "The practice is a listed soil practice."
+    }
+  ],
+  "monitoring_period": {
+    "min_days": 365,
+    "max_days": 1830
+  },
+  "inputs": {
+    "area_ha": {
+      "kind": "decimal",
+      "unit": "ha",
+      "required": true,
+      "evidence": [
+        "field_record"
+      ],
+      "min": "0"
+    },
+    "soc_change_tc_per_ha": {
+      "kind": "decimal",
+      "unit": "tC/ha",
+      "required": true,
+      "evidence": [
+        "soil_sample"
+      ]
+    },
+    "practice": {
+      "kind": "enum",
+      "unit": "code",
+      "required": true,
+      "evidence": [
+        "practice_log"
+      ],
+      "values": [
+        "COVER_CROP",
+        "REDUCED_TILLAGE",
+        "ORGANIC_AMENDMENT",
+        "NONE"
+      ]
+    }
+  },
+  "evidence_requirements": [
+    {
+      "type": "field_record",
+      "required": true,
+      "description": "Field area record."
+    },
+    {
+      "type": "soil_sample",
+      "required": true,
+      "description": "Paired soil sampling results at the start and end."
+    },
+    {
+      "type": "practice_log",
+      "required": true,
+      "description": "Log of the soil practice."
+    }
+  ],
+  "parameters": {
+    "c_to_co2": {
+      "value": "44/12",
+      "unit": "tCO2/tC",
+      "role": "CONVERSION",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Ratio of the molar masses of CO2 and C, used as a unit conversion. Research assumption of this protocol."
+    },
+    "reversal_buffer": {
+      "value": "0.1",
+      "unit": "1",
+      "role": "RATE",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "leakage_rate": {
+      "value": "0.05",
+      "unit": "1",
+      "role": "RATE",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "u_rel": {
+      "value": "0.3",
+      "unit": "1",
+      "role": "UNCERTAINTY",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    }
+  },
+  "formulas": {
+    "removals": {
+      "op": "mul",
+      "args": [
+        {
+          "input": "area_ha"
+        },
+        {
+          "input": "soc_change_tc_per_ha"
+        },
+        {
+          "param": "c_to_co2"
+        }
+      ]
+    },
+    "reversal_buffer_deduction": {
+      "op": "mul",
+      "args": [
+        {
+          "op": "max0",
+          "args": [
+            {
+              "ref": "removals"
+            }
+          ]
+        },
+        {
+          "param": "reversal_buffer"
+        }
+      ]
+    },
+    "baseline_emissions": {
+      "const": "0"
+    },
+    "project_emissions": {
+      "const": "0"
+    },
+    "leakage": {
+      "op": "mul",
+      "args": [
+        {
+          "op": "max0",
+          "args": [
+            {
+              "ref": "removals"
+            }
+          ]
+        },
+        {
+          "param": "leakage_rate"
+        }
+      ]
+    },
+    "gross_reductions": {
+      "op": "max0",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "ref": "removals"
+                },
+                {
+                  "ref": "reversal_buffer_deduction"
+                }
+              ]
+            },
+            {
+              "ref": "leakage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "uncertainty": {
+    "relative_half_width_param": "u_rel",
+    "treatment": "CONSERVATIVE_LOWER_BOUND"
+  },
+  "output": {
+    "unit": "tCO2e",
+    "decimals": 3,
+    "rounding": "FLOOR"
+  }
+}

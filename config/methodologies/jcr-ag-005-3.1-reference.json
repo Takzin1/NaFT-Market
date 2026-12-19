@@ -1,0 +1,75 @@
+{
+  "schema": "nftm-methodology-pack/1",
+  "methodology_id": "JCR-AG-005",
+  "methodology_version": "3.1-reference",
+  "title": "J-Credit AG-005 public-comment reference (rice cultivation, extended mid-season drainage)",
+  "category": "RICE_METHANE",
+  "provenance": "PUBLIC_METHODOLOGY",
+  "status": "CONFIG_REQUIRED",
+  "status_reason": "Public-comment reference. The adopted edition, its applicability and its coefficients are not confirmed, and the calculation is not translated. Every result is null.",
+  "source_reference": {
+    "kind": "PUBLIC_COMMENT_DRAFT",
+    "title": "AG-005 public-comment material (e-Gov)",
+    "url": "https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000281460",
+    "document_sha256": "f861e4af40f3fa1fb3a0b54327cd7720f6e5028ae99455bf39274f97140a2050",
+    "checked_on": "2026-09-20",
+    "note": "URL, SHA-256 and check date as recorded by NaFT Core (core/src/methodology-packs.js, MIT). Not re-fetched from this environment."
+  },
+  "supersedes": null,
+  "version_note": "Reference entry only. The market does not translate AG-005 into an executable calculation.",
+  "applicable_conditions": [
+    {
+      "id": "extension_days",
+      "input": "extension_days",
+      "op": "gte",
+      "param": "minimum_extension_days",
+      "description": "Extension of the mid-season drainage period in days. The threshold is not adopted here."
+    }
+  ],
+  "monitoring_period": {
+    "min_days": 1,
+    "max_days": 366
+  },
+  "inputs": {
+    "extension_days": {
+      "kind": "decimal",
+      "unit": "day",
+      "required": true,
+      "evidence": [
+        "production_record"
+      ],
+      "min": "0"
+    }
+  },
+  "evidence_requirements": [
+    {
+      "type": "production_record",
+      "required": true,
+      "description": "Production record (section 1, pp.1-2 of the source, as recorded by NaFT Core)."
+    },
+    {
+      "type": "objective_start_end",
+      "required": true,
+      "description": "Objective record of the drainage start and end (section 1, p.2 of the source, as recorded by NaFT Core)."
+    }
+  ],
+  "parameters": {
+    "minimum_extension_days": {
+      "value": null,
+      "unit": "day",
+      "role": "THRESHOLD",
+      "status": "CONFIG_REQUIRED",
+      "source": "NaFT Core records 7 days as a REFERENCE value of the public-comment material. Not adopted in this registry."
+    },
+    "emission_factors": {
+      "value": null,
+      "unit": "kgCH4/ha/day",
+      "role": "EMISSION_FACTOR",
+      "status": "CONFIG_REQUIRED",
+      "source": "Coefficients of the adopted edition are not confirmed (NaFT Core: CONFIG_REQUIRED)."
+    }
+  },
+  "formulas": {},
+  "uncertainty": null,
+  "output": null
+}

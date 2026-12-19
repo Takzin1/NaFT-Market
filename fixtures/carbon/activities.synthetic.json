@@ -1,0 +1,275 @@
+{
+  "schema": "nftm-synthetic-activities/1",
+  "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+  "activities": [
+    {
+      "activity_id": "ACT-RICE-A1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "methodology": {
+        "methodology_id": "NFTM-RES-RICE-WM",
+        "methodology_version": "1"
+      },
+      "inputs": {
+        "area_ha": "2.5",
+        "water_management": "AWD",
+        "baseline_regime": "CONTINUOUS_FLOODING"
+      },
+      "monitoring": {
+        "start": "2026-06-01",
+        "end": "2026-08-29"
+      },
+      "evidence": [
+        {
+          "evidence_id": "EVD-RICE-A1-F",
+          "type": "field_record",
+          "sha256": "dcc7cce0fe5966e05e91257b6e16a81bc55b60e2af5f7a6487019828fc5149c6"
+        },
+        {
+          "evidence_id": "EVD-RICE-A1-W",
+          "type": "water_log",
+          "sha256": "7b25d1bc0b9923925e186aaa6ac51192ec0a3c8cec1dd8d5b6c439a0eddd100b"
+        },
+        {
+          "evidence_id": "EVD-RICE-A1-B",
+          "type": "baseline_record",
+          "sha256": "edc42fe8a671bb04ae56861610c90dedc1485b9ae08877fc0696f2b5d64572e0"
+        }
+      ]
+    },
+    {
+      "activity_id": "ACT-RICE-A2",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "methodology": {
+        "methodology_id": "NFTM-RES-RICE-WM",
+        "methodology_version": "1"
+      },
+      "inputs": {
+        "area_ha": "1.2",
+        "water_management": "MIDSEASON_EXTENSION",
+        "baseline_regime": "CONTINUOUS_FLOODING"
+      },
+      "monitoring": {
+        "start": "2026-05-20",
+        "end": "2026-08-27"
+      },
+      "evidence": [
+        {
+          "evidence_id": "EVD-RICE-A2-F",
+          "type": "field_record",
+          "sha256": "31e777405034a5d5c36bcdd74ff8950665261ce66497d3cb38617a25206552ce"
+        },
+        {
+          "evidence_id": "EVD-RICE-A2-W",
+          "type": "water_log",
+          "sha256": "dea17397990a2b55248338c5f3bb2bd659083df71e1762b40e373ef4459b1d90"
+        },
+        {
+          "evidence_id": "EVD-RICE-A2-B",
+          "type": "baseline_record",
+          "sha256": "78e95066708a72d5e615e95078d66a929281709c8961c2ca399922bb082d9109"
+        }
+      ]
+    },
+    {
+      "activity_id": "ACT-RICE-A3",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "methodology": {
+        "methodology_id": "NFTM-RES-RICE-WM",
+        "methodology_version": "1"
+      },
+      "inputs": {
+        "area_ha": "3.0",
+        "water_management": "AWD",
+        "baseline_regime": "INTERMITTENT"
+      },
+      "monitoring": {
+        "start": "2026-06-01",
+        "end": "2026-08-29"
+      },
+      "evidence": [
+        {
+          "evidence_id": "EVD-RICE-A3-F",
+          "type": "field_record",
+          "sha256": "0eefb7091f68b3fe4536b2c468f5c39c896a1e0d45c9cd73de7edccb8874fa73"
+        },
+        {
+          "evidence_id": "EVD-RICE-A3-W",
+          "type": "water_log",
+          "sha256": "59010eb1e8ff243da9872d950a7b033f7cde9bebce34689b17770571727ca3ce"
+        },
+        {
+          "evidence_id": "EVD-RICE-A3-B",
+          "type": "baseline_record",
+          "sha256": "1ca26492dbcfb6e3ba861536f6e618aee277d04a51719192bfa43957f1eb72c2"
+        }
+      ]
+    },
+    {
+      "activity_id": "ACT-BIOCHAR-B1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "methodology": {
+        "methodology_id": "NFTM-RES-BIOCHAR",
+        "methodology_version": "1"
+      },
+      "inputs": {
+        "biochar_dry_t": "12.0",
+        "carbon_fraction": "0.7",
+        "feedstock_type": "CROP_RESIDUE",
+        "production_energy_mwh": "3.2"
+      },
+      "monitoring": {
+        "start": "2026-01-01",
+        "end": "2026-06-30"
+      },
+      "evidence": [
+        {
+          "evidence_id": "EVD-BIOCHAR-B1-P",
+          "type": "production_log",
+          "sha256": "2bcf2d720631b21641b254bef7054e8635223fed2cc4eac45db9d5b5f6c34d82"
+        },
+        {
+          "evidence_id": "EVD-BIOCHAR-B1-L",
+          "type": "lab_report",
+          "sha256": "1aa53411e0163da71f97c16733073164cccf1573cdaa52af983391f71b6f1d3b"
+        },
+        {
+          "evidence_id": "EVD-BIOCHAR-B1-E",
+          "type": "energy_meter",
+          "sha256": "1fcfa1553cc2bc3c142b13f6c88b292aecdc13db38397b23299ad23d5480f388"
+        }
+      ]
+    },
+    {
+      "activity_id": "ACT-SOIL-S1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "methodology": {
+        "methodology_id": "NFTM-RES-SOIL-C",
+        "methodology_version": "1"
+      },
+      "inputs": {
+        "area_ha": "8.0",
+        "soc_change_tc_per_ha": "0.6",
+        "practice": "COVER_CROP"
+      },
+      "monitoring": {
+        "start": "2024-04-01",
+        "end": "2026-03-31"
+      },
+      "evidence": [
+        {
+          "evidence_id": "EVD-SOIL-S1-F",
+          "type": "field_record",
+          "sha256": "f4c327aeefdf0e5f7f6a0248fa61a45d2143a823a6e8fd1391466fd61cbd1fb4"
+        },
+        {
+          "evidence_id": "EVD-SOIL-S1-S",
+          "type": "soil_sample",
+          "sha256": "291f885dc779a6b1c10ffe259a265649a234f1db11b80e4d27b682a7572b706d"
+        },
+        {
+          "evidence_id": "EVD-SOIL-S1-P",
+          "type": "practice_log",
+          "sha256": "6eaf9aab599d88f4beceba1b6ac8d067058c2fcd513c979ef77b7ef86331a469"
+        }
+      ]
+    },
+    {
+      "activity_id": "ACT-FOREST-F1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "methodology": {
+        "methodology_id": "NFTM-RES-FOREST",
+        "methodology_version": "1"
+      },
+      "inputs": {
+        "area_ha": "20",
+        "increment_tdm_per_ha": "4.0",
+        "harvest_tdm": "6"
+      },
+      "monitoring": {
+        "start": "2021-04-01",
+        "end": "2026-03-31"
+      },
+      "evidence": [
+        {
+          "evidence_id": "EVD-FOREST-F1-S",
+          "type": "stand_record",
+          "sha256": "c230c507f03602499f256ff20b7340d7448b9bfad65d80c8eabca2bd184f5547"
+        },
+        {
+          "evidence_id": "EVD-FOREST-F1-I",
+          "type": "inventory_plot",
+          "sha256": "ab8086ffc5f681c3bd623fba9875933dca490be26f9aa514ad57826042b4a62d"
+        },
+        {
+          "evidence_id": "EVD-FOREST-F1-H",
+          "type": "harvest_record",
+          "sha256": "fcc2f7f2eaa2a9dd1123b5472bcd5f00dcf2aa47f0641651e24008dd28ab2f19"
+        }
+      ]
+    },
+    {
+      "activity_id": "ACT-RENEW-R1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "methodology": {
+        "methodology_id": "NFTM-RES-RENEWABLE",
+        "methodology_version": "1"
+      },
+      "inputs": {
+        "net_generation_mwh": "410.5",
+        "auxiliary_mwh": "6.5",
+        "grid_region": "SYNTHETIC_GRID_A"
+      },
+      "monitoring": {
+        "start": "2026-07-01",
+        "end": "2026-09-30"
+      },
+      "evidence": [
+        {
+          "evidence_id": "EVD-RENEW-R1-M",
+          "type": "meter_reading",
+          "sha256": "d4dcc1dadd3ca66a4e305be7457c74141ed474d9f39efbca26478e84b5db8be2"
+        },
+        {
+          "evidence_id": "EVD-RENEW-R1-G",
+          "type": "grid_contract",
+          "sha256": "2ddd0ed7a366cde3eb4e08331ebd1bb569d4e2acc4d93216d8f441bc611912c7"
+        }
+      ]
+    },
+    {
+      "activity_id": "ACT-AG005-X1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "methodology": {
+        "methodology_id": "JCR-AG-005",
+        "methodology_version": "3.1-reference"
+      },
+      "inputs": {
+        "extension_days": "10"
+      },
+      "monitoring": {
+        "start": "2026-06-01",
+        "end": "2026-08-29"
+      },
+      "evidence": [
+        {
+          "evidence_id": "EVD-AG005-X1-P",
+          "type": "production_record",
+          "sha256": "f582ebdc92641fc36f4c8248f5c45c2de2872d437e258269a97de98728682f33"
+        },
+        {
+          "evidence_id": "EVD-AG005-X1-O",
+          "type": "objective_start_end",
+          "sha256": "06abd8134b1a9079c43eb1f30dbda83895ab8a928469e11ce13e771b3a40afe8"
+        }
+      ]
+    }
+  ]
+}

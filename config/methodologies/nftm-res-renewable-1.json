@@ -1,0 +1,156 @@
+{
+  "schema": "nftm-methodology-pack/1",
+  "methodology_id": "NFTM-RES-RENEWABLE",
+  "methodology_version": "1",
+  "title": "Research protocol: grid-connected renewable electricity, synthetic parameters",
+  "category": "RENEWABLE_ENERGY",
+  "provenance": "RESEARCH_ASSUMPTION",
+  "status": "EXECUTABLE",
+  "source_reference": {
+    "kind": "RESEARCH_PROTOCOL",
+    "title": "NFTM renewable electricity protocol",
+    "url": "urn:nftm:research-protocol:nftm-renewable-electricity-protocol",
+    "document_sha256": null,
+    "checked_on": null,
+    "note": "Research protocol of this repository. Its parameters are labelled assumptions; it is not a published methodology."
+  },
+  "supersedes": null,
+  "version_note": "First research version.",
+  "applicable_conditions": [
+    {
+      "id": "grid_listed",
+      "input": "grid_region",
+      "op": "in",
+      "values": [
+        "SYNTHETIC_GRID_A",
+        "SYNTHETIC_GRID_B"
+      ],
+      "description": "The plant feeds a listed synthetic grid."
+    }
+  ],
+  "monitoring_period": {
+    "min_days": 28,
+    "max_days": 366
+  },
+  "inputs": {
+    "net_generation_mwh": {
+      "kind": "decimal",
+      "unit": "MWh",
+      "required": true,
+      "evidence": [
+        "meter_reading"
+      ],
+      "min": "0"
+    },
+    "auxiliary_mwh": {
+      "kind": "decimal",
+      "unit": "MWh",
+      "required": true,
+      "evidence": [
+        "meter_reading"
+      ],
+      "min": "0"
+    },
+    "grid_region": {
+      "kind": "enum",
+      "unit": "code",
+      "required": true,
+      "evidence": [
+        "grid_contract"
+      ],
+      "values": [
+        "SYNTHETIC_GRID_A",
+        "SYNTHETIC_GRID_B",
+        "OTHER"
+      ]
+    }
+  },
+  "evidence_requirements": [
+    {
+      "type": "meter_reading",
+      "required": true,
+      "description": "Revenue meter readings for the period."
+    },
+    {
+      "type": "grid_contract",
+      "required": true,
+      "description": "Grid connection record."
+    }
+  ],
+  "parameters": {
+    "grid_ef": {
+      "value": "0.5",
+      "unit": "tCO2e/MWh",
+      "role": "EMISSION_FACTOR",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "u_rel": {
+      "value": "0.05",
+      "unit": "1",
+      "role": "UNCERTAINTY",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    }
+  },
+  "formulas": {
+    "baseline_emissions": {
+      "op": "mul",
+      "args": [
+        {
+          "input": "net_generation_mwh"
+        },
+        {
+          "param": "grid_ef"
+        }
+      ]
+    },
+    "project_emissions": {
+      "op": "mul",
+      "args": [
+        {
+          "input": "auxiliary_mwh"
+        },
+        {
+          "param": "grid_ef"
+        }
+      ]
+    },
+    "leakage": {
+      "const": "0"
+    },
+    "gross_reductions": {
+      "op": "max0",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "ref": "baseline_emissions"
+                },
+                {
+                  "ref": "project_emissions"
+                }
+              ]
+            },
+            {
+              "ref": "leakage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "uncertainty": {
+    "relative_half_width_param": "u_rel",
+    "treatment": "CONSERVATIVE_LOWER_BOUND"
+  },
+  "output": {
+    "unit": "tCO2e",
+    "decimals": 3,
+    "rounding": "FLOOR"
+  }
+}

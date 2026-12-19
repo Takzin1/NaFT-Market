@@ -1,0 +1,223 @@
+{
+  "schema": "nftm-methodology-pack/1",
+  "methodology_id": "NFTM-RES-BIOCHAR",
+  "methodology_version": "1",
+  "title": "Research protocol: biochar soil application, synthetic parameters",
+  "category": "BIOCHAR",
+  "provenance": "RESEARCH_ASSUMPTION",
+  "status": "EXECUTABLE",
+  "source_reference": {
+    "kind": "RESEARCH_PROTOCOL",
+    "title": "NFTM biochar protocol",
+    "url": "urn:nftm:research-protocol:nftm-biochar-protocol",
+    "document_sha256": null,
+    "checked_on": null,
+    "note": "Research protocol of this repository. Its parameters are labelled assumptions; it is not a published methodology."
+  },
+  "supersedes": null,
+  "version_note": "First research version.",
+  "applicable_conditions": [
+    {
+      "id": "feedstock_listed",
+      "input": "feedstock_type",
+      "op": "in",
+      "values": [
+        "CROP_RESIDUE",
+        "WOOD_WASTE"
+      ],
+      "description": "The feedstock is a listed residue."
+    },
+    {
+      "id": "carbon_reported",
+      "input": "carbon_fraction",
+      "op": "gt",
+      "value": "0",
+      "description": "A laboratory carbon fraction is reported."
+    }
+  ],
+  "monitoring_period": {
+    "min_days": 1,
+    "max_days": 366
+  },
+  "inputs": {
+    "biochar_dry_t": {
+      "kind": "decimal",
+      "unit": "t",
+      "required": true,
+      "evidence": [
+        "production_log"
+      ],
+      "min": "0"
+    },
+    "carbon_fraction": {
+      "kind": "decimal",
+      "unit": "1",
+      "required": true,
+      "evidence": [
+        "lab_report"
+      ],
+      "min": "0"
+    },
+    "feedstock_type": {
+      "kind": "enum",
+      "unit": "code",
+      "required": true,
+      "evidence": [
+        "production_log"
+      ],
+      "values": [
+        "CROP_RESIDUE",
+        "WOOD_WASTE",
+        "OTHER"
+      ]
+    },
+    "production_energy_mwh": {
+      "kind": "decimal",
+      "unit": "MWh",
+      "required": true,
+      "evidence": [
+        "energy_meter"
+      ],
+      "min": "0"
+    }
+  },
+  "evidence_requirements": [
+    {
+      "type": "production_log",
+      "required": true,
+      "description": "Production log with dry mass and feedstock."
+    },
+    {
+      "type": "lab_report",
+      "required": true,
+      "description": "Laboratory report of the carbon fraction."
+    },
+    {
+      "type": "energy_meter",
+      "required": true,
+      "description": "Energy meter reading of the production."
+    }
+  ],
+  "parameters": {
+    "permanence_factor": {
+      "value": "0.8",
+      "unit": "1",
+      "role": "SCALING_FACTOR",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "c_to_co2": {
+      "value": "44/12",
+      "unit": "tCO2/tC",
+      "role": "CONVERSION",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Ratio of the molar masses of CO2 and C, used as a unit conversion. Research assumption of this protocol."
+    },
+    "energy_ef": {
+      "value": "0.5",
+      "unit": "tCO2e/MWh",
+      "role": "EMISSION_FACTOR",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "leakage_rate": {
+      "value": "0",
+      "unit": "1",
+      "role": "RATE",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "u_rel": {
+      "value": "0.15",
+      "unit": "1",
+      "role": "UNCERTAINTY",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    }
+  },
+  "formulas": {
+    "removals": {
+      "op": "mul",
+      "args": [
+        {
+          "input": "biochar_dry_t"
+        },
+        {
+          "input": "carbon_fraction"
+        },
+        {
+          "param": "permanence_factor"
+        },
+        {
+          "param": "c_to_co2"
+        }
+      ]
+    },
+    "baseline_emissions": {
+      "const": "0"
+    },
+    "project_emissions": {
+      "op": "mul",
+      "args": [
+        {
+          "input": "production_energy_mwh"
+        },
+        {
+          "param": "energy_ef"
+        }
+      ]
+    },
+    "leakage": {
+      "op": "mul",
+      "args": [
+        {
+          "ref": "removals"
+        },
+        {
+          "param": "leakage_rate"
+        }
+      ]
+    },
+    "gross_reductions": {
+      "op": "max0",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "ref": "removals"
+                    },
+                    {
+                      "ref": "baseline_emissions"
+                    }
+                  ]
+                },
+                {
+                  "ref": "project_emissions"
+                }
+              ]
+            },
+            {
+              "ref": "leakage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "uncertainty": {
+    "relative_half_width_param": "u_rel",
+    "treatment": "CONSERVATIVE_LOWER_BOUND"
+  },
+  "output": {
+    "unit": "tCO2e",
+    "decimals": 3,
+    "rounding": "FLOOR"
+  }
+}

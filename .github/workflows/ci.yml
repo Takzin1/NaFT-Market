@@ -1,7 +1,7 @@
 name: NaFT Market CI
 on:
   push:
-    branches: [main, feat/p85-carbon-exchange]
+    branches: [main, feat/p85-carbon-exchange, feat/verifiable-carbon-infra]
   pull_request:
 permissions:
   contents: read
