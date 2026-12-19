@@ -40,11 +40,17 @@ export const ID_KINDS = Object.freeze({
   dvp_id: {pattern: /^DVP-[0-9]{6,}$/, issued_by: 'NFTM settlement engine', meaning: 'One bilateral delivery-versus-payment settlement (the agreed trade and its settlement)'},
   dvp_instruction_id: {pattern: /^DVI-[0-9]{6,}$/, issued_by: 'NFTM settlement engine', meaning: 'The single execution instruction of one DvP settlement; never re-sent'},
   reconciliation_run_id: {pattern: /^RCN-[0-9]{6,}$/, issued_by: 'NFTM reconciliation engine', meaning: 'One three-layer reconciliation run'},
-  reconciliation_exception_id: {pattern: /^RCX-[0-9]{6,}$/, issued_by: 'NFTM reconciliation engine', meaning: 'A difference that needs a two-person human decision'}
+  reconciliation_exception_id: {pattern: /^RCX-[0-9]{6,}$/, issued_by: 'NFTM reconciliation engine', meaning: 'A difference that needs a two-person human decision'},
+  // Phase IV environmental value: rights state of synthetic credits.
+  credit_id: {pattern: /^CRL-[0-9]{6,}$/, issued_by: 'NFTM rights engine', meaning: 'Internal rights record of one synthetic credit; not a registry serial, not a market asset'},
+  credit_registry_request_id: {pattern: /^CRR-[0-9]{6,}$/, issued_by: 'NFTM rights engine', meaning: 'One issuance, transfer or retirement request to a synthetic credit registry'},
+  credit_reconciliation_id: {pattern: /^CRC-[0-9]{6,}$/, issued_by: 'NFTM rights engine', meaning: 'One comparison of a registry statement with the internal credit records'},
+  credit_finding_id: {pattern: /^CRF-[0-9]{6,}$/, issued_by: 'NFTM rights engine', meaning: 'A difference between a registry and the internal credit records'}
 });
 const PREFIX = {asset_id: 'AST', listing_id: 'LST', order_id: 'ORD', trade_id: 'TRD', settlement_id: 'STL', retirement_id: 'RET', quote_id: 'QTE', reverification_id: 'RVR', alert_id: 'ALR',
   producer_ref: 'PRD', policy_id: 'DPL', run_id: 'DRN', allocation_id: 'ALC', adjustment_id: 'ADJ', payout_id: 'PAY', clawback_id: 'CLB', control_decision_id: 'CDR',
-  rfq_id: 'RFQ', rfq_response_id: 'RFR', retirement_request_id: 'RRQ', dvp_id: 'DVP', dvp_instruction_id: 'DVI', reconciliation_run_id: 'RCN', reconciliation_exception_id: 'RCX'};
+  rfq_id: 'RFQ', rfq_response_id: 'RFR', retirement_request_id: 'RRQ', dvp_id: 'DVP', dvp_instruction_id: 'DVI', reconciliation_run_id: 'RCN', reconciliation_exception_id: 'RCX',
+  credit_id: 'CRL', credit_registry_request_id: 'CRR', credit_reconciliation_id: 'CRC', credit_finding_id: 'CRF'};
 
 export function makeId(kind, n) {
   if (!PREFIX[kind] || !Number.isSafeInteger(n) || n < 1) fail('INTERNAL_ID_KIND', 500);

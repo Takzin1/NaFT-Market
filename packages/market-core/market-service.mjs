@@ -35,6 +35,7 @@ import {evidenceControlState, EVIDENCE_CONTROL_COUNTERS, evidenceControlMethods,
 import {institutionalState, institutionalMethods, institutionalCommands, institutionalCommandNames, commandSecurity} from './institutional-service.mjs';
 import {exchangeState, EXCHANGE_COUNTERS, exchangeMethods, EXCHANGE_COMMANDS} from './exchange-service.mjs';
 import {dvpState, DVP_COUNTERS, settlementMethods, DVP_COMMANDS, DVP_COMMAND_NAMES} from './settlement-service.mjs';
+import {rightsState, RIGHTS_COUNTERS, rightsMethods, RIGHTS_COMMANDS, RIGHTS_COMMAND_NAMES} from './rights-service.mjs';
 import {freeTextPersonalData} from '../shared/personal-data.mjs';
 
 // AUDITOR (Phase IV) is read-only: no command lists it, so it can never change state; the API grants it read routes only.
@@ -73,8 +74,8 @@ const QUOTE_SCHEMA = {type: 'object', required: ['asset_id', 'side', 'currency',
  *   - a later part absent from a snapshot decodes as empty, which is exactly what it was.
  * A part that holds data is hashed like every other part. Any other missing part refuses the snapshot.
  */
-const LATER_PARTS = Object.freeze(Object.keys({...exchangeState(), ...institutionalState(), ...dvpState()}));
-const LATER_COUNTERS = Object.freeze(Object.keys({...EXCHANGE_COUNTERS, ...DVP_COUNTERS}));
+const LATER_PARTS = Object.freeze(Object.keys({...exchangeState(), ...institutionalState(), ...dvpState(), ...rightsState()}));
+const LATER_COUNTERS = Object.freeze(Object.keys({...EXCHANGE_COUNTERS, ...DVP_COUNTERS, ...RIGHTS_COUNTERS}));
 function hashableState(s) {
   const out = Object.assign({}, s), counters = Object.assign({}, s.counters);
   for (const k of LATER_PARTS) if (out[k] instanceof Map && out[k].size === 0) delete out[k];
@@ -103,9 +104,11 @@ export class MarketService {
    * @param options.journal      FileJournal | MemoryJournal
    * @param options.tenants      [{tenant_id, display_name}]
    * @param options.settlementMode only 'SIMULATED' can settle
+   * @param options.methodologies methodology registry for credit quantification (default: config/methodologies); a replay needs the same packs
    */
-  constructor({clock = () => Date.now(), journal = new MemoryJournal(), tenants = [], config = {}, settlementMode = 'SIMULATED', snapshots = null} = {}) {
+  constructor({clock = () => Date.now(), journal = new MemoryJournal(), tenants = [], config = {}, settlementMode = 'SIMULATED', snapshots = null, methodologies = null} = {}) {
     this.clock = clock;
+    this.methodologies = methodologies;
     this.config = Object.freeze(Object.assign({}, MARKET_DEFAULTS, config));
     this.settlement = assertMarketCanSettleWith(createSettlementAdapter(settlementMode));
     this.tenants = new Map(tenants.map(t => [t.tenant_id, Object.freeze(Object.assign({}, t))]));
@@ -136,7 +139,7 @@ export class MarketService {
   }
   initialState() {
     return {
-      counters: Object.assign({asset: 0, listing: 0, order: 0, trade: 0, settlement: 0, retirement: 0, quote: 0, reverification: 0, alert: 0, orderSeq: 0}, DISTRIBUTION_COUNTERS, EVIDENCE_CONTROL_COUNTERS, EXCHANGE_COUNTERS, DVP_COUNTERS),
+      counters: Object.assign({asset: 0, listing: 0, order: 0, trade: 0, settlement: 0, retirement: 0, quote: 0, reverification: 0, alert: 0, orderSeq: 0}, DISTRIBUTION_COUNTERS, EVIDENCE_CONTROL_COUNTERS, EXCHANGE_COUNTERS, DVP_COUNTERS, RIGHTS_COUNTERS),
       assets: new Map(), orders: new Map(), books: new Map(), trades: new Map(), settlements: new Map(), retirements: new Map(), quotes: new Map(),
       serialIndex: new Map(), claimIndex: new Map(),   // registry indexes: serial -> asset, claim key -> latest asset
       evidence: new Map(), pins: new Map(), alerts: new Map(), reverifications: new Map(), sources: new Map(), events: new Map(), idempotency: new Map(),
@@ -146,7 +149,8 @@ export class MarketService {
       ...evidenceControlState(),
       ...exchangeState(),
       ...institutionalState(),
-      ...dvpState()
+      ...dvpState(),
+      ...rightsState()
     };
   }
   /**
@@ -213,10 +217,12 @@ export class MarketService {
     if (typeof key !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$/.test(key)) fail('IDEMPOTENCY_KEY_REQUIRED', 400);
     ensure(approvalId === undefined || (typeof approvalId === 'string' && /^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$/.test(approvalId)), 'APPROVAL_ID_INVALID', 400);
     const version = this.replaying ? replayVersion
-      : (this.institutionalEnabled || institutionalCommandNames.includes(type) || DVP_COMMAND_NAMES.includes(type) ? JOURNAL_EXECUTION_VERSION : 1);
+      : (this.institutionalEnabled || institutionalCommandNames.includes(type) || DVP_COMMAND_NAMES.includes(type) || RIGHTS_COMMAND_NAMES.includes(type) ? JOURNAL_EXECUTION_VERSION : 1);
     ensure(EXECUTION_VERSIONS.includes(version), 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
     // DvP commands exist only under version 3; a line that claims otherwise was not written by this market.
     if (this.replaying && DVP_COMMAND_NAMES.includes(type)) ensure(version >= 3, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
+    // Credit rights commands were added with version 4 (no new execution rule; see docs/adr/0003-credit-rights-execution-version.md).
+    if (this.replaying && RIGHTS_COMMAND_NAMES.includes(type)) ensure(version >= 4, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
     const requestedAt = at === undefined ? this.clock() : at;
     ensure(Number.isSafeInteger(requestedAt) && requestedAt >= 0 && requestedAt <= 8640000000000000, 'COMMAND_TIME_INVALID', 400);
     const now = !this.replaying && version >= 2 ? Math.max(requestedAt, this.lastInstitutionalTime) : requestedAt;
@@ -601,6 +607,7 @@ export class MarketService {
     if (entry.successor_package_hash || ['METHODOLOGY_CHANGED', 'EVIDENCE_REVOKED', 'EVIDENCE_UPDATED', 'PACKAGE_SUPERSEDED'].includes(body.type) && !entry.safe_mode) preconditions.push('SUCCESSOR_PACKAGE_LINKABLE');
     if (body.type === 'OWNERSHIP_VERIFICATION_EXPIRED') preconditions.push('RIGHTS_RECONFIRMED');
     if (body.type === 'REGISTRY_STATUS_CHANGED') preconditions.push('REGISTRY_ISSUED');
+    if (body.type === 'CREDIT_RIGHTS_DISPUTED') preconditions.push('CREDIT_RIGHTS_RESTORED');
     if (entry.safe_mode === 'EVENT_SEQUENCE_GAP' || decision.kind === 'AHEAD_GAP') preconditions.push('SOURCE_SEQUENCE_CONTIGUOUS');
     preconditions.push('ASSET_EVIDENCE_ELIGIBLE');
     const id = makeId('reverification_id', this.next(tx, 'reverification'));
@@ -628,6 +635,7 @@ export class MarketService {
       if (p === 'SUCCESSOR_PACKAGE_LINKABLE' && !succ) unmet.push(p);
       if (p === 'RIGHTS_RECONFIRMED' && !(asset.legal_rights_status === 'MOCK_RIGHTS_CONFIRMED' && asset.rights_expires_at_ms > now)) unmet.push(p);
       if (p === 'REGISTRY_ISSUED' && asset.registry_issuance_status !== 'MOCK_ISSUED') unmet.push(p);
+      if (p === 'CREDIT_RIGHTS_RESTORED' && this.creditBlocksAsset(asset.asset_id)) unmet.push(p);
       if (p === 'SOURCE_SEQUENCE_CONTIGUOUS') { const s = this.s.sources.get(request.source); if (!s || s.gap_open) unmet.push(p); }
       if (p === 'ASSET_EVIDENCE_ELIGIBLE') {
         const rec = succ || this.s.evidence.get(asset.evidence.package_hash);
@@ -854,6 +862,7 @@ export class MarketService {
     checks.epochs = this.epochInvariants(problems);
     checks.exchange = this.exchangeInvariants(problems);
     checks.dvp = this.dvpInvariants(problems);
+    checks.rights = this.rightsInvariants(problems);
     return {ledger: tb, audit, problems, checks, ok: tb.balanced && audit.status === 'VALID' && problems.length === 0};
   }
   /**
@@ -1082,9 +1091,10 @@ const COMMANDS = {
   ...EVIDENCE_CONTROL_COMMANDS,
   ...EXCHANGE_COMMANDS,
   ...institutionalCommands,
-  ...DVP_COMMANDS
+  ...DVP_COMMANDS,
+  ...RIGHTS_COMMANDS
 };
-Object.assign(MarketService.prototype, distributionMethods, evidenceControlMethods, exchangeMethods, institutionalMethods, settlementMethods);
+Object.assign(MarketService.prototype, distributionMethods, evidenceControlMethods, exchangeMethods, institutionalMethods, settlementMethods, rightsMethods);
 for (const name of Object.keys(COMMANDS)) ensure(Object.hasOwn(commandSecurity, name), 'COMMAND_SECURITY_CLASSIFICATION_REQUIRED:' + name, 500);
 export const COMMAND_NAMES = Object.freeze(Object.keys(COMMANDS));
 export function commandRoles(name) { return COMMANDS[name].roles.slice(); }
