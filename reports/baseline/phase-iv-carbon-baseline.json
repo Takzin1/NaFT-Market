@@ -1,0 +1,64 @@
+{
+  "schema": "nftm-phase-baseline/1",
+  "phase": "Phase IV carbon market infrastructure (before changes)",
+  "recorded_on": "2026-12-19",
+  "source_commit": "684906b6e67469aab29c12761c7e9e6589d8563f",
+  "branch_base": "feat/p85-carbon-exchange",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux 6.18.44-fc-v3140",
+    "cpus": 4,
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "memory_bytes": 16868478976
+  },
+  "npm_test": {
+    "tests": 251,
+    "pass": 251,
+    "fail": 0,
+    "skipped": 0,
+    "duration_ms": 9599
+  },
+  "contracts_test": {
+    "tests": 20,
+    "pass": 20,
+    "fail": 0
+  },
+  "e2e": {
+    "market-web": {
+      "passed": 16,
+      "failed": 0
+    },
+    "p82-distribution": {
+      "passed": 13,
+      "failed": 0
+    },
+    "reviewer-demo": {
+      "passed": 7,
+      "failed": 0
+    },
+    "institutional-web": {
+      "passed": 7,
+      "failed": 0
+    },
+    "settlement-web": {
+      "passed": 13,
+      "failed": 0
+    }
+  },
+  "bench_quick": {
+    "mode": "quick",
+    "A": 1,
+    "B": 1,
+    "C": true,
+    "D": 1,
+    "checks": "PASS"
+  },
+  "bench_quick_naft_checkout": "28c5edc",
+  "demo": {
+    "exit": 0
+  },
+  "demo_connected": {
+    "exit": 0
+  },
+  "openapi_regeneration": "unchanged"
+}
