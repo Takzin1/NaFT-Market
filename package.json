@@ -21,6 +21,8 @@
     "bench:p82:quick": "node scripts/bench/p82-distribution-bench.mjs --quick",
     "bench:settlement": "node scripts/bench/settlement-bench.mjs --out reports/benchmarks/settlement-benchmarks.json",
     "bench:settlement:quick": "node scripts/bench/settlement-bench.mjs --quick",
+    "bench:carbon": "node --expose-gc scripts/bench/carbon-dag-bench.mjs --out reports/benchmarks/carbon-dag-benchmarks.json",
+    "bench:carbon:quick": "node --expose-gc scripts/bench/carbon-dag-bench.mjs --quick",
     "research:core": "node scripts/research/core-abcd-experiment.mjs",
     "research:scale": "node --expose-gc scripts/research/scale-experiment.mjs",
     "research:quick": "node scripts/research/scale-experiment.mjs --quick",
