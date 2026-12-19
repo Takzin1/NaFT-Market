@@ -33,6 +33,7 @@ import {signSettlementBundle, keyIdOf, publicKeyOf, BUNDLE_BOUNDARY} from '../..
 import {createMockProviderSet, createMockWalletProvider, createRefusingCustodyProvider, createMockFiatProvider, SETTLEMENT_UNIT_CANDIDATES} from '../../adapters/settlement-providers/mock-providers.mjs';
 import {PROVIDER_INTERFACES, INTEGRATION_STATES} from '../../adapters/settlement-providers/interfaces.mjs';
 import {createSettlementRelay} from '../../adapters/settlement-providers/relay.mjs';
+import {createMockCreditRegistry, createManualRegistry, createCreditRegistryRelay} from '../../adapters/credit-registry/mock-registries.mjs';
 
 const WEB_DIR = fileURLToPath(new URL('../market-web/', import.meta.url));
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml'};
@@ -120,6 +121,12 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
     const verification = command === 'INGEST_VERIFICATION_EVENT';
     verifyEventSignature(verification ? verificationSecret : internalSecret, {timestamp_ms, signature, body}, clock());
     ensure(body && typeof body.event_id === 'string', 'INVALID_INPUT:event.event_id:REQUIRED', 400);
+    if (command === 'INGEST_CREDIT_REGISTRY_EVENT') {
+      validate(commandSchema(command).properties.body, body, 'body');
+      // An answer that was not applied (for a disputed credit) is evaluated again once the credit changed: the key includes its revision.
+      const revision = market.s.credits.get(body.credit_id)?.revision ?? 0;
+      return market.execute(RELAY_ACTOR, {type: command, payload: {body}, idempotency_key: 'crg-' + hashObject([body, revision]).slice(0, 40)});
+    }
     const prefix = {INGEST_IMPACT_EVENT: 'evt-', INGEST_NODE_DELTA_EVENT: 'nde-', INGEST_REGISTRY_EVENT: 'reg-', INGEST_VERIFICATION_EVENT: 'ver-'}[command];
     ensure(prefix, 'UNKNOWN_INTERNAL_COMMAND', 500);
     if (verification) validate(commandSchema(command).properties.body, body, 'body');
@@ -167,7 +174,27 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
     evidence_signing_key: {alg: 'Ed25519', key_id: bundleKeyId, public_key: bundlePublicKey, note: 'Generated in memory for this process. Pin it through a channel you trust before verifying bundles; a key read from the same response proves nothing by itself.'},
     boundary: DVP_BOUNDARY});
 
+  // Synthetic credit registries: the mock answers through the signed internal path; the manual one only lists tasks.
+  const mockCreditRegistry = createMockCreditRegistry(), manualCreditRegistry = createManualRegistry();
+  const creditRelay = createCreditRegistryRelay({market, adapters: [mockCreditRegistry, manualCreditRegistry], ingest: event => {
+    const ts = clock();
+    return ingestSigned({timestamp_ms: ts, signature: signEvent(internalSecret, ts, event), body: event}, 'INGEST_CREDIT_REGISTRY_EVENT');
+  }});
   const HANDLERS = {
+    'GET /api/v1/rights/model': () => market.rightsModel(),
+    'GET /api/v1/market/credits': () => ({credits: market.credits(null)}),
+    'GET /api/v1/credits': ctx => ({credits: market.credits(ctx.auth.actor)}),
+    'GET /api/v1/credits/:id': ctx => ({credit: market.credit(ctx.rawParam, ctx.auth.actor)}),
+    'GET /api/v1/credit-registry': () => market.creditRegistryOverview(),
+    'POST /api/v1/admin/credit-registry/mock-step': (ctx, body) => {
+      if (body.scenario) mockCreditRegistry.setScenario(body.scenario.request_id, body.scenario.value);
+      return {result: creditRelay.step(), registry: 'NFTM-MOCK-CREDIT-REGISTRY'};
+    },
+    'POST /api/v1/admin/credit-registry/reconcile-mock': ctx => {
+      const statement = mockCreditRegistry.statement(clock());
+      const payload = {registry_id: statement.registry_id, statement};
+      return {result: market.execute(ctx.auth.actor, {type: 'RECONCILE_CREDIT_REGISTRY', payload, idempotency_key: 'crc-' + hashObject(payload).slice(0, 40)}), statement: 'MOCK'};
+    },
     'GET /api/v1/dvp-settlements': ctx => ({settlements: market.dvpList(ctx.auth.actor), overview: market.dvpOverview(ctx.auth.actor)}),
     'GET /api/v1/dvp-wallet': ctx => ({wallet: market.dvpWallet(ctx.auth.actor)}),
     'GET /api/v1/dvp-settlements/:id': ctx => ({settlement: market.dvpView(market.dvpOr404(ctx.rawParam, ctx.auth.actor))}),
