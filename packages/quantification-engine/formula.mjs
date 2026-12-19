@@ -83,5 +83,12 @@ export function formulaOrder(formulas) {
   for (const n of names) visit(n, []);
   return {order, deps};
 }
-export const expressionHash = expr => hashObject(expr);
+// Packs are deep-frozen, so the hash of a frozen expression can be cached on the object itself.
+const expressionHashes = new WeakMap();
+export function expressionHash(expr) {
+  if (!expr || typeof expr !== 'object' || !Object.isFrozen(expr)) return hashObject(expr);
+  let h = expressionHashes.get(expr);
+  if (h === undefined) { h = hashObject(expr); expressionHashes.set(expr, h); }
+  return h;
+}
 export {toFraction};

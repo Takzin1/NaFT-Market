@@ -67,8 +67,77 @@ function testCondition(c, value, paramValue) {
   return {eq: k === 0, neq: k !== 0, gt: k > 0, gte: k >= 0, lt: k < 0, lte: k <= 0}[c.op];
 }
 
-export function quantify(registry, ref, activity) {
-  checkActivity(activity);
+// ---------------------------------------------------------------- node-level steps
+// quantify() is the composition of these steps; the evidence DAG (packages/evidence-graph/carbon-dag.mjs)
+// evaluates the same steps one node at a time, so the differential and the full computation share one rule set.
+
+/** One declared input: {state: OK | MISSING | INVALID | ABSENT_OPTIONAL, value}. */
+export function inputStep(pack, analysis, name, raw) {
+  const d = pack.inputs[name];
+  if (raw === undefined || raw === null) return {state: d.required || analysis.used_inputs.includes(name) ? 'MISSING' : 'ABSENT_OPTIONAL', value: null};
+  if (d.kind === 'boolean') return typeof raw === 'boolean' ? {state: 'OK', value: raw} : {state: 'INVALID', value: null};
+  if (d.kind === 'enum') return d.values.includes(raw) ? {state: 'OK', value: raw} : {state: 'INVALID', value: null};
+  try {
+    const r = parseRational(raw, 'INVALID_INPUT');
+    return d.min !== undefined && cmp(r, parseRational(d.min)) < 0 ? {state: 'INVALID', value: null} : {state: 'OK', value: r};
+  } catch { return {state: 'INVALID', value: null}; }
+}
+/** Monitoring period: calendar days, both ends included. {state: OK | INVALID_DATES | OUT_OF_RANGE, days}. */
+export function monitoringStep(pack, monitoring) {
+  const s = dayNumber(monitoring.start), e = dayNumber(monitoring.end);
+  if (s === null || e === null || e < s) return {state: 'INVALID_DATES', days: null};
+  const days = e - s + 1;
+  return {state: days < pack.monitoring_period.min_days || days > pack.monitoring_period.max_days ? 'OUT_OF_RANGE' : 'OK', days};
+}
+/** Required evidence types that are absent. */
+export function evidenceStep(pack, evidence) {
+  const types = new Set(evidence.map(x => x.type));
+  return pack.evidence_requirements.filter(r => r.required && !types.has(r.type)).map(r => r.type);
+}
+export function parameterValue(pack, name) {
+  const d = pack.parameters[name];
+  if (!d || d.value === null) fail('PARAMETER_CONFIG_REQUIRED:' + name, 422);
+  return parseRational(d.value);
+}
+export function conditionStep(pack, c, value) { return testCondition(c, value, c.param !== undefined ? parameterValue(pack, c.param) : undefined) ? 'PASS' : 'FAIL'; }
+/**
+ * The status gate, in the fixed order of the module comment. `parts` holds the step results:
+ * {inputs: {name: inputStep}, undeclared: [names], monitoring: monitoringStep, missing_evidence: [types], conditions: [{id, result}]}.
+ */
+export function gateStep(parts) {
+  const names = Object.keys(parts.inputs).sort();
+  const missing = names.filter(n => parts.inputs[n].state === 'MISSING');
+  if (missing.length) return {status: 'MISSING_INPUT', reasons: missing.map(n => 'INPUT_MISSING:' + n)};
+  const invalid = names.filter(n => parts.inputs[n].state === 'INVALID');
+  if (invalid.length || parts.undeclared.length) return {status: 'INVALID_INPUT', reasons: invalid.map(n => 'INPUT_INVALID:' + n).concat(parts.undeclared.map(n => 'INPUT_UNDECLARED:' + n))};
+  if (parts.monitoring.state === 'INVALID_DATES') return {status: 'INVALID_MONITORING_PERIOD', reasons: ['MONITORING_DATES_INVALID']};
+  if (parts.monitoring.state === 'OUT_OF_RANGE') return {status: 'INVALID_MONITORING_PERIOD', reasons: ['MONITORING_DAYS_OUT_OF_RANGE:' + parts.monitoring.days]};
+  if (parts.missing_evidence.length) return {status: 'MISSING_EVIDENCE', reasons: parts.missing_evidence.map(t => 'EVIDENCE_MISSING:' + t)};
+  const failed = parts.conditions.filter(c => c.result === 'FAIL');
+  if (failed.length) return {status: 'NOT_APPLICABLE', reasons: failed.map(c => 'CONDITION_FAILED:' + c.id)};
+  return {status: 'COMPUTED', reasons: []};
+}
+/** Uncertainty and output rounding from the gross reductions. */
+export function resultStep(pack, gross) {
+  const u = parameterValue(pack, pack.uncertainty.relative_half_width_param);
+  if (isNegative(u) || cmp(u, ONE) > 0) fail('UNCERTAINTY_OUT_OF_RANGE', 422);
+  const low = max(mul(gross, sub(ONE, u)), ZERO), high = max(mul(gross, add(ONE, u)), ZERO), dec = pack.output.decimals;
+  return {low, high, deduction: sub(gross, low),
+    range: {low: toDecimal(low, dec, 'FLOOR'), high: toDecimal(high, dec, 'CEIL'), basis: pack.uncertainty.treatment},
+    quantity: {value: toDecimal(low, dec, 'FLOOR'), exact: toFraction(low), unit: pack.output.unit, decimals: dec, rounding: pack.output.rounding, kind: QUANTITY_KIND}};
+}
+
+const once = f => { let done = false, v; return () => { if (!done) { v = f(); done = true; } return v; }; };
+const value = x => typeof x === 'function' ? x() : x;
+
+/**
+ * Builds the result record from the step results. quantify() passes the steps as functions that run on
+ * demand; the evidence DAG passes the values of its nodes. Both therefore produce the same record.
+ * `steps`: {inputs: {name: inputStep}, monitoring: monitoringStep, early: gateStep without conditions,
+ * conditions: [{id, input, op, result}], gate: gateStep with conditions, computed: {formula: rational}}.
+ * `conditions`, `gate` and `computed` are read only when the earlier gate passed.
+ */
+export function composeResult(ref, entry, activity, steps) {
   const base = {schema: RESULT_SCHEMA, calculation_version: CALCULATION_VERSION, kind: QUANTITY_KIND, boundary: QUANTIFICATION_BOUNDARY,
     activity_id: activity.activity_id, methodology: {methodology_id: ref.methodology_id, methodology_version: ref.methodology_version, pack_hash: null, provenance: null},
     inputs_hash: hashObject(activity.inputs), monitoring: {start: activity.monitoring.start, end: activity.monitoring.end, days: null},
@@ -78,66 +147,55 @@ export function quantify(registry, ref, activity) {
     out.result_hash = hashObject(out);
     return out;
   };
-  const entry = registry.get(ref.methodology_id, ref.methodology_version);
   if (!entry) return done('UNKNOWN_METHODOLOGY', {reasons: ['METHODOLOGY_VERSION_NOT_IN_REGISTRY']});
   const {pack, pack_hash: packHash, analysis} = entry;
   base.methodology = {methodology_id: pack.methodology_id, methodology_version: pack.methodology_version, pack_hash: packHash, provenance: pack.provenance};
   if (pack.status !== 'EXECUTABLE') return done(pack.status, {reasons: [pack.status_reason].concat(analysis.config_required.map(p => 'PARAMETER_CONFIG_REQUIRED:' + p))});
-
-  // Inputs: presence, type and range. Every malformed value is listed, in name order.
-  const values = {}, missing = [], invalid = [];
-  for (const name of Object.keys(pack.inputs).sort()) {
-    const d = pack.inputs[name], v = activity.inputs[name];
-    if (v === undefined || v === null) { if (d.required || analysis.used_inputs.includes(name)) missing.push(name); continue; }
-    if (d.kind === 'boolean') { if (typeof v !== 'boolean') invalid.push(name); else values[name] = v; continue; }
-    if (d.kind === 'enum') { if (!d.values.includes(v)) invalid.push(name); else values[name] = v; continue; }
-    try {
-      const r = parseRational(v, 'INVALID_INPUT');
-      if (d.min !== undefined && cmp(r, parseRational(d.min)) < 0) invalid.push(name); else values[name] = r;
-    } catch { invalid.push(name); }
-  }
-  const unknown = Object.keys(activity.inputs).filter(n => !Object.hasOwn(pack.inputs, n)).sort();
-  if (missing.length) return done('MISSING_INPUT', {reasons: missing.map(n => 'INPUT_MISSING:' + n)});
-  if (invalid.length || unknown.length) return done('INVALID_INPUT', {reasons: invalid.map(n => 'INPUT_INVALID:' + n).concat(unknown.map(n => 'INPUT_UNDECLARED:' + n))});
-
-  // Monitoring period: calendar days, both ends included.
-  const s = dayNumber(activity.monitoring.start), e = dayNumber(activity.monitoring.end);
-  if (s === null || e === null || e < s) return done('INVALID_MONITORING_PERIOD', {reasons: ['MONITORING_DATES_INVALID']});
-  const days = e - s + 1;
-  base.monitoring.days = days;
-  if (days < pack.monitoring_period.min_days || days > pack.monitoring_period.max_days) return done('INVALID_MONITORING_PERIOD', {reasons: ['MONITORING_DAYS_OUT_OF_RANGE:' + days]});
-  values.monitoring_days = rat(BigInt(days));
-
-  // Evidence: every required type present at least once.
-  const types = new Set(activity.evidence.map(x => x.type));
-  const missingEvidence = pack.evidence_requirements.filter(r => r.required && !types.has(r.type)).map(r => 'EVIDENCE_MISSING:' + r.type);
-  if (missingEvidence.length) return done('MISSING_EVIDENCE', {reasons: missingEvidence});
-
-  const param = name => { const d = pack.parameters[name]; if (!d || d.value === null) fail('PARAMETER_CONFIG_REQUIRED:' + name, 422); return parseRational(d.value); };
-  // Applicability conditions, in pack order. All are reported; any false one decides NOT_APPLICABLE.
-  const conditions = pack.applicable_conditions.map(c => ({id: c.id, input: c.input, op: c.op, result: testCondition(c, values[c.input], c.param !== undefined ? param(c.param) : undefined) ? 'PASS' : 'FAIL'}));
-  if (conditions.some(c => c.result === 'FAIL')) return done('NOT_APPLICABLE', {conditions, reasons: conditions.filter(c => c.result === 'FAIL').map(c => 'CONDITION_FAILED:' + c.id)});
-
-  // Formulas, in dependency order.
-  const computed = {}, trace = [];
-  const env = {input: n => { const v = values[n]; if (!v || typeof v !== 'object') fail('INPUT_NOT_NUMERIC:' + n, 422); return v; }, param, ref: n => computed[n]};
-  for (const name of analysis.order) {
-    computed[name] = evaluateExpression(pack.formulas[name], env);
-    trace.push({formula: name, expression_hash: expressionHash(pack.formulas[name]), value: toFraction(computed[name]), reads: analysis.deps[name]});
-  }
-  const gross = computed.gross_reductions;
-  const u = param(pack.uncertainty.relative_half_width_param);
-  if (isNegative(u) || cmp(u, ONE) > 0) fail('UNCERTAINTY_OUT_OF_RANGE', 422);
-  const low = max(mul(gross, sub(ONE, u)), ZERO), high = max(mul(gross, add(ONE, u)), ZERO);
-  const dec = pack.output.decimals, show = r => toDecimal(r, dec, 'FLOOR');
+  const inputs = value(steps.inputs), monitoring = value(steps.monitoring), early = value(steps.early);
+  // The result reports the day count once the inputs are accepted and the dates parse (also when out of range).
+  if (early.status !== 'MISSING_INPUT' && early.status !== 'INVALID_INPUT' && monitoring.state !== 'INVALID_DATES') base.monitoring.days = monitoring.days;
+  if (early.status !== 'COMPUTED') return done(early.status, {reasons: early.reasons});
+  const conditions = value(steps.conditions), gate = value(steps.gate);
+  if (gate.status !== 'COMPUTED') return done(gate.status, {conditions, reasons: gate.reasons});
+  const computed = value(steps.computed), dec = pack.output.decimals;
+  const trace = analysis.order.map(name => ({formula: name, expression_hash: expressionHash(pack.formulas[name]), value: toFraction(computed[name]), reads: analysis.deps[name]}));
+  const out = resultStep(pack, computed.gross_reductions);
   const components = {};
-  for (const k of ['baseline_emissions', 'project_emissions', 'leakage', 'gross_reductions']) components[k] = {exact: toFraction(computed[k]), display: show(computed[k])};
-  components.uncertainty_deduction = {exact: toFraction(sub(gross, low)), display: toDecimal(sub(gross, low), dec, 'CEIL'), relative_half_width: pack.parameters[pack.uncertainty.relative_half_width_param].value};
-  // Input evidence binding, for the dependency graph: which evidence types support which inputs.
-  const dependencies = {inputs: Object.fromEntries(Object.keys(pack.inputs).sort().filter(n => values[n] !== undefined).map(n => [n, {evidence: activity.evidence.filter(x => pack.inputs[n].evidence.includes(x.type)).map(x => x.evidence_id).sort()}])),
+  for (const k of ['baseline_emissions', 'project_emissions', 'leakage', 'gross_reductions']) components[k] = {exact: toFraction(computed[k]), display: toDecimal(computed[k], dec, 'FLOOR')};
+  components.uncertainty_deduction = {exact: toFraction(out.deduction), display: toDecimal(out.deduction, dec, 'CEIL'), relative_half_width: pack.parameters[pack.uncertainty.relative_half_width_param].value};
+  // Input evidence binding, for the dependency graph: which evidence supports which inputs.
+  const dependencies = {inputs: Object.fromEntries(Object.keys(pack.inputs).sort().filter(n => inputs[n].state === 'OK').map(n => [n, {evidence: activity.evidence.filter(x => pack.inputs[n].evidence.includes(x.type)).map(x => x.evidence_id).sort()}])),
     parameters: analysis.used_params, formulas: analysis.deps};
-  return done('COMPUTED', {conditions, components,
-    range: {low: toDecimal(low, dec, 'FLOOR'), high: toDecimal(high, dec, 'CEIL'), basis: pack.uncertainty.treatment},
-    quantity: {value: toDecimal(low, dec, 'FLOOR'), exact: toFraction(low), unit: pack.output.unit, decimals: dec, rounding: pack.output.rounding, kind: QUANTITY_KIND},
-    trace, dependencies});
+  return done('COMPUTED', {conditions, components, range: out.range, quantity: out.quantity, trace, dependencies});
+}
+/** Numeric and enum values of the accepted inputs, plus the derived monitoring_days. */
+export function inputValues(inputs, monitoring) {
+  const values = {monitoring_days: rat(BigInt(monitoring.days))};
+  for (const [n, st] of Object.entries(inputs)) if (st.state === 'OK') values[n] = st.value;
+  return values;
+}
+export function formulaEnv(pack, values, computed) {
+  return {input: n => { const v = values[n]; if (!v || typeof v !== 'object') fail('INPUT_NOT_NUMERIC:' + n, 422); return v; }, param: n => parameterValue(pack, n), ref: n => computed[n]};
+}
+
+export function quantify(registry, ref, activity) {
+  checkActivity(activity);
+  const entry = registry.get(ref.methodology_id, ref.methodology_version);
+  if (!entry || entry.pack.status !== 'EXECUTABLE') return composeResult(ref, entry, activity, {});
+  const {pack, analysis} = entry;
+  const inputs = {};
+  for (const name of Object.keys(pack.inputs).sort()) inputs[name] = inputStep(pack, analysis, name, activity.inputs[name]);
+  const undeclared = Object.keys(activity.inputs).filter(n => !Object.hasOwn(pack.inputs, n)).sort();
+  const monitoring = monitoringStep(pack, activity.monitoring), missingEvidence = evidenceStep(pack, activity.evidence);
+  const early = gateStep({inputs, undeclared, monitoring, missing_evidence: missingEvidence, conditions: []});
+  // Conditions are evaluated only when the earlier groups pass (their inputs are then present and valid).
+  const values = once(() => inputValues(inputs, monitoring));
+  const conditions = once(() => pack.applicable_conditions.map(c => ({id: c.id, input: c.input, op: c.op, result: conditionStep(pack, c, values()[c.input])})));
+  const gate = once(() => gateStep({inputs, undeclared, monitoring, missing_evidence: missingEvidence, conditions: conditions()}));
+  const computed = once(() => {
+    const out = {}, env = formulaEnv(pack, values(), out);
+    for (const name of analysis.order) out[name] = evaluateExpression(pack.formulas[name], env);
+    return out;
+  });
+  return composeResult(ref, entry, activity, {inputs, monitoring, early, conditions, gate, computed});
 }
