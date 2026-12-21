@@ -32,6 +32,7 @@ import {loadMethodologyRegistry} from '../quantification-engine/packs.mjs';
 import {buildCarbonDag} from '../evidence-graph/carbon-dag.mjs';
 import {merkleProof} from '../shared/merkle.mjs';
 import {assembleCreditPackage} from '../buyer-verification/credit-package.mjs';
+import {valuate, VALUATION_BOUNDARY} from '../valuation-engine/valuation.mjs';
 import {TRANSITIONS, RIGHTS_STATES, RIGHTS_BOUNDARY, RIGHTS_SCHEMA, REGISTRY_STATES, DISPUTE_CODES, PARTY_TRANSITIONS, OPERATOR_TRANSITIONS, REGISTRY_TRANSITIONS, CONDITIONS,
   historyEntry, verifyHistory, detectRightsConflicts, targetState, allowedFrom, checkConditions} from '../rights-engine/rights-model.mjs';
 import {registryConfig, REGISTRY_IDS, EVENT_TRANSITION, EVENT_REQUEST_KIND, REGISTRY_EVENT_TYPES, REGISTRY_ENTRY_STATUSES} from '../../adapters/credit-registry/interfaces.mjs';
@@ -543,6 +544,48 @@ export const rightsMethods = {
           price: formatScaled(BigInt(t.price), currencyOf(t.currency).decimals), currency: t.currency, executed_at: iso(t.executed_at_ms), own: t.buyer_tenant === actor.tenant_id || t.seller_tenant === actor.tenant_id})) : []},
     };
     return assembleCreditPackage(sections, {creditId: r.credit_id, createdAtMs, asOfJournalSeq: this.journal ? this.journal.count : null});
+  },
+  /** Methodology registry for the public view: every version with its frozen pack and the changes between consecutive versions. */
+  methodologyVersions(id) {
+    const registry = this.methodologyRegistry(), versions = registry.versions(id);
+    if (!versions.length) fail('METHODOLOGY_UNKNOWN', 404);
+    const listed = registry.list().filter(x => x.methodology_id === id);
+    const chain = listed.filter(x => x.supersedes).map(x => ({...registry.diff(id, x.supersedes, x.methodology_version)}));
+    return {methodology_id: id, versions: listed.map(x => ({...x, pack: registry.get(id, x.methodology_version).pack})), changes: chain,
+      note: 'Frozen research methodology packs. PUBLIC_METHODOLOGY packs restate a public document only as far as their parameters are SOURCE_VERIFIED; RESEARCH_ASSUMPTION and SYNTHETIC_TEST values are not official.'};
+  },
+  /**
+   * The record's activity and documents quantified under every version of its methodology the registry knows (research
+   * what-if, read-only). The record keeps the version it was quantified and verified with; nothing here changes it.
+   */
+  creditMethodologyImpact(id, actor) {
+    const r = this.creditOr404(id);
+    if (!actor || !this.canSeeCredit(r, actor)) fail('CREDIT_NOT_FOUND', 404);
+    const registry = this.methodologyRegistry(), activity = this.creditActivity(r), used = r.methodology.methodology_version;
+    const results = registry.list().filter(x => x.methodology_id === r.methodology.methodology_id).map(x => {
+      const q = quantify(registry, {methodology_id: x.methodology_id, methodology_version: x.methodology_version}, activity);
+      return {methodology_version: x.methodology_version, used: x.methodology_version === used, status: q.status, supersedes: x.supersedes, pack_hash: x.pack_hash, provenance: x.provenance,
+        quantity: q.quantity ? q.quantity.value : null, unit: q.quantity ? q.quantity.unit : null, range: q.range || null, result_hash: q.result_hash, reasons: q.reasons || [],
+        changed_categories: x.methodology_version === used ? [] : registry.diff(x.methodology_id, used, x.methodology_version).changed_categories};
+    });
+    return {credit_id: r.credit_id, methodology_id: r.methodology.methodology_id, used_version: used, recorded_result_hash: r.quantification ? r.quantification.result_hash : null, results,
+      note: 'Research comparison. The record stays on the version it was quantified and verified with; a different version is not applied to it, to any quantity or to any price.'};
+  },
+  /**
+   * Research valuation of a record's research estimate (packages/valuation-engine). The sandbox has no observed market
+   * price, so the headline stays missing. Sandbox trades of the linked asset are shown apart and never used as prices.
+   */
+  creditValuation(id, actor, {currency = 'JPY'} = {}) {
+    const r = this.creditOr404(id);
+    if (!actor || !this.canSeeCredit(r, actor)) fail('CREDIT_NOT_FOUND', 404);
+    const q = r.quantification;
+    if (!q || q.status !== 'COMPUTED') return {credit_id: r.credit_id, status: 'NO_COMPUTED_ESTIMATE', valuation: null, sandbox_trades: [], boundary: VALUATION_BOUNDARY};
+    const valuation = valuate({quantity: {point: q.quantity, low: q.range.low, high: q.range.high, unit: q.unit, kind: q.kind}, currency, observations: []});
+    const asset = r.asset_link ? this.s.assets.get(r.asset_link.asset_id) : null;
+    const sandboxTrades = asset ? [...this.s.trades.values()].filter(t => t.asset_id === asset.asset_id).map(t => ({trade_id: t.trade_id, quantity: formatScaled(BigInt(t.quantity), asset.quantity_decimals),
+      price: formatScaled(BigInt(t.price), currencyOf(t.currency).decimals), currency: t.currency, price_kind: 'MARKET_TRADE_SANDBOX', used_as_price: false})) : [];
+    return {credit_id: r.credit_id, status: 'VALUED', valuation, sandbox_trades: sandboxTrades,
+      note: 'No MARKET_OBSERVED price exists in this sandbox. Sandbox trades are in mock settlement units of a synthetic asset; they are not market prices of a credit and are not used.', boundary: VALUATION_BOUNDARY};
   },
   /** Evidence -> activity -> methodology and parameters -> calculation -> result -> verification -> credit, from the evidence DAG. */
   creditLineage(r) {

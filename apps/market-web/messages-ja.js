@@ -150,7 +150,7 @@ export const CAT_JA = {AGRI_CARBON: '農業由来カーボン', RICE_METHANE: '�
 /** Page names (navigation, headings and the browser tab title). */
 export const PAGE_JA = {market: 'マーケット', trade: '取引', asset: '資産の詳細', seller: '出品管理', portfolio: '保有と残高', evidence: '証憑を確認', risk: 'リスク管理と監査',
   producer: '収益明細', coop: '分配の管理', impact: '証憑の影響', research: '研究コンソール', exchange: '固定価格', rfq: '見積依頼', retirement: '模擬償却', institutional: '参加資格と審査',
-  settlement: '決済センター', dvp: '決済の詳細'};
+  settlement: '決済センター', dvp: '決済の詳細', carbon: '環境価値'};
 
 /** P83: per-asset decisions of the node-level control engine (codes unchanged in the API). */
 export const DECISION_JA = {STOP: '停止', FOLLOW_UP: '追跡（取引は続ける）', CONTINUE: '継続'};
@@ -311,3 +311,133 @@ export const SCENARIO_JA = {ACCEPT: '受付', INCLUDE: '取り込み', CONFIRM: 
   DOUBLE_PAY: '二重払い', UNKNOWN_TX: '内部に記録のない取引'};
 export const REVERIFICATION_JA = {VALID_WHEN_PREPARED: '実行前に確認した時点の条件で有効', CONTEXT_HASH_MISMATCH: '記録した条件のハッシュが一致しない', NOT_PREPARED: '実行前の確認をまだしていない',
   CONFORMING: '現在の条件にも適合', NONCONFORMING: '現在の条件には適合しない（確定した取引は変えない）'};
+
+/** Environmental value screens (#/carbon): credits, evidence, methodologies, verification, simulation, rights and audit. Codes stay as the API returns them. */
+export const CARBON_JA = {
+  title: '環境価値',
+  lead: '合成のクレジットについて、証憑から方法論、計算、検証、登録簿、市場の単位までを順にたどって確認します。',
+  demo: 'デモ用の表示です。活動、証憑、方法論の係数は合成データまたは研究用の仮定で、登録簿は模擬です。この画面のクレジットは認証済みではなく、J-クレジットとして発行したものでもありません。',
+  views: '環境価値の画面',
+  tabs: {overview: '概要', credits: 'クレジット', evidence: '証憑', methodologies: '方法論', verification: '検証', simulator: '板の模擬', portfolio: '保有', rights: '権利の状態', audit: '監査の記録', lab: '研究室'},
+  roleTitle: 'この利用者にできること', roleNone: '環境価値に関わる役割がありません。公開の概要、方法論、権利の状態の一覧、板の模擬を閲覧できます。',
+  roles: {
+    SELLER: ['登録者', '合成の活動の登録、算定、検証の依頼、発行の依頼、市場の資産への紐付けができます。'],
+    TRADER: ['保有者', '自社が保有者のクレジットを市場の資産に紐付けられます。移転と償却の依頼は API で行います。市場の単位を買っても、クレジットの保有者は変わりません。'],
+    RISK_OFFICER: ['検証担当', '検証の結果の記録、照合の実行、紛争の登録ができます。2人の承認が要る復帰と無効化は、提案または承認できます。'],
+    MARKET_ADMIN: ['運用担当', '模擬の登録簿に応答させる操作、照合の実行、紛争の登録ができます。2人の承認が要る復帰と無効化は、提案または承認できます。'],
+    AUDITOR: ['監査担当', 'すべてのクレジット、履歴、照合の記録を閲覧できます。状態を変える操作はできません。']
+  },
+  needStaff: '検証担当、運用担当、監査担当が使う画面です。',
+  // overview
+  publicCredits: '公開の一覧', byState: '状態ごとの件数', count: '件数', methodologies: '方法論の版', registries: '登録簿', noCredits: '表示できるクレジットはありません',
+  overviewNote: '公開の一覧には、算定の入力、証憑の中身、個人のデータを載せません。',
+  // list and detail
+  id: 'クレジットID', state: '状態', methodology: '方法論', estimate: '研究上の推計', range: '幅', registry: '登録簿', registryRef: '登録簿の参照', reconciled: '照合',
+  reconciledYes: '差異なし', reconciledNo: '未照合', holder: '保有者', registrant: '登録者', activity: '活動', monitoring: '監視期間', actions: '操作', open: '詳細',
+  submitTitle: '合成の活動を登録する', submitHelp: '選べる活動はリポジトリの合成データで、実在の農地や測定ではありません。', submit: '登録する', submitted: '活動を登録しました',
+  pick: '活動', noFixtures: '登録できる合成の活動はありません',
+  detailTitle: 'クレジットの詳細', back: '一覧へ戻る', notFound: 'クレジットが見つかりません',
+  traceTitle: '証憑から市場までの根拠', traceHelp: '上から順に、証憑、活動の記録、方法論と係数、計算、算定の結果、検証、登録簿、市場の単位と約定を表示します。計算は活動の記録にある入力と方法論の係数を読み、検証は算定の結果のハッシュを記録します。',
+  step: {evidence: '1. 証憑', activity: '2. 活動の記録', methodology: '3. 方法論と係数', calculation: '4. 計算', result: '5. 算定の結果', verification: '6. 検証', registry: '7. 登録簿', market: '8. 市場の単位と約定'},
+  evidenceRoot: '証憑のルート（Merkle）', docId: '証憑ID', docType: '種類', sha256: 'SHA-256', usedBy: 'この証憑から読む入力',
+  input: '入力', value: '値', fromDoc: '根拠の証憑', days: '日数',
+  provenance: '出所', packStatus: '状態', packHash: 'パックのハッシュ', parameter: '係数', role: '役割', unit: '単位', paramStatus: '係数の状態', source: '出典',
+  formula: '式', exact: '値（有理数）', reads: '読むもの', condition: '適用の条件', conditionResult: '判定',
+  quantity: '数量', rounding: '丸め', resultHash: '結果のハッシュ', components: '内訳', kindNote: 'この数量は研究上の推計で、クレジットの数量、市場の数量、価格の根拠には使いません。',
+  verifiedBy: '検証した人', verifierTenant: '検証者のテナント', statement: '検証の記述のハッシュ', attested: '検証した結果のハッシュ', currentResult: '現在の結果のハッシュ',
+  verificationStatus: '検証の状態', notVerified: 'まだ検証されていません',
+  issued: '発行数量（登録者の申告）', requested: '依頼した数量', confirmedBy: '確認の根拠', confirmedAt: '確認日時', notIssued: '登録簿の記録はまだありません',
+  declaredNote: '発行数量は登録者が申告した値で、研究上の推計から求めたものではありません。申告の数量が研究上の推計を上回るときは、確認の印が付きます。',
+  asset: '市場の資産', linkedAt: '紐付けた日時', unitsOutside: '保有者以外が持つ市場の単位', noAsset: '市場の資産とは紐付いていません',
+  trades: 'この記録に結び付いた約定', flags: '確認の印', noTrades: '約定はありません',
+  rightsNote: '市場の単位やサンドボックスのトークンを持っても、クレジットの権利は移りません。保有者が変わるのは登録簿の確認があったときだけです。',
+  historyTitle: '状態の履歴（ハッシュの連鎖）', seq: '順番', transition: '遷移', from: '変更前', to: '変更後', by: '操作した人', at: '日時', entryHash: '記録のハッシュ',
+  historyCheck: '履歴の検査', integrity: '証憑の検査', findings: '照合の指摘', conflicts: '重複の疑い', none: 'なし',
+  // party and staff actions
+  next: '次の操作', quantify: '算定する', quantified: '算定しました', requestVerification: '検証を依頼する', verificationRequested: '検証を依頼しました',
+  requestIssuance: '発行を依頼する', issuanceRequested: '発行を依頼しました', requestedQuantity: '発行を依頼する数量（登録者が申告）',
+  list: '市場の資産に紐付けて出品する', listed: '紐付けました', assetToLink: '紐付ける資産', noAssets: '紐付けられる保有資産がありません',
+  verifyTitle: '検証の結果を記録する', verifyHelp: '入力した検証の記述は SHA-256 だけを記録します。検証する結果のハッシュは現在の算定の結果と同じでなければならないので、この画面は現在の結果のハッシュを送ります。',
+  statementText: '検証の記述', reason: '理由（10文字以上）', verify: '検証済みとして記録する', verified: '検証を記録しました',
+  disputeTitle: '紛争として登録する', disputeCode: '紛争の種類', dispute: '紛争を登録する', disputed: '紛争を登録しました',
+  restore: '復帰を提案または承認する', restored: '復帰の判断を記録しました', invalidate: '無効化を提案または承認する', invalidated: '無効化の判断を記録しました',
+  twoPeople: '復帰と無効化には別々の2人の承認が要ります。1人目の記録は提案になります。', pending: '承認待ちの提案',
+  // evidence inspector
+  evidenceHelp: 'クレジットを選ぶと、証憑ごとの SHA-256、Merkle のルート、証憑から読む入力、証憑の検査の結果を表示します。',
+  selectCredit: 'クレジットを選ぶ', show: '表示する', integrityStatus: '検査の結果', hashMismatch: 'ハッシュの不一致', revoked: '失効', absent: '欠落',
+  // methodologies
+  registryHelp: '方法論ごとに、凍結したパック（入力、係数と出典、式、適用の条件、不確かさ）を版ごとに表示します。',
+  registryNote: '出所が PUBLIC_METHODOLOGY のパックでも、公的な文書の内容と言えるのは状態が SOURCE_VERIFIED の係数だけです。',
+  version: '版', title_: '名称', supersedes: '置き換える版', changes: '版の間の変更', added: '追加', removed: '削除', changed: '変更', configRequired: '設定が必要な項目',
+  inputs: '入力', evidenceRequirements: '必要な証憑', uncertainty: '不確かさ', output: '出力', noChanges: '変更はありません',
+  // verification dashboard
+  verificationHelp: '検証の状態、検証パッケージのダウンロード、署名の公開鍵、手元で検証するコマンドを表示します。',
+  package: '検証パッケージ', download: 'パッケージをダウンロード', keys: '署名の公開鍵', keyId: '鍵ID', generated: '鍵の作成',
+  keyNote: '鍵はこのサーバーのプロセスが起動したときに作ったものです。信頼する前に、別の経路で鍵IDを確かめてください。',
+  cli: '手元で検証するコマンド', cliHelp: '検証ツールは Node の標準機能だけで動き、ネットワークに接続しません。',
+  proves: 'ハッシュと署名が一致しても、観測の真正性、科学的な妥当性、法的な権利、認証は証明されません。',
+  // simulator
+  simHelp: '仮定した行動の規則に従う合成の参加者で、板の動きを模擬します。表示する価格は模擬の価格で、市場で観測した価格でも見積もりでもありません。この模擬はサンドボックスの市場と状態を共有しません。',
+  seed: '乱数の種', ticks: 'ステップ数', quality: '証憑の品質（0〜100）', discount: '品質1点あたりの値引き（bp）', minQuality: '取引できる最低の品質',
+  run: '実行する', vwap: '出来高加重平均の価格（模擬）', tradesCount: '約定の件数', spread: '気配の幅', fills: '約定した数量', referencePrice: '基準の価格（仮定）',
+  costs: '費用', lastTrades: '最後の約定', price: '価格（模擬）', compare: '品質を変えて比べる', compareHelp: '品質 40、70、95 について、乱数の種を5通り変えて実行し、平均と幅を表示します。',
+  mean: '平均', min: '最小', max: '最大', sd: '標準偏差', n: '実行の数',
+  // portfolio
+  portfolioHelp: '自社が保有者として記録されているクレジットと、市場の単位を分けて表示します。市場の単位はクレジットの権利ではありません。',
+  heldCredits: '保有者として記録されたクレジット', marketUnits: '市場の単位（サンドボックス）', noHeld: '保有者として記録されたクレジットはありません',
+  available: '利用可能', reserved: '拘束中',
+  // rights explorer
+  rightsHelp: '12の状態と、状態を移す操作、操作できる人、必要な承認の数、確認する条件を表示します。',
+  states: '状態', terminal: '終わりの状態', registryState: '登録簿に記録があるか、依頼中の状態', transitions: '遷移', actor: '操作する人', approvals: '承認の数', conditions: '条件', evidenceFields: '記録する項目',
+  disputeCodes: '紛争の種類', creditTimeline: 'クレジットごとの履歴',
+  // audit
+  auditHelp: '模擬の登録簿への依頼、受け取った応答、照合の記録、指摘、全クレジットの状態の履歴を表示します。これらの記録は削除も書き換えもしません。',
+  mockStep: '模擬の登録簿に応答させる', mockStepped: '模擬の登録簿が応答しました', reconcile: '模擬の明細で照合する', reconcileDone: '照合しました',
+  requests: '登録簿への依頼', events: '受け取った応答', reconciliations: '照合の記録', registryFindings: '指摘', allHistory: '全クレジットの状態の履歴',
+  request: '依頼ID', kind: '種類', status: '状態', created: '作成', closed: '終了', event: '応答ID', applied: '反映', bodyHash: '本文のハッシュ',
+  reconciliation: '照合ID', matched: '一致', checked: '確認した件数', runBy: '実行した人', finding: '指摘ID', code: '内容', mode: '方式', realConnected: '実際の登録簿との接続', no: 'なし', yes: 'あり',
+  // lab
+  labHelp: '研究用の比較です。この比較では記録した方法論の版を変えず、取引の判断にも使いません。',
+  impactTitle: '方法論の版ごとの算定', used: '記録で使った版', notUsed: '比較', reasons: '算定できなかった理由', changedCategories: '変わった項目',
+  valuationTitle: '研究用の評価', valuationHelp: 'サンドボックスには市場で観測した価格がないので、価格と評価額は欠損のまま表示します。サンドボックスの約定は価格として使いません。',
+  marketPrice: '市場で観測した価格', missing: '欠損', sandboxTrades: 'サンドボックスの約定（価格としては使わない）',
+  dagTitle: '根拠のグラフの構成', nodeType: 'ノードの種類', nodes: 'ノード', edges: '辺', edgeType: '辺の種類'
+};
+export const CREDIT_STATE_JA = {
+  EVIDENCE_SUBMITTED: '証憑を登録済み', QUANTIFIED: '算定済み', VERIFICATION_PENDING: '検証待ち', VERIFIED: '検証済み', ISSUANCE_PENDING: '発行の確認待ち', ISSUED: '発行済み（模擬の登録簿）',
+  LISTED: '出品に紐付け済み', TRANSFER_PENDING: '移転の確認待ち', TRANSFERRED: '移転済み（模擬の登録簿）', RETIRED: '償却済み（模擬の登録簿）', DISPUTED: '紛争中（取引を停止）', INVALIDATED: '無効（内部の記録）'
+};
+export const CREDIT_TRANSITION_JA = {
+  SUBMIT: '登録', CORRECT_EVIDENCE: '証憑の訂正', AMEND_EVIDENCE: '検証後の証憑の差し替え', QUANTIFY: '算定', REQUEST_VERIFICATION: '検証の依頼', VERIFY: '検証の記録',
+  REJECT_VERIFICATION: '検証の差し戻し', REQUEST_ISSUANCE: '発行の依頼', CONFIRM_ISSUANCE: '発行の確認', REJECT_ISSUANCE: '発行の拒否', LIST: '出品への紐付け', UNLIST: '紐付けの解除',
+  REQUEST_TRANSFER: '移転の依頼', CONFIRM_TRANSFER: '移転の確認', REJECT_TRANSFER: '移転の拒否', REQUEST_RETIREMENT: '償却の依頼', CONFIRM_RETIREMENT: '償却の確認', REJECT_RETIREMENT: '償却の拒否',
+  DISPUTE: '紛争の登録', SYSTEM_DISPUTE: '検査による紛争の登録', REFRESH_VERIFICATION: '再検証の記録', RESTORE: '復帰', INVALIDATE: '無効化'
+};
+export const CREDIT_ACTOR_JA = {REGISTRANT: '登録者', HOLDER: '保有者', OPERATOR: '市場の担当者', REGISTRY: '登録簿', SYSTEM: '自動の検査'};
+export const CREDIT_CONDITION_JA = {
+  EVIDENCE_INTACT: '登録した証憑の SHA-256 が変わっていない', METHODOLOGY_EXECUTABLE: '方法論のその版が登録されていて、実行できる', QUANTIFICATION_COMPUTED: '現在の証憑で算定できる',
+  QUANTIFICATION_CURRENT: '現在の証憑で算定した結果が、算定済みにした時点の結果と同じ', ATTESTED_RESULT_MATCHES: '検証した結果のハッシュが現在の結果と同じ',
+  VERIFIER_INDEPENDENT: '検証者が登録者のテナントの人でも、登録や算定をした人でもない', VERIFICATION_CURRENT: '検証した結果が現在の結果と同じ',
+  NO_DOUBLE_ISSUANCE: '同じ活動と方法論で監視期間の重なる別のクレジットが、発行を依頼したあとの状態にない',
+  NO_DOUBLE_COUNTING: '同じ証憑や証憑のルートを使う有効な別のクレジットがなく、別の方法論で同じ活動と重なる期間を主張するクレジットも発行を依頼したあとの状態にない',
+  REGISTRY_CONFIGURED: 'この市場に設定した模擬の登録簿である', REGISTRY_REFERENCE_UNIQUE: '登録簿の参照がほかのクレジットと重ならない', QUANTITY_AS_REQUESTED: '登録簿が依頼どおりの数量を確認した',
+  ASSET_LINKABLE: '資産が保有者のもので出品でき、ほかのクレジットと紐付いておらず、単位が発行数量を超えない', ASSET_UNWOUND: '資産に未約定の注文、未完了の決済、保有者の外の単位がない',
+  REGISTRY_RECONCILED: '最後の照合でこのクレジットに差異がなかった', NO_OPEN_FINDING: 'このクレジットに未解決の指摘がない', NO_PENDING_REGISTRY_REQUEST: '登録簿の確認を待っている依頼がない',
+  TRANSFER_TARGET_VALID: '移転先のテナントが存在し、保有者と違う', REGISTRY_MATCHES_REQUEST: '登録簿の応答が、待っている依頼と登録簿、移転のときは依頼した移転先と一致する'
+};
+export const CREDIT_DISPUTE_JA = {
+  REGISTRY_MISMATCH: '登録簿との不一致', EVIDENCE_CHANGED_AFTER_VERIFICATION: '検証後の証憑の変更', DOUBLE_ISSUANCE_SUSPECTED: '二重発行の疑い', DOUBLE_COUNTING_SUSPECTED: '二重計上の疑い',
+  DOUBLE_TRANSFER_SUSPECTED: '二重移転の疑い', UNAUTHORIZED_CHANGE_SUSPECTED: '権限のない変更の疑い', REVIEW_REQUESTED: '確認の依頼'
+};
+export const CARBON_NODE_JA = {
+  ACTIVITY_RECORD: '活動の記録', RAW_EVIDENCE: '証憑', METHODOLOGY: '方法論', PARAMETER: '係数', EMISSION_FACTOR: '排出係数', INPUT: '入力', CHECK: '検査', CONDITION: '適用の条件',
+  CALCULATION: '式', CALCULATION_RESULT: '算定の結果', VERIFICATION_RESULT: '検証の結果', CREDIT: 'クレジット', TRADE_RECORD: '約定'
+};
+export const CARBON_STATUS_JA = {
+  COMPUTED: '算定済み', MISSING_INPUT: '入力の不足', INVALID_INPUT: '入力の誤り', INVALID_MONITORING_PERIOD: '監視期間の誤り', MISSING_EVIDENCE: '証憑の不足', NOT_APPLICABLE: '適用の条件を満たさない',
+  CONFIG_REQUIRED: '設定が必要', UNSUPPORTED: '対応していない', EXECUTABLE: '実行できる',
+  PUBLIC_METHODOLOGY: '公表された方法論', RESEARCH_ASSUMPTION: '研究用の仮定', SYNTHETIC_TEST: '試験用の合成', SOURCE_VERIFIED: '出典を確認済み', SYNTHETIC: '合成',
+  CURRENT: '現在の結果と一致', VERIFICATION_STALE: '検証のあとに結果が変わった', INTACT: '異常なし', MISMATCH: '不一致', FLAGGED: '確認の印あり', CONSISTENT: '整合',
+  ESTIMATE_BELOW_DECLARED: '研究上の推計が申告の数量を下回る', DECLARED_ABOVE_RESEARCH_ESTIMATE: '申告の数量が研究上の推計を上回る',
+  PASS: '満たす', FAIL: '満たさない', MOCK_API: '模擬の API', MANUAL_CONFIRMATION: '人による確認', CONFIRMED: '確認済み', OPEN: '確認待ち', REJECTED: '拒否'
+};

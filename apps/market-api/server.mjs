@@ -14,7 +14,9 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {join, extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {ROUTES, buildOpenApi} from './routes.mjs';
-import {USERS, RELAY_ACTOR} from './sandbox-config.mjs';
+import {USERS, RELAY_ACTOR, loadCarbonActivities} from './sandbox-config.mjs';
+import {simulate, evidenceQualityExperiment, SIMULATION_BOUNDARY} from '../../packages/market-simulation/simulation.mjs';
+import {RIGHTS_STATES, TERMINAL_STATES, REGISTRY_STATES, TRANSITIONS, CONDITIONS, DISPUTE_CODES, RIGHTS_BOUNDARY} from '../../packages/rights-engine/rights-model.mjs';
 import {MarketError, fail, ensure} from '../../packages/shared/errors.mjs';
 import {sha256Hex, hashObject} from '../../packages/shared/canonical.mjs';
 import {createMockProviders, MOCK_PROVIDER_ID, verifyWithDeadline} from '../../adapters/verification/mock-providers.mjs';
@@ -58,6 +60,8 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
   // A separate Ed25519 key for credit verification packages, also generated in memory unless passed in. Never written to disk.
   const packageKey = packageSigner ? packageSigner.privateKey : generateKeyPairSync('ed25519').privateKey;
   const packagePublicKey = publicKeyOf(packageKey), packageKeyId = keyIdOf(packagePublicKey);
+  let carbonFixtures = null;
+  const carbonActivities = () => (carbonFixtures ??= loadCarbonActivities());
   const supportProviders = {wallet: createMockWalletProvider(), custody: createRefusingCustodyProvider(), fiat: createMockFiatProvider()};
   const sessions = new Map(), buckets = new Map(), openapi = buildOpenApi();
   const staticFiles = new Map(readdirSync(WEB_DIR).filter(f => MIME[extname(f)]).map(f => ['/' + f, join(WEB_DIR, f)]));
@@ -193,6 +197,26 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
       verify_with: 'node tools/credit-verifier/verify-credit-package.mjs <package.json> --trusted-keys <keys.json>', boundary: CREDIT_PACKAGE_BOUNDARY}),
     'GET /api/v1/credit-package-keys': () => ({keys: {[packageKeyId]: packagePublicKey}, generated: packageSigner ? 'PASSED_IN' : 'IN_MEMORY_AT_START',
       note: 'Put the key in your own trusted-keys file only after confirming it by a separate channel. A key served over the same connection as a package does not prove who signed it.', boundary: CREDIT_PACKAGE_BOUNDARY}),
+    'GET /api/v1/credits/:id/methodology-impact': ctx => market.creditMethodologyImpact(ctx.rawParam, ctx.auth.actor),
+    'GET /api/v1/credits/:id/valuation': ctx => market.creditValuation(ctx.rawParam, ctx.auth.actor, {currency: ctx.query.get('currency') === 'USD' ? 'USD' : 'JPY'}),
+    'GET /api/v1/rights-model': () => ({states: RIGHTS_STATES, terminal_states: TERMINAL_STATES, registry_states: REGISTRY_STATES, transitions: TRANSITIONS, conditions: CONDITIONS,
+      dispute_codes: DISPUTE_CODES, boundary: RIGHTS_BOUNDARY}),
+    'GET /api/v1/methodologies': () => ({methodologies: market.methodologyRegistry().list(),
+      note: 'Research methodology packs. A pack is not an official methodology unless its provenance is PUBLIC_METHODOLOGY, and then only for SOURCE_VERIFIED parameters.'}),
+    'GET /api/v1/methodologies/:id': ctx => market.methodologyVersions(ctx.rawParam),
+    'GET /api/v1/sandbox/carbon-activities': () => ({activities: carbonActivities(), note: 'Synthetic engineering records. Not a real farm, field, plant, stand or measurement.'}),
+    'GET /api/v1/research/market-simulation': ctx => {
+      // Bounded public computation: a few small integers from the query, one lot, at most 2000 ticks (5 runs per quality when comparing).
+      const int = (name, lo, hi, dflt) => { const raw = ctx.query.get(name); if (raw === null || raw === '') return dflt;
+        ensure(/^[0-9]{1,7}$/.test(raw) && Number(raw) >= lo && Number(raw) <= hi, 'SIMULATION_QUERY_INVALID:' + name, 400); return Number(raw); };
+      const seed = int('seed', 1, 1000000, 1), ticks = int('ticks', 10, 2000, 500), quality = int('quality', 0, 100, 90);
+      const qualityRule = {discount_bps_per_point: int('discount_bps_per_point', 0, 200, 20), min_quality: (q => ({min: q, max: q}))(int('min_quality', 0, 100, 0))};
+      const result = simulate({seed, ticks, lots: [{lot_id: 'LOT-A', evidence_quality: quality, supply_units: 2000}], quality: qualityRule});
+      // The comparison runs 15 simulations; it is capped at 500 ticks so one public call stays short on the event loop.
+      ensure(ctx.query.get('compare') !== '1' || ticks <= 500, 'SIMULATION_QUERY_INVALID:ticks', 400);
+      const compare = ctx.query.get('compare') === '1' ? evidenceQualityExperiment({base: {ticks, quality: qualityRule}, qualities: [40, 70, 95], seeds: [0, 1, 2, 3, 4].map(i => seed + i)}) : null;
+      return {simulation: result, compare, boundary: SIMULATION_BOUNDARY};
+    },
     'GET /api/v1/credit-registry': () => market.creditRegistryOverview(),
     'POST /api/v1/admin/credit-registry/mock-step': (ctx, body) => {
       if (body.scenario) mockCreditRegistry.setScenario(body.scenario.request_id, body.scenario.value);

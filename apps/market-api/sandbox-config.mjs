@@ -60,6 +60,14 @@ export function loadNaftFixtures() {
  * scripts/research/summarize-continuum.mjs). Read-only research data for the Research Console;
  * null when the file is absent. The market never acts on it.
  */
+/** Synthetic carbon activities and their synthetic documents (fixtures/carbon), offered to the sandbox seller to submit. */
+export function loadCarbonActivities() {
+  const activities = JSON.parse(readFileSync(new URL('fixtures/carbon/activities.synthetic.json', root), 'utf8')).activities;
+  const evidence = JSON.parse(readFileSync(new URL('fixtures/carbon/evidence.synthetic.json', root), 'utf8')).evidence;
+  return activities.map(a => ({activity: {activity_id: a.activity_id, methodology: a.methodology, inputs: a.inputs, monitoring: a.monitoring},
+    documents: evidence.filter(d => d.activity_id === a.activity_id)}));
+}
+
 export function loadResearchSummary() {
   const url = new URL('reports/continuum/summary.json', root);
   return existsSync(url) ? JSON.parse(readFileSync(url, 'utf8')) : null;
