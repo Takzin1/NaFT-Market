@@ -1,0 +1,683 @@
+{
+  "benchmark": "phase4-market-bench",
+  "assumptions": "Synthetic activities and documents (fixtures/carbon and packages/evidence-graph/synthetic-program.mjs, seed 7), the in-process mock credit registry, wall-clock measurements in one Node process. Rights commands go through MarketService.execute with schema checks, conditions, one transaction and one journal record each. The MemoryJournal rows exclude disk; the FileJournal rows fsync every command. The registry confirmation row is the relay step: the mock registry answer plus the INGEST_CREDIT_REGISTRY_EVENT command. HTTP rows are sequential requests from one client over loopback with keep-alive, not a load test. P99 of a small sample is close to its maximum.",
+  "quick": false,
+  "seed": 7,
+  "repetitions": {
+    "quantify": 2000,
+    "credits": 400,
+    "file_credits": 40,
+    "reconcile_every": 50,
+    "list_envs": 10,
+    "packages": 50,
+    "package_reps": 4,
+    "cli": 10,
+    "sim": 30,
+    "compare": 10,
+    "http": 300,
+    "http_sim": 30,
+    "http_compare": 10
+  },
+  "gc_available": true,
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "kernel": "6.18.44-fc-v3140",
+    "architecture": "x64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "visible_cpus": 4,
+    "total_memory_bytes": 16868483072
+  },
+  "not_measured": [
+    "A real registry, a real API or a chain",
+    "Concurrent clients or several processes",
+    "TRANSFER and RETIREMENT transitions",
+    "Disputes, restores and two-person decisions",
+    "Real evidence documents or measurements",
+    "Environments larger than the listed credit counts"
+  ],
+  "checks": {
+    "every_credit_issued": true,
+    "every_listing_accepted": true,
+    "package_with_trade_measured": true,
+    "reconciliations_matched": true,
+    "no_package_fails": true,
+    "simulation_repeatable": true,
+    "http_statuses_as_expected": true
+  },
+  "quantify": [
+    {
+      "activity_id": "ACT-RICE-A1",
+      "methodology": "NFTM-RES-RICE-WM@1",
+      "provenance": "RESEARCH_ASSUMPTION",
+      "pack_status": "EXECUTABLE",
+      "formulas": 5,
+      "parameters": 6,
+      "documents": 3,
+      "result_status": "COMPUTED",
+      "samples": 2000,
+      "p50_ms": 0.0616,
+      "p95_ms": 0.1177,
+      "p99_ms": 0.4783,
+      "max_ms": 0.7437,
+      "calls_per_second": 16236.1
+    },
+    {
+      "activity_id": "ACT-RICE-A2",
+      "methodology": "NFTM-RES-RICE-WM@1",
+      "provenance": "RESEARCH_ASSUMPTION",
+      "pack_status": "EXECUTABLE",
+      "formulas": 5,
+      "parameters": 6,
+      "documents": 3,
+      "result_status": "COMPUTED",
+      "samples": 2000,
+      "p50_ms": 0.0539,
+      "p95_ms": 0.1007,
+      "p99_ms": 0.4766,
+      "max_ms": 0.6944,
+      "calls_per_second": 18545.3
+    },
+    {
+      "activity_id": "ACT-RICE-A3",
+      "methodology": "NFTM-RES-RICE-WM@1",
+      "provenance": "RESEARCH_ASSUMPTION",
+      "pack_status": "EXECUTABLE",
+      "formulas": 5,
+      "parameters": 6,
+      "documents": 3,
+      "result_status": "NOT_APPLICABLE",
+      "samples": 2000,
+      "p50_ms": 0.0195,
+      "p95_ms": 0.0281,
+      "p99_ms": 0.0651,
+      "max_ms": 0.9606,
+      "calls_per_second": 51400.7
+    },
+    {
+      "activity_id": "ACT-BIOCHAR-B1",
+      "methodology": "NFTM-RES-BIOCHAR@1",
+      "provenance": "RESEARCH_ASSUMPTION",
+      "pack_status": "EXECUTABLE",
+      "formulas": 5,
+      "parameters": 5,
+      "documents": 3,
+      "result_status": "COMPUTED",
+      "samples": 2000,
+      "p50_ms": 0.0521,
+      "p95_ms": 0.0991,
+      "p99_ms": 0.4435,
+      "max_ms": 0.8113,
+      "calls_per_second": 19179.5
+    },
+    {
+      "activity_id": "ACT-SOIL-S1",
+      "methodology": "NFTM-RES-SOIL-C@1",
+      "provenance": "RESEARCH_ASSUMPTION",
+      "pack_status": "EXECUTABLE",
+      "formulas": 6,
+      "parameters": 4,
+      "documents": 3,
+      "result_status": "COMPUTED",
+      "samples": 2000,
+      "p50_ms": 0.0515,
+      "p95_ms": 0.0979,
+      "p99_ms": 0.4056,
+      "max_ms": 0.6012,
+      "calls_per_second": 19429.5
+    },
+    {
+      "activity_id": "ACT-FOREST-F1",
+      "methodology": "NFTM-RES-FOREST@1",
+      "provenance": "RESEARCH_ASSUMPTION",
+      "pack_status": "EXECUTABLE",
+      "formulas": 7,
+      "parameters": 5,
+      "documents": 3,
+      "result_status": "COMPUTED",
+      "samples": 2000,
+      "p50_ms": 0.0527,
+      "p95_ms": 0.1,
+      "p99_ms": 0.4133,
+      "max_ms": 0.6084,
+      "calls_per_second": 18959.5
+    },
+    {
+      "activity_id": "ACT-RENEW-R1",
+      "methodology": "NFTM-RES-RENEWABLE@1",
+      "provenance": "RESEARCH_ASSUMPTION",
+      "pack_status": "EXECUTABLE",
+      "formulas": 4,
+      "parameters": 2,
+      "documents": 2,
+      "result_status": "COMPUTED",
+      "samples": 2000,
+      "p50_ms": 0.0398,
+      "p95_ms": 0.0817,
+      "p99_ms": 0.3463,
+      "max_ms": 1.0304,
+      "calls_per_second": 25116.8
+    },
+    {
+      "activity_id": "ACT-AG005-X1",
+      "methodology": "JCR-AG-005@3.1-reference",
+      "provenance": "PUBLIC_METHODOLOGY",
+      "pack_status": "CONFIG_REQUIRED",
+      "formulas": 0,
+      "parameters": 2,
+      "documents": 2,
+      "result_status": "CONFIG_REQUIRED",
+      "samples": 2000,
+      "p50_ms": 0.0113,
+      "p95_ms": 0.0137,
+      "p99_ms": 0.0502,
+      "max_ms": 1.2033,
+      "calls_per_second": 88806
+    }
+  ],
+  "rights_path": [
+    {
+      "journal": "MemoryJournal",
+      "credits_attempted": 400,
+      "credits_issued": 400,
+      "refused": 0,
+      "errors": {},
+      "journal_lines_per_credit": 6.02,
+      "journal_bytes_per_credit": null,
+      "heap_bytes_seeded_environment": 821456,
+      "heap_bytes_per_issued_credit": 65267,
+      "steps": [
+        {
+          "step": "submit",
+          "samples": 400,
+          "p50_ms": 0.3038,
+          "p95_ms": 0.4139,
+          "p99_ms": 1.4571,
+          "max_ms": 1.9818,
+          "first_quarter_p50_ms": 0.2853,
+          "last_quarter_p50_ms": 0.3205,
+          "commands_per_second": 3291
+        },
+        {
+          "step": "quantify",
+          "samples": 400,
+          "p50_ms": 0.4904,
+          "p95_ms": 0.8594,
+          "p99_ms": 1.9981,
+          "max_ms": 3.7486,
+          "first_quarter_p50_ms": 0.4739,
+          "last_quarter_p50_ms": 0.5211,
+          "commands_per_second": 2038.5
+        },
+        {
+          "step": "request_verification",
+          "samples": 400,
+          "p50_ms": 0.3599,
+          "p95_ms": 0.5349,
+          "p99_ms": 1.8864,
+          "max_ms": 2.0544,
+          "first_quarter_p50_ms": 0.3678,
+          "last_quarter_p50_ms": 0.3747,
+          "commands_per_second": 2774.8
+        },
+        {
+          "step": "verify",
+          "samples": 400,
+          "p50_ms": 0.5382,
+          "p95_ms": 1.2177,
+          "p99_ms": 1.8826,
+          "max_ms": 2.1707,
+          "first_quarter_p50_ms": 0.5317,
+          "last_quarter_p50_ms": 0.5532,
+          "commands_per_second": 1858.1
+        },
+        {
+          "step": "request_issuance",
+          "samples": 400,
+          "p50_ms": 0.6662,
+          "p95_ms": 0.923,
+          "p99_ms": 1.8925,
+          "max_ms": 2.155,
+          "first_quarter_p50_ms": 0.5348,
+          "last_quarter_p50_ms": 0.7794,
+          "commands_per_second": 1499
+        },
+        {
+          "step": "registry_confirmation",
+          "samples": 400,
+          "p50_ms": 0.4597,
+          "p95_ms": 0.7377,
+          "p99_ms": 1.753,
+          "max_ms": 2.1285,
+          "first_quarter_p50_ms": 0.4246,
+          "last_quarter_p50_ms": 0.5141,
+          "commands_per_second": 2175.4
+        },
+        {
+          "step": "end_to_end_submit_to_issued",
+          "samples": 400,
+          "p50_ms": 2.916,
+          "p95_ms": 4.493,
+          "p99_ms": 5.1194,
+          "max_ms": 8.2963,
+          "first_quarter_p50_ms": 2.6513,
+          "last_quarter_p50_ms": 3.1104,
+          "credits_per_second": 342.7
+        }
+      ],
+      "reconcile": [
+        {
+          "credits_in_environment": 50,
+          "statement_entries": 50,
+          "ms": 1.6204,
+          "credits_checked": 50,
+          "matched": 50,
+          "findings": 0
+        },
+        {
+          "credits_in_environment": 100,
+          "statement_entries": 100,
+          "ms": 1.1402,
+          "credits_checked": 100,
+          "matched": 100,
+          "findings": 0
+        },
+        {
+          "credits_in_environment": 150,
+          "statement_entries": 150,
+          "ms": 1.4343,
+          "credits_checked": 150,
+          "matched": 150,
+          "findings": 0
+        },
+        {
+          "credits_in_environment": 200,
+          "statement_entries": 200,
+          "ms": 2.1492,
+          "credits_checked": 200,
+          "matched": 200,
+          "findings": 0
+        },
+        {
+          "credits_in_environment": 250,
+          "statement_entries": 250,
+          "ms": 2.4904,
+          "credits_checked": 250,
+          "matched": 250,
+          "findings": 0
+        },
+        {
+          "credits_in_environment": 300,
+          "statement_entries": 300,
+          "ms": 4.0198,
+          "credits_checked": 300,
+          "matched": 300,
+          "findings": 0
+        },
+        {
+          "credits_in_environment": 350,
+          "statement_entries": 350,
+          "ms": 3.3874,
+          "credits_checked": 350,
+          "matched": 350,
+          "findings": 0
+        },
+        {
+          "credits_in_environment": 400,
+          "statement_entries": 400,
+          "ms": 4.0805,
+          "credits_checked": 400,
+          "matched": 400,
+          "findings": 0
+        }
+      ]
+    },
+    {
+      "journal": "FileJournal (fsync on every command)",
+      "credits_attempted": 40,
+      "credits_issued": 40,
+      "refused": 0,
+      "errors": {},
+      "journal_lines_per_credit": 6,
+      "journal_bytes_per_credit": 4865,
+      "heap_bytes_seeded_environment": 431248,
+      "heap_bytes_per_issued_credit": 58260,
+      "steps": [
+        {
+          "step": "submit",
+          "samples": 40,
+          "p50_ms": 0.5853,
+          "p95_ms": 0.7511,
+          "p99_ms": 1.3106,
+          "max_ms": 1.3106,
+          "first_quarter_p50_ms": 0.612,
+          "last_quarter_p50_ms": 0.5202,
+          "commands_per_second": 1699.6
+        },
+        {
+          "step": "quantify",
+          "samples": 40,
+          "p50_ms": 0.8429,
+          "p95_ms": 1.2515,
+          "p99_ms": 2.504,
+          "max_ms": 2.504,
+          "first_quarter_p50_ms": 0.8708,
+          "last_quarter_p50_ms": 0.7766,
+          "commands_per_second": 1182.3
+        },
+        {
+          "step": "request_verification",
+          "samples": 40,
+          "p50_ms": 0.7142,
+          "p95_ms": 0.824,
+          "p99_ms": 1.5506,
+          "max_ms": 1.5506,
+          "first_quarter_p50_ms": 0.7414,
+          "last_quarter_p50_ms": 0.7027,
+          "commands_per_second": 1396.2
+        },
+        {
+          "step": "verify",
+          "samples": 40,
+          "p50_ms": 0.9405,
+          "p95_ms": 2.1539,
+          "p99_ms": 2.5567,
+          "max_ms": 2.5567,
+          "first_quarter_p50_ms": 1.0178,
+          "last_quarter_p50_ms": 0.9472,
+          "commands_per_second": 1059.8
+        },
+        {
+          "step": "request_issuance",
+          "samples": 40,
+          "p50_ms": 0.9344,
+          "p95_ms": 1.3169,
+          "p99_ms": 3.2572,
+          "max_ms": 3.2572,
+          "first_quarter_p50_ms": 0.9635,
+          "last_quarter_p50_ms": 0.8995,
+          "commands_per_second": 1057
+        },
+        {
+          "step": "registry_confirmation",
+          "samples": 40,
+          "p50_ms": 0.7256,
+          "p95_ms": 1.016,
+          "p99_ms": 2.2819,
+          "max_ms": 2.2819,
+          "first_quarter_p50_ms": 0.7859,
+          "last_quarter_p50_ms": 0.6479,
+          "commands_per_second": 1377.9
+        },
+        {
+          "step": "end_to_end_submit_to_issued",
+          "samples": 40,
+          "p50_ms": 4.9221,
+          "p95_ms": 6.7793,
+          "p99_ms": 7.2245,
+          "max_ms": 7.2245,
+          "first_quarter_p50_ms": 5.0615,
+          "last_quarter_p50_ms": 4.5078,
+          "credits_per_second": 203.1
+        }
+      ],
+      "reconcile": []
+    }
+  ],
+  "list": {
+    "environments": 10,
+    "listed": 50,
+    "refusals": {},
+    "samples": 50,
+    "p50_ms": 0.5273,
+    "p95_ms": 1.9394,
+    "p99_ms": 2.012,
+    "max_ms": 2.012,
+    "commands_per_second": 1891.3
+  },
+  "package": {
+    "in_process": [
+      {
+        "credits": "ISSUED credits of the MemoryJournal run (400 credits in the environment)",
+        "packages": 50,
+        "repetitions": 4,
+        "verdicts": {
+          "PASS_WITH_WARNINGS": 31,
+          "PASS": 19
+        },
+        "checks_not_pass": {
+          "WARN METHODOLOGY_VERSION": 31,
+          "SKIPPED PINNED_VALUES": 50
+        },
+        "json_bytes_median": 37443.5,
+        "json_bytes_max": 37553,
+        "build": {
+          "samples": 200,
+          "p50_ms": 1.7755,
+          "p95_ms": 2.8326,
+          "p99_ms": 3.3422,
+          "max_ms": 5.7516,
+          "per_second": 563.2
+        },
+        "sign": {
+          "samples": 200,
+          "p50_ms": 0.1271,
+          "p95_ms": 0.1792,
+          "p99_ms": 0.2063,
+          "max_ms": 0.6349,
+          "per_second": 7865
+        },
+        "verify_in_process": {
+          "samples": 200,
+          "p50_ms": 1.1432,
+          "p95_ms": 2.0775,
+          "p99_ms": 2.348,
+          "max_ms": 4.5069,
+          "per_second": 874.3
+        }
+      },
+      {
+        "credits": "LISTED credit with 1 trade on its linked asset",
+        "packages": 1,
+        "repetitions": 100,
+        "verdicts": {
+          "PASS_WITH_WARNINGS": 1
+        },
+        "checks_not_pass": {
+          "WARN METHODOLOGY_VERSION": 1,
+          "WARN REGISTRY": 1,
+          "SKIPPED PINNED_VALUES": 1
+        },
+        "json_bytes_median": 37634,
+        "json_bytes_max": 37634,
+        "build": {
+          "samples": 100,
+          "p50_ms": 1.8428,
+          "p95_ms": 2.9934,
+          "p99_ms": 3.0731,
+          "max_ms": 3.2916,
+          "per_second": 542.3
+        },
+        "sign": {
+          "samples": 100,
+          "p50_ms": 0.1297,
+          "p95_ms": 0.1692,
+          "p99_ms": 0.1761,
+          "max_ms": 0.1894,
+          "per_second": 7706.9
+        },
+        "verify_in_process": {
+          "samples": 100,
+          "p50_ms": 1.1623,
+          "p95_ms": 1.2512,
+          "p99_ms": 1.3236,
+          "max_ms": 1.4051,
+          "per_second": 859.4
+        }
+      }
+    ],
+    "command_line": {
+      "note": "Wall-clock of a child process: Node start-up, module loading, reading the file and verification. The baseline is an empty Node process.",
+      "exit_codes": {
+        "0": 10
+      },
+      "verifier_process": {
+        "samples": 10,
+        "p50_ms": 37.0059,
+        "p95_ms": 42.6348,
+        "p99_ms": 42.6348,
+        "max_ms": 42.6348
+      },
+      "empty_node_process": {
+        "samples": 10,
+        "p50_ms": 21.9033,
+        "p95_ms": 25.8316,
+        "p99_ms": 25.8316,
+        "max_ms": 25.8316
+      }
+    }
+  },
+  "simulation": [
+    {
+      "call": "simulate (one lot, route arguments)",
+      "ticks": 500,
+      "samples": 30,
+      "p50_ms": 3.5343,
+      "p95_ms": 5.0125,
+      "p99_ms": 5.2104,
+      "max_ms": 5.2104,
+      "same_seed_same_result_hash": true
+    },
+    {
+      "call": "simulate (one lot, route arguments)",
+      "ticks": 2000,
+      "samples": 30,
+      "p50_ms": 15.9532,
+      "p95_ms": 21.3418,
+      "p99_ms": 24.8607,
+      "max_ms": 24.8607,
+      "same_seed_same_result_hash": true
+    },
+    {
+      "call": "evidenceQualityExperiment (3 qualities x 5 seeds, route arguments)",
+      "ticks": 500,
+      "allowed_by_route": true,
+      "samples": 10,
+      "p50_ms": 32.7102,
+      "p95_ms": 39.477,
+      "p99_ms": 39.477,
+      "max_ms": 39.477
+    },
+    {
+      "call": "evidenceQualityExperiment (3 qualities x 5 seeds, route arguments)",
+      "ticks": 2000,
+      "allowed_by_route": false,
+      "samples": 10,
+      "p50_ms": 203.1389,
+      "p95_ms": 228.7979,
+      "p99_ms": 228.7979,
+      "max_ms": 228.7979
+    }
+  ],
+  "http": [
+    {
+      "request": "credit detail with lineage (VERIFIED credit)",
+      "path_template": "/api/v1/credits/:id",
+      "statuses": {
+        "200": 300
+      },
+      "response_bytes": 24185,
+      "samples": 300,
+      "p50_ms": 1.3188,
+      "p95_ms": 2.3729,
+      "p99_ms": 2.5337,
+      "max_ms": 2.633,
+      "sequential_requests_per_second": 758
+    },
+    {
+      "request": "signed credit verification package",
+      "path_template": "/api/v1/credits/:id/verification-package",
+      "statuses": {
+        "200": 300
+      },
+      "response_bytes": 34170,
+      "samples": 300,
+      "p50_ms": 2.0304,
+      "p95_ms": 3.1073,
+      "p99_ms": 3.1905,
+      "max_ms": 5.4868,
+      "sequential_requests_per_second": 492.5
+    },
+    {
+      "request": "public credit summaries",
+      "path_template": "/api/v1/market/credits",
+      "statuses": {
+        "200": 300
+      },
+      "response_bytes": 1171,
+      "samples": 300,
+      "p50_ms": 0.075,
+      "p95_ms": 0.1631,
+      "p99_ms": 0.2616,
+      "max_ms": 0.9953,
+      "sequential_requests_per_second": 13324.6
+    },
+    {
+      "request": "research market simulation, 500 ticks",
+      "path_template": "/api/v1/research/market-simulation",
+      "statuses": {
+        "200": 30
+      },
+      "response_bytes": 56244,
+      "samples": 30,
+      "p50_ms": 2.8571,
+      "p95_ms": 3.9231,
+      "p99_ms": 3.9995,
+      "max_ms": 3.9995,
+      "sequential_requests_per_second": 349.6
+    },
+    {
+      "request": "research market simulation, 2000 ticks",
+      "path_template": "/api/v1/research/market-simulation?ticks=2000",
+      "statuses": {
+        "200": 30
+      },
+      "response_bytes": 199618,
+      "samples": 30,
+      "p50_ms": 20.6869,
+      "p95_ms": 22.0925,
+      "p99_ms": 23.9826,
+      "max_ms": 23.9826,
+      "sequential_requests_per_second": 48.2
+    },
+    {
+      "request": "research market simulation with comparison, 500 ticks",
+      "path_template": "/api/v1/research/market-simulation?compare=1",
+      "statuses": {
+        "200": 10
+      },
+      "response_bytes": 60042,
+      "samples": 10,
+      "p50_ms": 47.8706,
+      "p95_ms": 59.9737,
+      "p99_ms": 59.9737,
+      "max_ms": 59.9737,
+      "sequential_requests_per_second": 20.8
+    },
+    {
+      "request": "comparison above the cap, 501 ticks (refused)",
+      "path_template": "/api/v1/research/market-simulation?compare=1&ticks=501",
+      "statuses": {
+        "400": 30
+      },
+      "response_bytes": 65,
+      "samples": 30,
+      "p50_ms": 0.1522,
+      "p95_ms": 0.2842,
+      "p99_ms": 1.4786,
+      "max_ms": 1.4786,
+      "sequential_requests_per_second": 6552.5
+    }
+  ],
+  "wall_clock_s": 10.5
+}

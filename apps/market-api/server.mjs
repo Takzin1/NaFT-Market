@@ -211,9 +211,10 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
         ensure(/^[0-9]{1,7}$/.test(raw) && Number(raw) >= lo && Number(raw) <= hi, 'SIMULATION_QUERY_INVALID:' + name, 400); return Number(raw); };
       const seed = int('seed', 1, 1000000, 1), ticks = int('ticks', 10, 2000, 500), quality = int('quality', 0, 100, 90);
       const qualityRule = {discount_bps_per_point: int('discount_bps_per_point', 0, 200, 20), min_quality: (q => ({min: q, max: q}))(int('min_quality', 0, 100, 0))};
-      const result = simulate({seed, ticks, lots: [{lot_id: 'LOT-A', evidence_quality: quality, supply_units: 2000}], quality: qualityRule});
       // The comparison runs 15 simulations; it is capped at 500 ticks so one public call stays short on the event loop.
+      // The cap is checked before any simulation runs, so a refused call costs no simulation.
       ensure(ctx.query.get('compare') !== '1' || ticks <= 500, 'SIMULATION_QUERY_INVALID:ticks', 400);
+      const result = simulate({seed, ticks, lots: [{lot_id: 'LOT-A', evidence_quality: quality, supply_units: 2000}], quality: qualityRule});
       const compare = ctx.query.get('compare') === '1' ? evidenceQualityExperiment({base: {ticks, quality: qualityRule}, qualities: [40, 70, 95], seeds: [0, 1, 2, 3, 4].map(i => seed + i)}) : null;
       return {simulation: result, compare, boundary: SIMULATION_BOUNDARY};
     },

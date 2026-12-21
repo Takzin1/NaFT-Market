@@ -23,6 +23,8 @@
     "bench:settlement:quick": "node scripts/bench/settlement-bench.mjs --quick",
     "bench:carbon": "node --expose-gc scripts/bench/carbon-dag-bench.mjs --out reports/benchmarks/carbon-dag-benchmarks.json",
     "bench:carbon:quick": "node --expose-gc scripts/bench/carbon-dag-bench.mjs --quick",
+    "bench:market": "node --expose-gc scripts/bench/phase4-market-bench.mjs --out reports/benchmarks/phase4-market-benchmarks.json",
+    "bench:market:quick": "node --expose-gc scripts/bench/phase4-market-bench.mjs --quick",
     "research:core": "node scripts/research/core-abcd-experiment.mjs",
     "research:scale": "node --expose-gc scripts/research/scale-experiment.mjs",
     "research:quick": "node scripts/research/scale-experiment.mjs --quick",
