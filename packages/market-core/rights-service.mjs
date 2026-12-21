@@ -25,11 +25,13 @@ import {hashObject} from '../shared/canonical.mjs';
 import {makeId, isId} from '../shared/ids.mjs';
 import {S} from '../shared/schema.mjs';
 import {parseRational, cmp, rat} from '../shared/rational.mjs';
-import {formatScaled} from '../shared/money.mjs';
+import {formatScaled, currency as currencyOf} from '../shared/money.mjs';
 import {ACCOUNTS} from '../ledger-engine/ledger.mjs';
 import {quantify, checkActivity, evidenceRoot} from '../quantification-engine/quantify.mjs';
 import {loadMethodologyRegistry} from '../quantification-engine/packs.mjs';
 import {buildCarbonDag} from '../evidence-graph/carbon-dag.mjs';
+import {merkleProof} from '../shared/merkle.mjs';
+import {assembleCreditPackage} from '../buyer-verification/credit-package.mjs';
 import {TRANSITIONS, RIGHTS_STATES, RIGHTS_BOUNDARY, RIGHTS_SCHEMA, REGISTRY_STATES, DISPUTE_CODES, PARTY_TRANSITIONS, OPERATOR_TRANSITIONS, REGISTRY_TRANSITIONS, CONDITIONS,
   historyEntry, verifyHistory, detectRightsConflicts, targetState, allowedFrom, checkConditions} from '../rights-engine/rights-model.mjs';
 import {registryConfig, REGISTRY_IDS, EVENT_TRANSITION, EVENT_REQUEST_KIND, REGISTRY_EVENT_TYPES, REGISTRY_ENTRY_STATUSES} from '../../adapters/credit-registry/interfaces.mjs';
@@ -495,6 +497,52 @@ export const rightsMethods = {
     view.findings = [...this.s.creditFindings.values()].filter(f => f.credit_id === r.credit_id);
     view.conflicts = detectRightsConflicts([...this.s.credits.values()], this.rightsCtx()).filter(c => c.credit_id === r.credit_id || String(c.detail).startsWith(r.credit_id));
     return view;
+  },
+  /** Parties, staff and auditors, and tenants that bought or sold units of the linked asset, may verify a record. */
+  canVerifyCredit(r, actor) {
+    if (this.canSeeCredit(r, actor)) return true;
+    const assetId = r.asset_link ? r.asset_link.asset_id : null;
+    return Boolean(assetId) && [...this.s.trades.values()].some(t => t.asset_id === assetId && (t.buyer_tenant === actor.tenant_id || t.seller_tenant === actor.tenant_id));
+  },
+  /**
+   * The unsigned verification package (version 2) of one record, from the current state. Read-only. The documents are
+   * the synthetic documents as submitted (personal-data keys were refused on submission); counterparties of trades
+   * are not named.
+   */
+  creditVerificationPackage(id, actor, {createdAtMs = this.clock()} = {}) {
+    const r = this.creditOr404(id);
+    if (!actor || !this.canVerifyCredit(r, actor)) fail('CREDIT_NOT_FOUND', 404);
+    const registry = this.methodologyRegistry(), entry = registry.get(r.methodology.methodology_id, r.methodology.methodology_version);
+    const activity = this.creditActivity(r), result = quantify(registry, r.methodology, activity);
+    const leaves = activity.evidence.slice().sort((x, y) => x.evidence_id < y.evidence_id ? -1 : x.evidence_id > y.evidence_id ? 1 : 0);
+    const documents = leaves.map(e => this.s.creditEvidence.get(e.evidence_id).versions.at(-1).doc);
+    const asset = r.asset_link ? this.s.assets.get(r.asset_link.asset_id) : null;
+    const credit = {credit_id: r.credit_id, state: r.state, revision: r.revision, activity_id: r.activity_id, methodology: r.methodology, evidence_root: r.evidence_root,
+      registrant_tenant: r.registrant_tenant, holder_tenant: r.holder_tenant, registry: r.registry, pending_registry_request: r.pending_registry_request, verification: r.verification,
+      quantification: r.quantification, asset_link: r.asset_link, dispute: r.dispute, review_flags: r.review_flags, legal_rights_basis: 'NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS', boundary: r.boundary};
+    const sections = {
+      credit,
+      methodology: {pack: entry ? entry.pack : null, pack_hash: entry ? entry.pack_hash : null,
+        known_versions: registry.list().filter(x => x.methodology_id === r.methodology.methodology_id).map(x => ({methodology_version: x.methodology_version, pack_hash: x.pack_hash, status: x.status, supersedes: x.supersedes}))},
+      activity: {activity_id: r.activity_id, methodology: r.methodology, inputs: r.inputs, monitoring: r.monitoring},
+      evidence: {documents, leaves, evidence_root: evidenceRoot(leaves), tree: 'RFC6962_SHA256_LEAVES_SORTED_BY_EVIDENCE_ID',
+        proofs: leaves.map((e, i) => ({evidence_id: e.evidence_id, index: i, size: leaves.length, path: merkleProof(leaves.map(x => x.sha256), i)})),
+        versions: leaves.map(e => ({evidence_id: e.evidence_id, versions: this.s.creditEvidence.get(e.evidence_id).versions.map(v => ({sha256: v.sha256, at: v.at}))}))},
+      quantification: {result, recorded: r.quantification, recorded_matches_current: Boolean(r.quantification && r.quantification.result_hash === result.result_hash)},
+      uncertainty: result.status === 'COMPUTED' ? {range: result.range, relative_half_width: result.components.uncertainty_deduction.relative_half_width, deduction: result.components.uncertainty_deduction,
+        treatment: entry.pack.uncertainty.treatment, quantity_is_lower_bound: true} : null,
+      lineage: (({schema, root, nodes, edges, note}) => ({schema, root, nodes, edges, note}))(this.creditLineage(r)),
+      history: {entries: r.history, head: r.history_head ?? null},
+      reconciliation: {registry_id: r.registry ? r.registry.registry_id : r.pending_registry_request ? r.pending_registry_request.registry_id : null, reconciled: Boolean(r.registry && r.registry.reconciled),
+        reconciled_by: r.registry ? r.registry.reconciled_by ?? null : null, reconciled_at: r.registry ? r.registry.reconciled_at ?? null : null,
+        runs: [...this.s.creditReconciliations.values()].filter(x => r.registry && x.registry_id === r.registry.registry_id)
+          .map(x => ({reconciliation_id: x.reconciliation_id, source: x.source, statement_hash: x.statement_hash, as_of: x.as_of, run_at: x.run_at, matched: x.matched, findings_for_credit: x.findings.filter(f => f.credit_id === r.credit_id).map(f => f.code)})),
+        findings: [...this.s.creditFindings.values()].filter(f => f.credit_id === r.credit_id).map(f => ({finding_id: f.finding_id, code: f.code, status: f.status, disputing: f.disputing, detail: f.detail}))},
+      trades: {asset_id: asset ? asset.asset_id : null, quantity_decimals: asset ? asset.quantity_decimals : null, price_kind: 'MARKET_TRADE_SANDBOX', settlement: 'MOCK_SETTLEMENT_UNITS',
+        items: asset ? [...this.s.trades.values()].filter(t => t.asset_id === asset.asset_id).map(t => ({trade_id: t.trade_id, quantity: formatScaled(BigInt(t.quantity), asset.quantity_decimals),
+          price: formatScaled(BigInt(t.price), currencyOf(t.currency).decimals), currency: t.currency, executed_at: iso(t.executed_at_ms), own: t.buyer_tenant === actor.tenant_id || t.seller_tenant === actor.tenant_id})) : []},
+    };
+    return assembleCreditPackage(sections, {creditId: r.credit_id, createdAtMs, asOfJournalSeq: this.journal ? this.journal.count : null});
   },
   /** Evidence -> activity -> methodology and parameters -> calculation -> result -> verification -> credit, from the evidence DAG. */
   creditLineage(r) {

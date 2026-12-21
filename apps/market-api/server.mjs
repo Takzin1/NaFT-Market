@@ -30,6 +30,7 @@ import {RAILS, DEFAULT_RAIL, RAIL_ERROR_CLASSES} from '../../adapters/settlement
 import {DEFAULT_CALENDAR, calendarView, localParts} from '../../packages/settlement-engine/business-calendar.mjs';
 import {SETTLEMENT_NOTICE_SOURCE, DVP_BOUNDARY} from '../../packages/market-core/settlement-service.mjs';
 import {signSettlementBundle, keyIdOf, publicKeyOf, BUNDLE_BOUNDARY} from '../../packages/settlement-engine/evidence-bundle.mjs';
+import {signCreditPackage, CREDIT_PACKAGE_BOUNDARY} from '../../packages/buyer-verification/credit-package.mjs';
 import {createMockProviderSet, createMockWalletProvider, createRefusingCustodyProvider, createMockFiatProvider, SETTLEMENT_UNIT_CANDIDATES} from '../../adapters/settlement-providers/mock-providers.mjs';
 import {PROVIDER_INTERFACES, INTEGRATION_STATES} from '../../adapters/settlement-providers/interfaces.mjs';
 import {createSettlementRelay} from '../../adapters/settlement-providers/relay.mjs';
@@ -48,12 +49,15 @@ export const verificationSigningKey = secret => createHmac('sha256', secret).upd
 export const settlementNoticeKey = secret => createHmac('sha256', secret).update('naft:settlement-notice:v1').digest('hex');
 const SETTLEMENT_SOURCE_ACTOR = Object.freeze({user_id: SETTLEMENT_NOTICE_SOURCE, tenant_id: 'INTERNAL', roles: Object.freeze(['INTERNAL_EVENT_SOURCE'])});
 
-export function createMarketApp({market, bundle, nodeDelta = null, research = null, evidenceSigner = null, internalSecret, clock = () => Date.now(), rateLimit = {capacity: 120, refill_per_sec: 40}, sessionTtlMs = 8 * 3600 * 1000, maxBodyBytes = 4 * 1024 * 1024, verificationProviders = createMockProviders(), verificationTimeoutMs = 1000, settlementProviders = createMockProviderSet(), settlementSigner = null} = {}) {
+export function createMarketApp({market, bundle, nodeDelta = null, research = null, evidenceSigner = null, internalSecret, clock = () => Date.now(), rateLimit = {capacity: 120, refill_per_sec: 40}, sessionTtlMs = 8 * 3600 * 1000, maxBodyBytes = 4 * 1024 * 1024, verificationProviders = createMockProviders(), verificationTimeoutMs = 1000, settlementProviders = createMockProviderSet(), settlementSigner = null, packageSigner = null} = {}) {
   ensure(typeof internalSecret === 'string' && internalSecret.length >= 32, 'INTERNAL_EVENT_SECRET_NOT_CONFIGURED', 500);
   const verificationSecret = verificationSigningKey(internalSecret), settlementSecret = settlementNoticeKey(internalSecret);
   // Ed25519 key for settlement evidence bundles: generated in memory for this process unless the caller passes one. Never written to disk.
   const bundleKey = settlementSigner ? settlementSigner.privateKey : generateKeyPairSync('ed25519').privateKey;
   const bundlePublicKey = publicKeyOf(bundleKey), bundleKeyId = keyIdOf(bundlePublicKey);
+  // A separate Ed25519 key for credit verification packages, also generated in memory unless passed in. Never written to disk.
+  const packageKey = packageSigner ? packageSigner.privateKey : generateKeyPairSync('ed25519').privateKey;
+  const packagePublicKey = publicKeyOf(packageKey), packageKeyId = keyIdOf(packagePublicKey);
   const supportProviders = {wallet: createMockWalletProvider(), custody: createRefusingCustodyProvider(), fiat: createMockFiatProvider()};
   const sessions = new Map(), buckets = new Map(), openapi = buildOpenApi();
   const staticFiles = new Map(readdirSync(WEB_DIR).filter(f => MIME[extname(f)]).map(f => ['/' + f, join(WEB_DIR, f)]));
@@ -185,6 +189,10 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
     'GET /api/v1/market/credits': () => ({credits: market.credits(null)}),
     'GET /api/v1/credits': ctx => ({credits: market.credits(ctx.auth.actor)}),
     'GET /api/v1/credits/:id': ctx => ({credit: market.credit(ctx.rawParam, ctx.auth.actor)}),
+    'GET /api/v1/credits/:id/verification-package': ctx => ({package: signCreditPackage(market.creditVerificationPackage(ctx.rawParam, ctx.auth.actor, {createdAtMs: clock()}), {privateKey: packageKey, signedAtMs: clock()}),
+      verify_with: 'node tools/credit-verifier/verify-credit-package.mjs <package.json> --trusted-keys <keys.json>', boundary: CREDIT_PACKAGE_BOUNDARY}),
+    'GET /api/v1/credit-package-keys': () => ({keys: {[packageKeyId]: packagePublicKey}, generated: packageSigner ? 'PASSED_IN' : 'IN_MEMORY_AT_START',
+      note: 'Put the key in your own trusted-keys file only after confirming it by a separate channel. A key served over the same connection as a package does not prove who signed it.', boundary: CREDIT_PACKAGE_BOUNDARY}),
     'GET /api/v1/credit-registry': () => market.creditRegistryOverview(),
     'POST /api/v1/admin/credit-registry/mock-step': (ctx, body) => {
       if (body.scenario) mockCreditRegistry.setScenario(body.scenario.request_id, body.scenario.value);

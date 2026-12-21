@@ -8391,6 +8391,92 @@
         }
       }
     },
+    "/api/v1/credits/{id}/verification-package": {
+      "get": {
+        "summary": "Signed credit verification package v2 (manifest, evidence and Merkle proofs, methodology pack, inputs, result, lineage, history, reconciliation, trades); for parties, staff, auditors and tenants that traded the linked asset. Not a certification",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_credits_id_verification_package",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credit-package-keys": {
+      "get": {
+        "summary": "Ed25519 public key that signs credit verification packages in this process (generated at start; confirm it by a separate channel before trusting it)",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_credit_package_keys",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
     "/api/v1/credits/{id}/evidence": {
       "post": {
         "summary": "New version of one document; after verification the credit is disputed at once",
