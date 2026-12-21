@@ -32,7 +32,8 @@
     "formal:dvp": "node scripts/formal/run-tlc.mjs --manifest formal/tla/dvp-checks.json --tier quick",
     "formal:dvp:all": "node scripts/formal/run-tlc.mjs --manifest formal/tla/dvp-checks.json --tier all",
     "research:external": "node scripts/research/external-settlement-experiment.mjs",
-    "verify:settlement": "node scripts/settlement/verify-settlement-bundle.mjs"
+    "verify:settlement": "node scripts/settlement/verify-settlement-bundle.mjs",
+    "verify:credit": "node tools/credit-verifier/verify-credit-package.mjs"
   },
   "engines": {
     "node": ">=20"
