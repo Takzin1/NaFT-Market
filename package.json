@@ -28,6 +28,8 @@
     "research:core": "node scripts/research/core-abcd-experiment.mjs",
     "research:scale": "node --expose-gc scripts/research/scale-experiment.mjs",
     "research:quick": "node scripts/research/scale-experiment.mjs --quick",
+    "notebooks": "python3 scripts/research/build-notebooks.py --execute",
+    "research:rights-walk": "node scripts/research/rights-walk.mjs",
     "demo:reviewer": "node tests/e2e/reviewer-demo.e2e.mjs",
     "formal": "node scripts/formal/run-tlc.mjs --tier quick",
     "formal:all": "node scripts/formal/run-tlc.mjs --tier all",
