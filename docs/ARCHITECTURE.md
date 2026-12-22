@@ -209,3 +209,62 @@ flowchart LR
 ```
 
 The trust and organization checks happen before reservations. Matching, fixed-price fills, RFQ acceptance and simulated settlement recheck the two market parties before transferring balances. Each recorded policy activation is effective at a specified command time. The journal records the execution version so a historical replay uses the rules that produced the stored outcome. [ADR-0002](adr/0002-later-state-parts-and-checkpoints.md)
+
+## Phase IV 環境価値の基盤
+
+Phase IV では、環境価値の根拠を第三者が確かめ直すための部品を足しました。上の図と決まりは変えていません。部品の役割と境界は [MARKET_INFRASTRUCTURE](MARKET_INFRASTRUCTURE.md)、権利の状態は [RIGHTS_MODEL](RIGHTS_MODEL.md)、方法論の登録簿は [METHODOLOGY_REGISTRY](METHODOLOGY_REGISTRY.md) にあります。
+
+```mermaid
+flowchart LR
+  subgraph Web["ブラウザ（apps/market-web/carbon-ui.js）"]
+    CUI["環境価値の10の画面<br/>API の応答を示すだけで、数量、価格、判定は計算しない"]
+  end
+  subgraph Api["HTTP API（apps/market-api）"]
+    CR["記録、遷移、判断、照合の経路"]
+    INT["内部の経路<br/>登録簿の答え（ループバック、HMAC）"]
+    PUB["公開の経路<br/>方法論、公開の記録、シミュレーション、鍵"]
+  end
+  subgraph Core["packages/market-core"]
+    EXE["MarketService.execute()<br/>権利のコマンドは実行の版4"]
+    RS["rights-service.mjs<br/>遷移、2人の承認、異議、照合、指摘"]
+  end
+  subgraph Eng["純粋なエンジン（packages）"]
+    RM["rights-engine<br/>12の状態、23の遷移、19の条件、矛盾の検出、履歴の検査"]
+    QE["quantification-engine<br/>方法論のパック、式の言語、正確な算定"]
+    DAG["evidence-graph/carbon-dag.mjs<br/>型のある依存グラフ、差分の再検証"]
+    VE["valuation-engine<br/>V = Q × P、価格の3つの種類"]
+    BV["buyer-verification<br/>署名した検証のパッケージ"]
+    SIM["market-simulation<br/>seed で決まる注文板"]
+  end
+  subgraph Ad["adapters/credit-registry"]
+    MOCK["模擬の API の登録簿"]
+    MAN["手作業で確認する登録簿"]
+  end
+  CFG["config/methodologies<br/>版ごとのパック"]
+  CLI["tools/credit-verifier<br/>オフラインの検証ツール"]
+  TOK["contracts（プロセスの中の EVM）<br/>トークンの写しと検証"]
+  CUI --> CR --> EXE --> RS
+  RS --> RM
+  RS --> QE
+  RS --> DAG
+  CFG --> QE
+  RS --> VE
+  PUB --> SIM
+  SIM -. "注文の照合の関数だけを使う" .-> M2["matching-engine"]
+  RS -- "依頼を記録するだけ" --> MOCK
+  MOCK -- "コマンドの外で答える" --> INT --> EXE
+  MAN -. "人が文書の SHA-256 を添えて確認" .-> CR
+  RS --> BV --> CLI
+  RS -. "テストの中で写しを作って比べる" .-> TOK
+```
+
+| 決まり | 実装 |
+| --- | --- |
+| 状態を変えるのはコマンドだけ | 権利のコマンドも `MarketService.execute` を通り、1つのトランザクションとジャーナルの記録1行になる。実行の版は4のままにした（[ADR-0003](adr/0003-credit-rights-execution-version.md)） |
+| 登録簿はコマンドの中で呼ばない | コマンドは依頼を記録するだけで、アダプターの答えは署名した内部のイベントとして戻る |
+| 研究の部品は市場の状態を変えない | 価値評価、シミュレーション、版の比較（`methodology-impact`）は読み出しだけで、ジャーナルに書かない |
+| 式はコードに書かない | 算定の式は `config/methodologies` のパックにあり、結果にパックのハッシュを記録する。再生で別のパックを使うと結果のハッシュが変わり、再生が止まる |
+| 検証ツールは市場のコードを読み込まない | `tools/credit-verifier` は Node.js の組み込みのモジュールだけを読み込み、リポジトリの外の写しでも動く |
+| トークンは市場につながない | トークンの写しは `contracts/` のテストの中だけで動き、市場のコマンドと API にはつないでいない |
+
+既存のコマンド `DECIDE_REVERIFICATION` には前提条件 `CREDIT_RIGHTS_RESTORED` を足しました。資産に結び付いた記録が異議の中か無効のあいだは、資産の取引を再開しません。

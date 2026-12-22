@@ -69,3 +69,21 @@
 | Verification spoofing and forged webhooks | Verification-specific HMAC, timestamp, loopback, schema, provider identity, generation and sequence checks. Tests exercise wrong purpose, duplicate delivery, timeout and stale notification. | Real providers, separate production secrets and their rotation are outside this phase. |
 | State manipulation and journal tampering | Version 2 outcomes re-execute, the original chain and checkpoints verify, and derived indexes rebuild. Fault injection checks rollback after fsync failure. | A full journal replacement with recomputed hashes needs an independently pinned head to detect. |
 | Denial of service | Existing HTTP rate/body limits, bounded adapter call, O(1) listing lookup and deadline checks, bounded recent trade samples. | Long-lived journal, case history and audit export require resource quotas and retention planning. |
+
+## Phase IV 環境価値の記録の脅威と対策
+
+Phase IV で加えた環境価値の記録（[RIGHTS_MODEL](RIGHTS_MODEL.md)）、登録簿のアダプター、検証のパッケージ、公開のシミュレーションについての表です。対策は `tests/unit/rights-model.test.mjs`、`tests/integration/credit-rights.test.mjs`、`tests/integration/credit-rights-api.test.mjs`、`tests/integration/credit-package.test.mjs`、`tests/integration/carbon-views-api.test.mjs`、`tests/integration/rights-walk.test.mjs`、`tests/e2e/carbon-web.e2e.mjs` で確かめています。
+
+| # | 脅威 | 対策 | 残るリスク |
+| --- | --- | --- | --- |
+| T17 | ほかのテナントの記録を読む、書き換える。役割を取り違えて遷移を起こす | 記録を見られない利用者には `CREDIT_NOT_FOUND`（404）を返す。登録者と保有者の遷移と担当者の遷移を別の経路にし、役割に合わない遷移は断る（`CREDIT_TRANSITION_NOT_A_PARTY_TRANSITION`、`CREDIT_TRANSITION_NOT_A_STAFF_TRANSITION`、`CREDIT_TRANSITION_ROLE_BLOCKED`）。検証する担当者は登録者のテナントの外の人で、提出も算定もしていない人に限る | 利用者と役割はサンドボックスのトークンで、本番の認証の基盤はない |
+| T18 | 1人の担当者が、異議のあとの復帰、無効化、登録簿の手作業の確認を済ませる | 2人の承認が要る。1人目の提案は遷移と証拠のハッシュに結び付け、同じ人がもう一度承認すると `CREDIT_SECOND_APPROVER_REQUIRED` で断る。手作業の確認には文書の SHA-256 が要る | 2人の担当者が示し合わせた場合は防げない |
+| T19 | 登録簿の答えを偽造する、再送する、別の内容で同じ ID を使う | 内部の経路はループバックだけで、利用者のトークンを受け付けず、時刻付きの HMAC と形式を確かめる。同じイベントは二度当てない。同じ ID で内容が違えば `EVENT_ID_REUSED_WITH_DIFFERENT_CONTENT` を記録する。API のない登録簿の名前でイベントを送ると断る | 登録簿のイベントは、影響のイベントと同じ内部の HMAC 鍵で署名する。この鍵を持つ者は両方を作れる。アダプターは模擬だけ |
+| T20 | 検証のあとに証憑を差し替える | 検証のときに今の結果のハッシュを照合する。検証のあとで文書が変わると記録に異議（`EVIDENCE_CHANGED_AFTER_VERIFICATION`）を開き、結び付いた資産の取引を止める | 証憑はハッシュで結び付けるだけで、文書の中身と申告した入力が合うかは比べない |
+| T21 | 二重発行、二重計上、登録簿の参照の重複 | 記録どうしの矛盾を `DOUBLE_ISSUANCE`、`DOUBLE_COUNTING`、`REGISTRY_REFERENCE_DUPLICATE` として見つける。照合では `DUPLICATE_REFERENCE` と `DOUBLE_ISSUANCE_SUSPECTED` で異議を開く | 二重譲渡を専用に調べる検査はない。食い違いが続くと照合のたびに指摘が増える |
+| T22 | 研究の推計を取引できる数量や市場の価格に見せる | 資産の数量は登録者の申告のまま。推計を超える発行の依頼には審査の印（`DECLARED_ABOVE_RESEARCH_ESTIMATE`）を付ける。観測した市場価格がなければ価値評価の見出しは `null`。シミュレーションの価格には `SIMULATION` を付ける | 推計を超える依頼は断らず、印を付けるだけ。市場の単位を買っても記録の保有者は変わらないが、その区別は画面と文書の説明に頼る |
+| T23 | 更新される前の記録を前提に遷移を起こす | `expected_revision` を渡すと、今の版と違えば `CREDIT_REVISION_STALE`（409）で断る | `expected_revision` は省略できる |
+| T24 | 証憑の文書に個人の情報や圃場の座標を入れる | 文書のフィールドを決めた形に限り、座標、住所、氏名、連絡先、口座などのキーを断る。値は数、真偽、短い英数字の文字列に限り、10桁以上の数字の並びを断る。公開の一覧は入力と文書を含まない | キーの名前と値の形で断るだけで、意味までは調べない |
+| T25 | 公開のシミュレーションで処理を占有する | seed、手数、品質の値の範囲を計算の前に確かめる。手数は2,000まで、品質の比較は500までで、断る呼び出しは計算しない | 1つのプロセスで動く。範囲の中の重い呼び出し（品質の比較で中央値 48 ミリ秒）が続くと、ほかの要求が遅れうる |
+| T26 | 検証のパッケージを偽造する | 買い手が自分で信頼すると決めた鍵の Ed25519 の署名を確かめ、算定と照合を計算し直す。買い手が別の経路で控えた値（ピン）と比べられる | 署名の鍵を持つ者は内部で矛盾のない偽のパッケージを作れる。121 個の値は署名者の申告でしかない。鍵はサーバーの起動ごとに作り、交代、失効、時刻の証明はない |
+| T27 | トークンの写しが登録簿の記録と食い違う | 発行は登録簿の数量で止め、燃やすのは登録簿の償却の確認を写したときだけにする。イベントの記録から状態を作り直し、市場の記録と比べる | プロセスの中の EVM だけで、市場のコマンドと API にはつないでいない |
