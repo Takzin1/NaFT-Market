@@ -131,11 +131,11 @@ For the E2E run, install Playwright outside the repository dependencies: `npm in
 
 | Check | Result | Conditions |
 | --- | --- | --- |
-| `npm test` | 192 of 192 pass (including the 21 tests that predate P81, the 86 of P81, the 53 of P83 and the 22 of Carbon Exchange Phase II) | Node.js 20.20.2, 22.23.4, 24.22.1 (local, 2026-12-08) |
+| `npm test` | 312 of 312 pass (251 before the environmental value work, 61 added by it; see [TEST_REPORT](docs/TEST_REPORT.md)) | Node.js 22.23.5 (local, 2026-12-22); Node.js 20 and 24 in CI |
 | Python oracle for distribution | 1,503 cases agree with the JavaScript engine | Python 3 `fractions` |
 | Python oracle for P84 | Ground-truth labels and every reported confusion matrix are recounted and agree | Python 3 standard library |
-| `npm run test:e2e` | 16 of 16 P81 steps, 13 of 13 P82 steps and 7 of 7 reviewer-demo checks pass | Chromium (Playwright 1.63.0), desktop and 375 px widths |
-| `npm run formal`, `formal:all` | 22 and 23 checks, all as expected | TLC 1.8.0, OpenJDK 21 |
+| `npm run test:e2e` | 16 of 16 P81 steps, 13 of 13 P82 steps, 7 of 7 reviewer-demo checks, 7 of 7 institutional steps, 13 of 13 settlement-center steps and 10 of 10 environmental value steps pass (local, 2026-12-22) | Chromium (Playwright 1.63.0), desktop, 375 px and 390 px widths |
+| `npm run formal`, `formal:all` | 22 and 23 checks, all as expected (local, 2026-12-07) | TLC 1.8.0, OpenJDK 21 |
 | GitHub Actions | Tests, E2E, quick research gates and the TLA+ quick tier run on every PR; results are on the PR page | Node 20, 22, 24 |
 
 The E2E also checks text contrast (WCAG AA), the 375 px layout and visible keyboard focus. Firefox, Safari, real phones and screen readers are not tested.
