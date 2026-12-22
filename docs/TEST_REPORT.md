@@ -5,7 +5,46 @@
 | 読み手 | 品質の根拠を確かめるエンジニア、審査員 |
 | 目的 | 実行したテストと結果、テストで見つけて直した不具合、確かめていないことを示す |
 | 参照するコード | `tests/`、`scripts/run-tests.mjs`、`.github/workflows/ci.yml` |
-| 検証の範囲 | Carbon Exchange の Phase II の節は 2026-12-08 の実行結果です。P83、P84 の節は 2026-12-07 の実行結果です。P82 の節は 2026-12-01 の実行結果です。「結果」以降の節は P81 の時点（2026-11-30）の記録で、P81.5 では画面の文言を変えたため、E2E の期待値を更新し、全件を再実行しました |
+| 検証の範囲 | 環境価値の基盤の節は 2026-12-22 の実行結果です。Carbon Exchange の Phase II の節は 2026-12-08 の実行結果です。P83、P84 の節は 2026-12-07 の実行結果です。P82 の節は 2026-12-01 の実行結果です。「結果」以降の節は P81 の時点（2026-11-30）の記録で、P81.5 では画面の文言を変えたため、E2E の期待値を更新し、全件を再実行しました |
+
+## 環境価値の基盤（Phase IV、2026-12-22）
+
+`feat/verifiable-carbon-infra` のコミット `7b216ab` で、Linux（4コア）、Node.js 22.23.5、Python 3.13.18、Playwright 1.63.0 と Chromium を使って実行しました。Node.js 20 と 24 での確認は CI に任せています。
+
+| 検査 | 結果 |
+| --- | --- |
+| `NFTM_REQUIRE_ORACLE=1 npm test` | 312件のうち312件が成功し、失敗とスキップは0件。この作業を始める前は251件のうち251件が成功していた（[PHASE_IV_CARBON_AUDIT](PHASE_IV_CARBON_AUDIT.md)）。足したテストは61件 |
+| `npm run test:e2e` | 既存の5つ（16、13、7、7、13の手順）がすべて成功。足した環境価値の画面の E2E（`tests/e2e/carbon-web.e2e.mjs`）は10の手順がすべて成功 |
+| `contracts/` の `npm test` | 28件のうち28件が成功。足した `credit-token.test.mjs` は8件 |
+| `npm run bench:quick`、`bench:p82:quick`、`bench:carbon:quick`、`bench:market:quick` | どれも正しさの検査に合格 |
+| `npm run demo`、`npm run demo:connected` | 成功 |
+| `npm run openapi` のあとの `git diff --exit-code docs/openapi.json` | 差分なし |
+
+足したテストは次の61件です。
+
+| ファイル | 件数 | 確かめること |
+| --- | --- | --- |
+| `tests/unit/quantification.test.mjs` | 9 | 方法論のパックの読み込みと拒否、手計算との一致、浮動小数点を使わないこと、状態と検査の順、版の違い、有理数の計算、Merkle 木、Python の独立した実装との一致 |
+| `tests/unit/valuation.test.mjs` | 5 | 観測した市場価格がないときの見出しの欠損、手計算との一致と丸め、出典のない観測の拒否、正確さ、証憑の品質の指標 |
+| `tests/unit/carbon-dag.test.mjs` | 6 | 結果の節と算定の一致、証憑の変更、失効と訂正、方法論の移行、不正な入力の拒否、無作為の変更の列でも差分の状態が作り直しと一致すること |
+| `tests/unit/rights-model.test.mjs` | 5 | 遷移の表が12の状態で閉じていること、登録簿の状態への入り方、条件、履歴のハッシュ連鎖、矛盾の検出 |
+| `tests/unit/market-simulation.test.mjs` | 7 | 再現性、品質の効果が仮定の決まりだけから出ること、シミュレーションの価格が市場価格にならないこと、費用、設定の拒否、性質のテスト、市場の状態を読まないこと |
+| `tests/integration/credit-rights.test.mjs` | 8 | 証憑から償却までの流れ、市場の単位と権利の区別、照合の食い違いによる取引の停止と2人での復帰、検証のあとの証憑の変更、二重発行と二重計上、合わない登録簿の答え、API のない登録簿、ジャーナルの再生 |
+| `tests/integration/credit-rights-api.test.mjs` | 1 | HTTP での提出、検証、模擬の登録簿による発行、出品、照合の食い違い、2人での復帰 |
+| `tests/integration/credit-package.test.mjs` | 13 | 検証のパッケージと検証ツール（[BUYER_VERIFICATION_V2](BUYER_VERIFICATION_V2.md) の10章） |
+| `tests/integration/carbon-views-api.test.mjs` | 3 | 方法論の登録簿の公開の経路、すべての版での算定と価値評価、公開のシミュレーションの範囲 |
+| `tests/integration/rights-walk.test.mjs` | 2 | seed で決まる無作為の歩行で性質が保たれること、履歴の検査が飛んだ状態や終わったあとの記録を見つけること |
+| `tests/research/phase4-notebooks.test.mjs` | 2 | 6つのノートブックが実行済みでエラーの出力がなく、データの区別を書いていること、データを作る補助のスクリプトが決定的なこと |
+
+既存のテストのファイルで変えたのは `tests/integration/institutional.test.mjs` の1か所です。すべてのコマンドの安全上の分類を確かめるテストに、足した3つのコマンド（`SUBMIT_CREDIT_EVIDENCE`、`UPDATE_CREDIT_EVIDENCE`、`REQUEST_CREDIT_TRANSITION`）を断るときの入力を加えました。テストを外したり、条件を緩めたりはしていません。
+
+テストとベンチマークで見つけて直した不具合は次のとおりです。
+
+- 検証ツールが包含証明の木の大きさを葉の数と比べていなかった。性質のテストで見つけた
+- 検証ツールが `uncertainty.quantity_is_lower_bound` を確かめていなかった。性質のテストで見つけた
+- 公開のシミュレーションの経路が、品質を比べるときの手数の上限をシミュレーションを実行したあとに確かめていた。市場の経路のベンチマークで見つけ、計算の前に確かめるように直した
+
+確かめていないことは、Node.js 20 と 24 でのローカルの実行、Firefox、Safari、実際のスマートフォン、実在の登録簿とチェーン、同時の利用者による負荷です。
 
 ### Phase III追補　画面と承認内容の照合
 

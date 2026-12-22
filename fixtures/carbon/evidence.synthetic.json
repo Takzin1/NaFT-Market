@@ -1,0 +1,264 @@
+{
+  "schema": "nftm-synthetic-evidence-set/1",
+  "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+  "evidence": [
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RICE-A1-F",
+      "type": "field_record",
+      "activity_id": "ACT-RICE-A1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "area_ha": "2.5"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RICE-A1-W",
+      "type": "water_log",
+      "activity_id": "ACT-RICE-A1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "practice": "AWD",
+        "drainage_days": 12,
+        "entries": 12
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RICE-A1-B",
+      "type": "baseline_record",
+      "activity_id": "ACT-RICE-A1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "regime": "CONTINUOUS_FLOODING",
+        "years": 2
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RICE-A2-F",
+      "type": "field_record",
+      "activity_id": "ACT-RICE-A2",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "area_ha": "1.2"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RICE-A2-W",
+      "type": "water_log",
+      "activity_id": "ACT-RICE-A2",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "practice": "MIDSEASON_EXTENSION",
+        "drainage_days": 5,
+        "entries": 12
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RICE-A2-B",
+      "type": "baseline_record",
+      "activity_id": "ACT-RICE-A2",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "regime": "CONTINUOUS_FLOODING",
+        "years": 2
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RICE-A3-F",
+      "type": "field_record",
+      "activity_id": "ACT-RICE-A3",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "area_ha": "3.0"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RICE-A3-W",
+      "type": "water_log",
+      "activity_id": "ACT-RICE-A3",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "practice": "AWD",
+        "drainage_days": 10,
+        "entries": 12
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RICE-A3-B",
+      "type": "baseline_record",
+      "activity_id": "ACT-RICE-A3",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "regime": "INTERMITTENT",
+        "years": 2
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-BIOCHAR-B1-P",
+      "type": "production_log",
+      "activity_id": "ACT-BIOCHAR-B1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "dry_t": "12.0",
+        "feedstock": "CROP_RESIDUE"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-BIOCHAR-B1-L",
+      "type": "lab_report",
+      "activity_id": "ACT-BIOCHAR-B1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "carbon_fraction": "0.7",
+        "samples": 3
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-BIOCHAR-B1-E",
+      "type": "energy_meter",
+      "activity_id": "ACT-BIOCHAR-B1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "mwh": "3.2"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-SOIL-S1-F",
+      "type": "field_record",
+      "activity_id": "ACT-SOIL-S1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "area_ha": "8.0"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-SOIL-S1-S",
+      "type": "soil_sample",
+      "activity_id": "ACT-SOIL-S1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "soc_change_tc_per_ha": "0.6",
+        "pairs": 8
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-SOIL-S1-P",
+      "type": "practice_log",
+      "activity_id": "ACT-SOIL-S1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "practice": "COVER_CROP",
+        "seasons": 2
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-FOREST-F1-S",
+      "type": "stand_record",
+      "activity_id": "ACT-FOREST-F1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "area_ha": "20"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-FOREST-F1-I",
+      "type": "inventory_plot",
+      "activity_id": "ACT-FOREST-F1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "increment_tdm_per_ha": "4.0",
+        "plots": 6
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-FOREST-F1-H",
+      "type": "harvest_record",
+      "activity_id": "ACT-FOREST-F1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "harvest_tdm": "6"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RENEW-R1-M",
+      "type": "meter_reading",
+      "activity_id": "ACT-RENEW-R1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "net_mwh": "410.5",
+        "auxiliary_mwh": "6.5"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-RENEW-R1-G",
+      "type": "grid_contract",
+      "activity_id": "ACT-RENEW-R1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "grid": "SYNTHETIC_GRID_A"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-AG005-X1-P",
+      "type": "production_record",
+      "activity_id": "ACT-AG005-X1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "crop": "rice"
+      }
+    },
+    {
+      "schema": "nftm-synthetic-evidence/1",
+      "evidence_id": "EVD-AG005-X1-O",
+      "type": "objective_start_end",
+      "activity_id": "ACT-AG005-X1",
+      "synthetic": true,
+      "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+      "content": {
+        "start": "2026-07-01",
+        "end": "2026-07-21"
+      }
+    }
+  ]
+}

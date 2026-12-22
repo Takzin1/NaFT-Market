@@ -223,3 +223,8 @@ button.method-tab.active { background: var(--navy-900); color: #fff; border-colo
   .phase3-form, .stack-layout { max-width: 100%; }
   .phase3-form input, .phase3-form select { max-width: 100%; }
 }
+/* Environmental value: the trace from evidence to the market, one numbered step per card */
+ol.trace { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+ol.trace > li.trace-step { position: relative; box-shadow: none; }
+ol.trace > li.trace-step + li.trace-step::before { content: "↓"; position: absolute; top: -12px; left: 18px; color: var(--ink-2); font-size: 12px; line-height: 1; }
+ol.trace h3 { margin: 0 0 8px; font-size: 14px; }

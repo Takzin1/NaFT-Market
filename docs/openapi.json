@@ -8051,6 +8051,1746 @@
         }
       }
     },
+    "/api/v1/rights/model": {
+      "get": {
+        "summary": "The twelve rights states, their transitions, approvers, conditions and dispute codes (data, not a legal model)",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_rights_model",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/market/credits": {
+      "get": {
+        "summary": "Public credit summaries: state, methodology, result and registry references; no inputs, documents or personal data",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_market_credits",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credits": {
+      "get": {
+        "summary": "Credit rights records visible to the caller (registrant and holder: their own; staff and auditors: all)",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_credits",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      },
+      "post": {
+        "summary": "Submit an activity record and synthetic evidence documents (EVIDENCE_SUBMITTED)",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "post_api_v1_credits",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "activity",
+                  "documents"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "activity": {
+                    "type": "object",
+                    "required": [
+                      "activity_id",
+                      "methodology",
+                      "inputs",
+                      "monitoring"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "activity_id": {
+                        "type": "string",
+                        "pattern": "^ACT-[A-Z0-9-]{1,60}$"
+                      },
+                      "methodology": {
+                        "type": "object",
+                        "required": [
+                          "methodology_id",
+                          "methodology_version"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "methodology_id": {
+                            "type": "string",
+                            "pattern": "^[A-Z][A-Z0-9-]{1,40}$"
+                          },
+                          "methodology_version": {
+                            "type": "string",
+                            "pattern": "^[0-9A-Za-z][0-9A-Za-z.-]{0,30}$"
+                          }
+                        }
+                      },
+                      "inputs": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "monitoring": {
+                        "type": "object",
+                        "required": [
+                          "start",
+                          "end"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "start": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "end": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "documents": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 32,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "schema",
+                        "evidence_id",
+                        "type",
+                        "activity_id",
+                        "synthetic",
+                        "content"
+                      ],
+                      "additionalProperties": true,
+                      "properties": {
+                        "schema": {
+                          "type": "string",
+                          "enum": [
+                            "nftm-synthetic-evidence/1"
+                          ]
+                        },
+                        "evidence_id": {
+                          "type": "string",
+                          "pattern": "^EVD-[A-Z0-9-]{1,60}$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                        },
+                        "activity_id": {
+                          "type": "string",
+                          "pattern": "^ACT-[A-Z0-9-]{1,60}$"
+                        },
+                        "synthetic": {
+                          "type": "boolean"
+                        },
+                        "content": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "SELLER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credits/{id}": {
+      "get": {
+        "summary": "One credit with its hash-chained history, current re-computation, evidence lineage, findings and conflicts",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_credits_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credits/{id}/verification-package": {
+      "get": {
+        "summary": "Signed credit verification package v2 (manifest, evidence and Merkle proofs, methodology pack, inputs, result, lineage, history, reconciliation, trades); for parties, staff, auditors and tenants that traded the linked asset. Not a certification",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_credits_id_verification_package",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credit-package-keys": {
+      "get": {
+        "summary": "Ed25519 public key that signs credit verification packages in this process (generated at start; confirm it by a separate channel before trusting it)",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_credit_package_keys",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credits/{id}/methodology-impact": {
+      "get": {
+        "summary": "Research what-if: the record quantified under every version of its methodology (read-only; the record keeps its version)",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_credits_id_methodology_impact",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credits/{id}/valuation": {
+      "get": {
+        "summary": "Research valuation of the research estimate; no observed market price exists in the sandbox, so the headline stays missing",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_credits_id_valuation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/rights-model": {
+      "get": {
+        "summary": "The rights state model: 12 states, transitions with who may request them, approvals, conditions and evidence fields, and dispute codes",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_rights_model",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/methodologies": {
+      "get": {
+        "summary": "Methodology registry: frozen packs by id and version, provenance, status and supersedes",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_methodologies",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/methodologies/{id}": {
+      "get": {
+        "summary": "Every version of one methodology with its frozen pack (formulas, parameters with sources, inputs, conditions) and the changes between versions",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_methodologies_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/sandbox/carbon-activities": {
+      "get": {
+        "summary": "Synthetic carbon activities and documents the sandbox seller may submit (fixtures; not real farms or measurements)",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_sandbox_carbon_activities",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "SELLER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/research/market-simulation": {
+      "get": {
+        "summary": "Seeded order-book simulation with assumed agents (SIMULATION prices only; never a market price); compare=1 adds an evidence-quality comparison (ticks up to 500 with compare)",
+        "tags": [
+          "Research"
+        ],
+        "operationId": "get_api_v1_research_market_simulation",
+        "parameters": [
+          {
+            "name": "seed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ticks",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "discount_bps_per_point",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_quality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "compare",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credits/{id}/evidence": {
+      "post": {
+        "summary": "New version of one document; after verification the credit is disputed at once",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "post_api_v1_credits_id_evidence",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "document",
+                  "reason"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "document": {
+                    "type": "object",
+                    "required": [
+                      "schema",
+                      "evidence_id",
+                      "type",
+                      "activity_id",
+                      "synthetic",
+                      "content"
+                    ],
+                    "additionalProperties": true,
+                    "properties": {
+                      "schema": {
+                        "type": "string",
+                        "enum": [
+                          "nftm-synthetic-evidence/1"
+                        ]
+                      },
+                      "evidence_id": {
+                        "type": "string",
+                        "pattern": "^EVD-[A-Z0-9-]{1,60}$"
+                      },
+                      "type": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                      },
+                      "activity_id": {
+                        "type": "string",
+                        "pattern": "^ACT-[A-Z0-9-]{1,60}$"
+                      },
+                      "synthetic": {
+                        "type": "boolean"
+                      },
+                      "content": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "SELLER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credits/{id}/transitions": {
+      "post": {
+        "summary": "Registrant or holder transition: quantify, request verification, issuance, listing, transfer or retirement",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "post_api_v1_credits_id_transitions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NaFT-Approval",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "transition"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "transition": {
+                    "type": "string",
+                    "enum": [
+                      "QUANTIFY",
+                      "REQUEST_VERIFICATION",
+                      "REQUEST_ISSUANCE",
+                      "LIST",
+                      "UNLIST",
+                      "REQUEST_TRANSFER",
+                      "REQUEST_RETIREMENT"
+                    ]
+                  },
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "evidence": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "registry_id": {
+                        "type": "string",
+                        "enum": [
+                          "NFTM-MOCK-CREDIT-REGISTRY",
+                          "NFTM-MANUAL-REGISTRY"
+                        ]
+                      },
+                      "requested_quantity": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,6})?$",
+                        "maxLength": 60
+                      },
+                      "asset_id": {
+                        "type": "string",
+                        "pattern": "^AST-[0-9]{6,}$",
+                        "maxLength": 40
+                      },
+                      "to_tenant": {
+                        "type": "string",
+                        "pattern": "^T-[A-Z0-9-]{1,40}$"
+                      },
+                      "beneficiary_label": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 120
+                      },
+                      "statement_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "attested_result_hash": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "dispute_code": {
+                        "type": "string",
+                        "enum": [
+                          "REGISTRY_MISMATCH",
+                          "EVIDENCE_CHANGED_AFTER_VERIFICATION",
+                          "DOUBLE_ISSUANCE_SUSPECTED",
+                          "DOUBLE_COUNTING_SUSPECTED",
+                          "DOUBLE_TRANSFER_SUSPECTED",
+                          "UNAUTHORIZED_CHANGE_SUSPECTED",
+                          "REVIEW_REQUESTED"
+                        ]
+                      },
+                      "registry_reference": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9-]{2,80}$"
+                      },
+                      "issued_quantity": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,6})?$",
+                        "maxLength": 60
+                      },
+                      "document_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "registry_reason": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 300
+                      }
+                    }
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "SELLER",
+          "TRADER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credits/{id}/decisions": {
+      "post": {
+        "summary": "Staff transition (verify, dispute, restore, invalidate; manual registry confirmation); two-person rules apply",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "post_api_v1_credits_id_decisions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "transition",
+                  "reason"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "transition": {
+                    "type": "string",
+                    "enum": [
+                      "VERIFY",
+                      "REJECT_VERIFICATION",
+                      "DISPUTE",
+                      "REFRESH_VERIFICATION",
+                      "RESTORE",
+                      "INVALIDATE",
+                      "CONFIRM_ISSUANCE",
+                      "REJECT_ISSUANCE",
+                      "CONFIRM_TRANSFER",
+                      "REJECT_TRANSFER",
+                      "CONFIRM_RETIREMENT",
+                      "REJECT_RETIREMENT"
+                    ]
+                  },
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "evidence": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "registry_id": {
+                        "type": "string",
+                        "enum": [
+                          "NFTM-MOCK-CREDIT-REGISTRY",
+                          "NFTM-MANUAL-REGISTRY"
+                        ]
+                      },
+                      "requested_quantity": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,6})?$",
+                        "maxLength": 60
+                      },
+                      "asset_id": {
+                        "type": "string",
+                        "pattern": "^AST-[0-9]{6,}$",
+                        "maxLength": 40
+                      },
+                      "to_tenant": {
+                        "type": "string",
+                        "pattern": "^T-[A-Z0-9-]{1,40}$"
+                      },
+                      "beneficiary_label": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 120
+                      },
+                      "statement_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "attested_result_hash": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "dispute_code": {
+                        "type": "string",
+                        "enum": [
+                          "REGISTRY_MISMATCH",
+                          "EVIDENCE_CHANGED_AFTER_VERIFICATION",
+                          "DOUBLE_ISSUANCE_SUSPECTED",
+                          "DOUBLE_COUNTING_SUSPECTED",
+                          "DOUBLE_TRANSFER_SUSPECTED",
+                          "UNAUTHORIZED_CHANGE_SUSPECTED",
+                          "REVIEW_REQUESTED"
+                        ]
+                      },
+                      "registry_reference": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9-]{2,80}$"
+                      },
+                      "issued_quantity": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,6})?$",
+                        "maxLength": 60
+                      },
+                      "document_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "registry_reason": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 300
+                      }
+                    }
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credit-registry": {
+      "get": {
+        "summary": "Configured synthetic registries, requests, received events, reconciliations and findings",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_credit_registry",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN",
+          "RISK_OFFICER",
+          "AUDITOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/credit-registry/reconciliations": {
+      "post": {
+        "summary": "Compare a registry statement with the internal records; differences dispute the credit and stop trading",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "post_api_v1_credit_registry_reconciliations",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "registry_id",
+                  "statement"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "registry_id": {
+                    "type": "string",
+                    "enum": [
+                      "NFTM-MOCK-CREDIT-REGISTRY",
+                      "NFTM-MANUAL-REGISTRY"
+                    ]
+                  },
+                  "statement": {
+                    "type": "object",
+                    "required": [
+                      "registry_id",
+                      "source",
+                      "as_of_ms",
+                      "entries"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "registry_id": {
+                        "type": "string",
+                        "enum": [
+                          "NFTM-MOCK-CREDIT-REGISTRY",
+                          "NFTM-MANUAL-REGISTRY"
+                        ]
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "MOCK_API",
+                          "MANUAL_STATEMENT"
+                        ]
+                      },
+                      "as_of_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 8640000000000000
+                      },
+                      "document_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "entries": {
+                        "type": "array",
+                        "maxItems": 10000,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "registry_reference",
+                            "credit_id",
+                            "status",
+                            "holder_tenant",
+                            "quantity"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "registry_reference": {
+                              "type": "string",
+                              "pattern": "^[A-Z0-9][A-Z0-9-]{2,80}$"
+                            },
+                            "credit_id": {
+                              "type": "string",
+                              "pattern": "^[A-Z0-9][A-Z0-9-]{2,40}$"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "ISSUED",
+                                "RETIRED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "holder_tenant": {
+                              "type": "string",
+                              "pattern": "^T-[A-Z0-9-]{1,40}$"
+                            },
+                            "quantity": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,6})?$",
+                              "maxLength": 60
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/internal/credit-registry-events": {
+      "post": {
+        "summary": "Answer of a synthetic credit registry adapter, HMAC-signed (loopback only, not for users)",
+        "tags": [
+          "Internal"
+        ],
+        "operationId": "post_api_v1_internal_credit_registry_events",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          },
+          {
+            "name": "X-NFTM-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-NFTM-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "event_id",
+                  "registry_id",
+                  "type",
+                  "request_id",
+                  "credit_id",
+                  "mock"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9][A-Z0-9-]{2,80}$"
+                  },
+                  "registry_id": {
+                    "type": "string",
+                    "enum": [
+                      "NFTM-MOCK-CREDIT-REGISTRY",
+                      "NFTM-MANUAL-REGISTRY"
+                    ]
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "ISSUANCE_CONFIRMED",
+                      "ISSUANCE_REJECTED",
+                      "TRANSFER_CONFIRMED",
+                      "TRANSFER_REJECTED",
+                      "RETIREMENT_CONFIRMED",
+                      "RETIREMENT_REJECTED"
+                    ]
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^CRR-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "credit_id": {
+                    "type": "string",
+                    "pattern": "^CRL-[0-9]{6,}$",
+                    "maxLength": 40
+                  },
+                  "registry_reference": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9][A-Z0-9-]{2,80}$"
+                  },
+                  "quantity": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,6})?$",
+                    "maxLength": 60
+                  },
+                  "holder_tenant": {
+                    "type": "string",
+                    "pattern": "^T-[A-Z0-9-]{1,40}$"
+                  },
+                  "to_tenant": {
+                    "type": "string",
+                    "pattern": "^T-[A-Z0-9-]{1,40}$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 300
+                  },
+                  "mock": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "internalHmac": []
+          }
+        ],
+        "x-internal": true,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/credit-registry/mock-step": {
+      "post": {
+        "summary": "Sandbox only: have the mock credit registry answer the open requests through the signed internal path",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_credit_registry_mock_step",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scenario": {
+                    "type": "object",
+                    "properties": {
+                      "request_id": {
+                        "type": "string",
+                        "pattern": "^CRR-[0-9]{6,}$",
+                        "maxLength": 40
+                      },
+                      "value": {
+                        "type": "string",
+                        "pattern": "^(REJECT|QUANTITY:[0-9.]{1,20}|HOLDER:T-[A-Z0-9-]{1,40})$"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/credit-registry/reconcile-mock": {
+      "post": {
+        "summary": "Sandbox only: reconcile the internal records with the mock credit registry statement",
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "post_api_v1_admin_credit_registry_reconcile_mock",
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN",
+          "RISK_OFFICER"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
     "/api/v1/admin/feeds/fx": {
       "post": {
         "summary": "Set the USD/JPY assumption feed",

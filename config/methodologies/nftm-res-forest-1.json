@@ -1,0 +1,211 @@
+{
+  "schema": "nftm-methodology-pack/1",
+  "methodology_id": "NFTM-RES-FOREST",
+  "methodology_version": "1",
+  "title": "Research protocol: forest growth removals, synthetic parameters",
+  "category": "FOREST_REMOVAL",
+  "provenance": "RESEARCH_ASSUMPTION",
+  "status": "EXECUTABLE",
+  "source_reference": {
+    "kind": "RESEARCH_PROTOCOL",
+    "title": "NFTM forest removal protocol",
+    "url": "urn:nftm:research-protocol:nftm-forest-removal-protocol",
+    "document_sha256": null,
+    "checked_on": null,
+    "note": "Research protocol of this repository. Its parameters are labelled assumptions; it is not a published methodology."
+  },
+  "supersedes": null,
+  "version_note": "First research version.",
+  "applicable_conditions": [
+    {
+      "id": "area_positive",
+      "input": "area_ha",
+      "op": "gt",
+      "value": "0",
+      "description": "The stand has a positive area."
+    }
+  ],
+  "monitoring_period": {
+    "min_days": 365,
+    "max_days": 3660
+  },
+  "inputs": {
+    "area_ha": {
+      "kind": "decimal",
+      "unit": "ha",
+      "required": true,
+      "evidence": [
+        "stand_record"
+      ],
+      "min": "0"
+    },
+    "increment_tdm_per_ha": {
+      "kind": "decimal",
+      "unit": "t d.m./ha",
+      "required": true,
+      "evidence": [
+        "inventory_plot"
+      ],
+      "min": "0"
+    },
+    "harvest_tdm": {
+      "kind": "decimal",
+      "unit": "t d.m.",
+      "required": true,
+      "evidence": [
+        "harvest_record"
+      ],
+      "min": "0"
+    }
+  },
+  "evidence_requirements": [
+    {
+      "type": "stand_record",
+      "required": true,
+      "description": "Stand boundary and area record."
+    },
+    {
+      "type": "inventory_plot",
+      "required": true,
+      "description": "Inventory plot measurements at the start and end."
+    },
+    {
+      "type": "harvest_record",
+      "required": true,
+      "description": "Harvest record for the period (zero when none)."
+    }
+  ],
+  "parameters": {
+    "root_shoot": {
+      "value": "0.2",
+      "unit": "1",
+      "role": "CONVERSION",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "carbon_fraction": {
+      "value": "0.5",
+      "unit": "tC/t d.m.",
+      "role": "CONVERSION",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "c_to_co2": {
+      "value": "44/12",
+      "unit": "tCO2/tC",
+      "role": "CONVERSION",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Ratio of the molar masses of CO2 and C, used as a unit conversion. Research assumption of this protocol."
+    },
+    "leakage_rate": {
+      "value": "0.1",
+      "unit": "1",
+      "role": "RATE",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "u_rel": {
+      "value": "0.25",
+      "unit": "1",
+      "role": "UNCERTAINTY",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    }
+  },
+  "formulas": {
+    "growth_tdm": {
+      "op": "mul",
+      "args": [
+        {
+          "input": "area_ha"
+        },
+        {
+          "input": "increment_tdm_per_ha"
+        },
+        {
+          "op": "add",
+          "args": [
+            {
+              "const": "1"
+            },
+            {
+              "param": "root_shoot"
+            }
+          ]
+        }
+      ]
+    },
+    "net_biomass_tdm": {
+      "op": "max0",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {
+              "ref": "growth_tdm"
+            },
+            {
+              "input": "harvest_tdm"
+            }
+          ]
+        }
+      ]
+    },
+    "removals": {
+      "op": "mul",
+      "args": [
+        {
+          "ref": "net_biomass_tdm"
+        },
+        {
+          "param": "carbon_fraction"
+        },
+        {
+          "param": "c_to_co2"
+        }
+      ]
+    },
+    "baseline_emissions": {
+      "const": "0"
+    },
+    "project_emissions": {
+      "const": "0"
+    },
+    "leakage": {
+      "op": "mul",
+      "args": [
+        {
+          "ref": "removals"
+        },
+        {
+          "param": "leakage_rate"
+        }
+      ]
+    },
+    "gross_reductions": {
+      "op": "max0",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {
+              "ref": "removals"
+            },
+            {
+              "ref": "leakage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "uncertainty": {
+    "relative_half_width_param": "u_rel",
+    "treatment": "CONSERVATIVE_LOWER_BOUND"
+  },
+  "output": {
+    "unit": "tCO2e",
+    "decimals": 3,
+    "rounding": "FLOOR"
+  }
+}

@@ -1,7 +1,7 @@
 name: NaFT Market CI
 on:
   push:
-    branches: [main, feat/p85-carbon-exchange]
+    branches: [main, feat/p85-carbon-exchange, feat/verifiable-carbon-infra]
   pull_request:
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
       - name: Legacy CLI demos stay compatible
         run: npm run demo > /dev/null && npm run demo:connected > /dev/null
       - name: Benchmark correctness gates (quick mode, no timing thresholds)
-        run: npm run bench:quick && npm run bench:p82:quick
+        run: npm run bench:quick && npm run bench:p82:quick && npm run bench:carbon:quick && npm run bench:market:quick
       - name: OpenAPI document is up to date
         run: npm run openapi && git diff --exit-code docs/openapi.json
   e2e:
@@ -56,6 +56,8 @@ jobs:
         run: node tests/e2e/institutional-web.e2e.mjs
       - name: Browser E2E of the settlement center (DvP, two-person resolution, auditor read-only, evidence bundle)
         run: node tests/e2e/settlement-web.e2e.mjs
+      - name: Browser E2E of the environmental value screens (credit trace, mock registry, offline verifier)
+        run: node tests/e2e/carbon-web.e2e.mjs
   contracts:
     # Research mock contracts (DvP method D) on an in-process EVM inside the test process. No network, no keys, no deployment.
     runs-on: ubuntu-latest

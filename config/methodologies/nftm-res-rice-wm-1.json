@@ -1,0 +1,244 @@
+{
+  "schema": "nftm-methodology-pack/1",
+  "methodology_id": "NFTM-RES-RICE-WM",
+  "methodology_version": "1",
+  "title": "Research protocol: rice paddy water management (methane), synthetic parameters",
+  "category": "RICE_METHANE",
+  "provenance": "RESEARCH_ASSUMPTION",
+  "status": "EXECUTABLE",
+  "source_reference": {
+    "kind": "RESEARCH_PROTOCOL",
+    "title": "NFTM rice water management protocol",
+    "url": "urn:nftm:research-protocol:nftm-rice-water-management-protocol",
+    "document_sha256": null,
+    "checked_on": null,
+    "note": "Research protocol of this repository. Its parameters are labelled assumptions; it is not a published methodology."
+  },
+  "supersedes": null,
+  "version_note": "First research version.",
+  "applicable_conditions": [
+    {
+      "id": "area_positive",
+      "input": "area_ha",
+      "op": "gt",
+      "value": "0",
+      "description": "The field has a positive area."
+    },
+    {
+      "id": "project_practice",
+      "input": "water_management",
+      "op": "in",
+      "values": [
+        "AWD",
+        "MIDSEASON_EXTENSION"
+      ],
+      "description": "The project practice drains the field during the season."
+    },
+    {
+      "id": "baseline_flooded",
+      "input": "baseline_regime",
+      "op": "eq",
+      "value": "CONTINUOUS_FLOODING",
+      "description": "The baseline regime is continuous flooding."
+    }
+  ],
+  "monitoring_period": {
+    "min_days": 30,
+    "max_days": 200
+  },
+  "inputs": {
+    "area_ha": {
+      "kind": "decimal",
+      "unit": "ha",
+      "required": true,
+      "evidence": [
+        "field_record"
+      ],
+      "min": "0"
+    },
+    "water_management": {
+      "kind": "enum",
+      "unit": "code",
+      "required": true,
+      "evidence": [
+        "water_log"
+      ],
+      "values": [
+        "AWD",
+        "MIDSEASON_EXTENSION",
+        "CONTINUOUS_FLOODING"
+      ]
+    },
+    "baseline_regime": {
+      "kind": "enum",
+      "unit": "code",
+      "required": true,
+      "evidence": [
+        "baseline_record"
+      ],
+      "values": [
+        "CONTINUOUS_FLOODING",
+        "INTERMITTENT"
+      ]
+    }
+  },
+  "evidence_requirements": [
+    {
+      "type": "field_record",
+      "required": true,
+      "description": "Field area record of the synthetic field."
+    },
+    {
+      "type": "water_log",
+      "required": true,
+      "description": "Water management log for the monitoring period."
+    },
+    {
+      "type": "baseline_record",
+      "required": true,
+      "description": "Record of the baseline water regime."
+    }
+  ],
+  "parameters": {
+    "ef_baseline": {
+      "value": "1.0",
+      "unit": "kgCH4/ha/day",
+      "role": "EMISSION_FACTOR",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "sf_project": {
+      "value": "0.5",
+      "unit": "1",
+      "role": "SCALING_FACTOR",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "gwp_ch4": {
+      "value": "30",
+      "unit": "tCO2e/tCH4",
+      "role": "GWP",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "kg_per_t": {
+      "value": "1000",
+      "unit": "kg/t",
+      "role": "CONVERSION",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Unit conversion (kilograms per tonne)."
+    },
+    "leakage_rate": {
+      "value": "0.05",
+      "unit": "1",
+      "role": "RATE",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    },
+    "u_rel": {
+      "value": "0.2",
+      "unit": "1",
+      "role": "UNCERTAINTY",
+      "status": "RESEARCH_ASSUMPTION",
+      "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+    }
+  },
+  "formulas": {
+    "baseline_ch4_t": {
+      "op": "div",
+      "args": [
+        {
+          "op": "mul",
+          "args": [
+            {
+              "input": "area_ha"
+            },
+            {
+              "input": "monitoring_days"
+            },
+            {
+              "param": "ef_baseline"
+            }
+          ]
+        },
+        {
+          "param": "kg_per_t"
+        }
+      ]
+    },
+    "baseline_emissions": {
+      "op": "mul",
+      "args": [
+        {
+          "ref": "baseline_ch4_t"
+        },
+        {
+          "param": "gwp_ch4"
+        }
+      ]
+    },
+    "project_emissions": {
+      "op": "mul",
+      "args": [
+        {
+          "ref": "baseline_emissions"
+        },
+        {
+          "param": "sf_project"
+        }
+      ]
+    },
+    "leakage": {
+      "op": "mul",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {
+              "ref": "baseline_emissions"
+            },
+            {
+              "ref": "project_emissions"
+            }
+          ]
+        },
+        {
+          "param": "leakage_rate"
+        }
+      ]
+    },
+    "gross_reductions": {
+      "op": "max0",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "ref": "baseline_emissions"
+                },
+                {
+                  "ref": "project_emissions"
+                }
+              ]
+            },
+            {
+              "ref": "leakage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "uncertainty": {
+    "relative_half_width_param": "u_rel",
+    "treatment": "CONSERVATIVE_LOWER_BOUND"
+  },
+  "output": {
+    "unit": "tCO2e",
+    "decimals": 3,
+    "rounding": "FLOOR"
+  }
+}

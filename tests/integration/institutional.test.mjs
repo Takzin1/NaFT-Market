@@ -37,6 +37,7 @@ async function environment({approvalCounts, journal, snapshots} = {}) {
   return {clock, market, execute};
 }
 
+const creditDocument = {schema: 'nftm-synthetic-evidence/1', evidence_id: 'EVD-SYN-1', type: 'field_record', activity_id: 'ACT-RICE-A1', synthetic: true, content: {area_ha: '2.5'}};
 test('all commands have explicit security classification; exposure operations refuse unverified callers', async () => {
   assert.deepEqual(Object.keys(commandSecurity).sort(), [...COMMAND_NAMES].sort());
   const {execute, market} = await environment();
@@ -60,7 +61,11 @@ test('all commands have explicit security classification; exposure operations re
     CONFIRM_PAYOUT_ARRIVAL: {payout_id: 'PAY-000001'}, RELEASE_HOLDBACK: {run_id: 'DRN-000001', reason: 'Synthetic release'},
     ADJUST_DISTRIBUTION: {run_id: 'DRN-000001', kind: 'DELIST_REVERSAL', reason: 'Synthetic policy adjustment'},
     PROPOSE_DVP_SETTLEMENT: {asset_id: quote.asset_id, quantity: '1', buyer_tenant: 'T-FARM', currency: 'SIM-USDC', price: '14.2', method: 'INTERNAL_ATOMIC', deadline_ms: T0 + 3600000},
-    ACCEPT_DVP_SETTLEMENT: {dvp_id: 'DVP-000001'}
+    ACCEPT_DVP_SETTLEMENT: {dvp_id: 'DVP-000001'},
+    SUBMIT_CREDIT_EVIDENCE: {activity: {activity_id: 'ACT-RICE-A1', methodology: {methodology_id: 'NFTM-RES-RICE-WM', methodology_version: '1'}, inputs: {area_ha: '2.5'},
+      monitoring: {start: '2026-06-01', end: '2026-08-29'}}, documents: [creditDocument]},
+    UPDATE_CREDIT_EVIDENCE: {credit_id: 'CRL-000001', document: creditDocument, reason: 'Synthetic correction of one document'},
+    REQUEST_CREDIT_TRANSITION: {credit_id: 'CRL-000001', transition: 'QUANTIFY'}
   };
   assert.deepEqual(Object.keys(rejectionPayload).sort(), COMMAND_NAMES.filter(type => commandSecurity[type].kind === 'EXPOSURE').sort());
   const actorFor = type => ({TRADER: A.buyer, SELLER: A.seller, COOP_ADMIN: A.coop}[commandRoles(type)[0]]);

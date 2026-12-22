@@ -8,6 +8,7 @@ import {CHECKS, participantKey, effectiveStatus, transition, assertParticipantEl
 import {evaluateRisk, policyRecord} from '../participant-trust-engine/policy.mjs';
 import {MOCK_PROVIDER_ID} from '../../adapters/verification/mock-providers.mjs';
 import {DVP_EXPOSURE, DVP_REDUCTIONS, DVP_PRIVILEGED, DVP_INFRASTRUCTURE} from './settlement-service.mjs';
+import {RIGHTS_EXPOSURE, RIGHTS_PRIVILEGED, RIGHTS_INFRASTRUCTURE} from './rights-service.mjs';
 
 const choice = (...values) => ({type: 'string', enum: values});
 const integer = (minimum = 1, maximum = Number.MAX_SAFE_INTEGER) => ({type: 'integer', minimum, maximum});
@@ -32,7 +33,8 @@ const exposure = Object.freeze({
   CREATE_DISTRIBUTION_POLICY: 'PAYOUT', APPROVE_DISTRIBUTION_POLICY: 'PAYOUT', DISTRIBUTE_SETTLEMENT: 'PAYOUT',
   PREPARE_PAYOUTS: 'PAYOUT', EXECUTE_DUE_PAYOUTS: 'PAYOUT', CONFIRM_PAYOUT_ARRIVAL: 'PAYOUT',
   RELEASE_HOLDBACK: 'PAYOUT', ADJUST_DISTRIBUTION: 'PAYOUT', REGISTER_PRODUCER: 'PAYOUT',
-  ...DVP_EXPOSURE
+  ...DVP_EXPOSURE,
+  ...RIGHTS_EXPOSURE
 });
 const reductions = [
   'CANCEL_ORDER', 'CANCEL_RFQ', 'WITHDRAW_RFQ_RESPONSE', 'CANCEL_RETIREMENT_REQUEST', 'RETURN_PAYOUT', ...DVP_REDUCTIONS
@@ -40,9 +42,9 @@ const reductions = [
 const privileged = [
   'PIN_EVIDENCE', 'SET_FX', 'SET_PEG', 'CONFIRM_FX_ANOMALY', 'MINT_SIM_FUNDS', 'HALT_MARKET', 'RESUME_MARKET',
   'SET_SETTLEMENT_FAILURE', 'SET_PAYOUT_FAILURE', 'RESOLVE_HELD_SETTLEMENT', 'DECIDE_REVERIFICATION', 'ACK_ALERT',
-  'REGISTER_SIGNING_KEY', 'RETIRE_SIGNING_KEY', 'REVOKE_SIGNING_KEY', 'SWEEP_EXPIRED_RFQS', ...DVP_PRIVILEGED
+  'REGISTER_SIGNING_KEY', 'RETIRE_SIGNING_KEY', 'REVOKE_SIGNING_KEY', 'SWEEP_EXPIRED_RFQS', ...DVP_PRIVILEGED, ...RIGHTS_PRIVILEGED
 ];
-const infrastructure = ['RECORD_CHECKPOINT', 'INGEST_IMPACT_EVENT', 'SOURCE_HEARTBEAT', 'INGEST_NODE_DELTA_EVENT', 'INGEST_REGISTRY_EVENT', ...DVP_INFRASTRUCTURE];
+const infrastructure = ['RECORD_CHECKPOINT', 'INGEST_IMPACT_EVENT', 'SOURCE_HEARTBEAT', 'INGEST_NODE_DELTA_EVENT', 'INGEST_REGISTRY_EVENT', ...DVP_INFRASTRUCTURE, ...RIGHTS_INFRASTRUCTURE];
 const currencyLimits = schema(Object.fromEntries(SETTLEMENT_CURRENCIES.map(currency => [currency, {type: 'string', pattern: '^[1-9][0-9]{0,30}$'}])));
 const policySchema = schema({
   version: synthetic('POLICY'), risk_classes: list(choice('LOW', 'MEDIUM', 'HIGH'), 3),
