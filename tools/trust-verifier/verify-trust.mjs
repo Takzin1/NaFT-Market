@@ -73,7 +73,8 @@ export function checkHistory(entries, pinned = null) {
   return {status: problems.length ? 'FAIL' : 'PASS', head: {seq: entries.length, entry_hash: head}, extends_pinned: extendsPinned, problems};
 }
 
-function accepts(entries, id, signedAt, now, domain) {
+/** Why a key in the history would refuse a signature claimed at signedAt (null: accepted). Used by the v3 credit verifier. */
+export function accepts(entries, id, signedAt, now, domain) {
   const mine = entries.filter(e => e.key_id === id && e.at_ms <= now), reg = mine.find(e => e.event === 'KEY_REGISTERED');
   if (!reg) return 'KEY_NOT_IN_HISTORY';
   if (reg.domain !== domain) return 'KEY_DOMAIN_MISMATCH';
