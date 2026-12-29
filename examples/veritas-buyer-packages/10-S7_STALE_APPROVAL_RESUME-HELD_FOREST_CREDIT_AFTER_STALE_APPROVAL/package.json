@@ -1,0 +1,1828 @@
+{
+  "schema": "nftm-credit-verification-package/2",
+  "manifest": {
+    "schema": "nftm-credit-verification-package/2",
+    "credit_id": "CRL-000001",
+    "created_at": "2026-11-30T00:00:00.000Z",
+    "as_of_journal_seq": 105,
+    "generator": "naft-market",
+    "sections": [
+      {
+        "name": "credit",
+        "sha256": "d2f5f7ad01dfb861f2ab4527ee91cc7ea1609d41b102cb1860ea3971056b8aa0",
+        "bytes": 2107
+      },
+      {
+        "name": "methodology",
+        "sha256": "c4d5393b3cd9e1b6c53a0dc6cce8893e8d21e04328fd0da344b26852c7fae100",
+        "bytes": 3798
+      },
+      {
+        "name": "activity",
+        "sha256": "8e02fa1e9e6dbf48533449e797cffa9ab8f9b63cbcc518091097134c1f102614",
+        "bytes": 236
+      },
+      {
+        "name": "evidence",
+        "sha256": "df39997b9cf1ccee66c17fd52cedad7c02c1aa9d207042d23e525bb35725861a",
+        "bytes": 2654
+      },
+      {
+        "name": "quantification",
+        "sha256": "02c504a964992754d8c7ec553b767282765c2b120e3f537268adbd56b2e99a4f",
+        "bytes": 4168
+      },
+      {
+        "name": "uncertainty",
+        "sha256": "25dbf781010b9f965bc0693d1a697ba8c45e8f0a79082ef6e07416b5786f0bda",
+        "bytes": 256
+      },
+      {
+        "name": "lineage",
+        "sha256": "539038d1867275b04fdad167ce110b2f1748e59209d7167f69bc678e92f6bc0e",
+        "bytes": 12530
+      },
+      {
+        "name": "history",
+        "sha256": "15178a3afa7454172680c8f8b589fcb8d9ce583db549889a69de829888102ca8",
+        "bytes": 8333
+      },
+      {
+        "name": "reconciliation",
+        "sha256": "73ce6a9762b3ddc759972d4796085a76a91da2fa9f86ad35b26d6e2e84672647",
+        "bytes": 403
+      },
+      {
+        "name": "trades",
+        "sha256": "ec65f226b2ee41a872540c806ed13b9ebafc3ae1782318fb77a29269daa17dd1",
+        "bytes": 261
+      }
+    ],
+    "package_id": "CVP-85F69A196295438ED4CF"
+  },
+  "sections": {
+    "credit": {
+      "credit_id": "CRL-000001",
+      "state": "DISPUTED",
+      "revision": 12,
+      "activity_id": "ACT-FOREST-F1",
+      "methodology": {
+        "methodology_id": "NFTM-RES-FOREST",
+        "methodology_version": "1"
+      },
+      "evidence_root": "b8b5f9375bf2c53dd3b65482aa8b2b95d6bc8a1d07e348c6f552f8be395dd711",
+      "registrant_tenant": "T-FARM",
+      "holder_tenant": "T-FARM",
+      "registry": {
+        "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+        "registry_reference": "MCR-REF-CRR-000001",
+        "issued_quantity": "60",
+        "requested_quantity": "60",
+        "confirmed_by": "REGISTRY_EVENT:MCR-EVT-CRR-000001",
+        "document_sha256": null,
+        "confirmed_at": "2026-11-30T00:00:00.000Z",
+        "reconciled": true,
+        "reconciled_by": "CRC-000001",
+        "reconciled_at": "2026-11-30T00:00:00.000Z"
+      },
+      "pending_registry_request": null,
+      "verification": {
+        "statement_sha256": "ee1f51f03b71eb1a45208f524dcee2a623efa6ae798e8594a65482d427c9e8c8",
+        "attested_result_hash": "2f6c077a447f017e12ce4b794f46144f57e1f9cbf052fb9fcff2eddf86dc2beb",
+        "verified_by": "u-risk",
+        "verifier_tenant": "T-OPS",
+        "at": "2026-11-30T00:00:00.000Z"
+      },
+      "quantification": {
+        "result_hash": "2f6c077a447f017e12ce4b794f46144f57e1f9cbf052fb9fcff2eddf86dc2beb",
+        "status": "COMPUTED",
+        "pack_hash": "640c173051da87f0fd395f886f22d6339307207e389cc577d16a0581e3027af3",
+        "quantity_exact": "891/8",
+        "quantity": "111.375",
+        "unit": "tCO2e",
+        "kind": "RESEARCH_ESTIMATE",
+        "range": {
+          "low": "111.375",
+          "high": "185.625",
+          "basis": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "evidence_root": "6ea011691d54259adacf1d476b547c1caddda88dd58f680bcec200c8f1b10447",
+        "by": "REFRESH:u-risk",
+        "at": "2026-11-30T00:00:00.000Z"
+      },
+      "asset_link": {
+        "asset_id": "AST-000004",
+        "linked_at": "2026-11-30T00:00:00.000Z",
+        "active": true
+      },
+      "dispute": {
+        "code": "EVIDENCE_CHANGED_AFTER_VERIFICATION",
+        "note": "Evidence EVD-FOREST-F1-S changed after verification.",
+        "by": "u-seller-farm",
+        "at": "2026-11-30T00:00:00.000Z",
+        "system": true
+      },
+      "review_flags": [],
+      "legal_rights_basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS",
+      "boundary": "Internal research record of a synthetic credit. A state here is not a registry entry, a certification or a legal right; holding market units or a sandbox token never moves the holder, only a registry confirmation does. INVALIDATED invalidates this internal record only."
+    },
+    "methodology": {
+      "pack": {
+        "schema": "nftm-methodology-pack/1",
+        "methodology_id": "NFTM-RES-FOREST",
+        "methodology_version": "1",
+        "title": "Research protocol: forest growth removals, synthetic parameters",
+        "category": "FOREST_REMOVAL",
+        "provenance": "RESEARCH_ASSUMPTION",
+        "status": "EXECUTABLE",
+        "source_reference": {
+          "kind": "RESEARCH_PROTOCOL",
+          "title": "NFTM forest removal protocol",
+          "url": "urn:nftm:research-protocol:nftm-forest-removal-protocol",
+          "document_sha256": null,
+          "checked_on": null,
+          "note": "Research protocol of this repository. Its parameters are labelled assumptions; it is not a published methodology."
+        },
+        "supersedes": null,
+        "version_note": "First research version.",
+        "applicable_conditions": [
+          {
+            "id": "area_positive",
+            "input": "area_ha",
+            "op": "gt",
+            "value": "0",
+            "description": "The stand has a positive area."
+          }
+        ],
+        "monitoring_period": {
+          "min_days": 365,
+          "max_days": 3660
+        },
+        "inputs": {
+          "area_ha": {
+            "kind": "decimal",
+            "unit": "ha",
+            "required": true,
+            "evidence": [
+              "stand_record"
+            ],
+            "min": "0"
+          },
+          "increment_tdm_per_ha": {
+            "kind": "decimal",
+            "unit": "t d.m./ha",
+            "required": true,
+            "evidence": [
+              "inventory_plot"
+            ],
+            "min": "0"
+          },
+          "harvest_tdm": {
+            "kind": "decimal",
+            "unit": "t d.m.",
+            "required": true,
+            "evidence": [
+              "harvest_record"
+            ],
+            "min": "0"
+          }
+        },
+        "evidence_requirements": [
+          {
+            "type": "stand_record",
+            "required": true,
+            "description": "Stand boundary and area record."
+          },
+          {
+            "type": "inventory_plot",
+            "required": true,
+            "description": "Inventory plot measurements at the start and end."
+          },
+          {
+            "type": "harvest_record",
+            "required": true,
+            "description": "Harvest record for the period (zero when none)."
+          }
+        ],
+        "parameters": {
+          "root_shoot": {
+            "value": "0.2",
+            "unit": "1",
+            "role": "CONVERSION",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          },
+          "carbon_fraction": {
+            "value": "0.5",
+            "unit": "tC/t d.m.",
+            "role": "CONVERSION",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          },
+          "c_to_co2": {
+            "value": "44/12",
+            "unit": "tCO2/tC",
+            "role": "CONVERSION",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Ratio of the molar masses of CO2 and C, used as a unit conversion. Research assumption of this protocol."
+          },
+          "leakage_rate": {
+            "value": "0.1",
+            "unit": "1",
+            "role": "RATE",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          },
+          "u_rel": {
+            "value": "0.25",
+            "unit": "1",
+            "role": "UNCERTAINTY",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          }
+        },
+        "formulas": {
+          "growth_tdm": {
+            "op": "mul",
+            "args": [
+              {
+                "input": "area_ha"
+              },
+              {
+                "input": "increment_tdm_per_ha"
+              },
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "const": "1"
+                  },
+                  {
+                    "param": "root_shoot"
+                  }
+                ]
+              }
+            ]
+          },
+          "net_biomass_tdm": {
+            "op": "max0",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "ref": "growth_tdm"
+                  },
+                  {
+                    "input": "harvest_tdm"
+                  }
+                ]
+              }
+            ]
+          },
+          "removals": {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "net_biomass_tdm"
+              },
+              {
+                "param": "carbon_fraction"
+              },
+              {
+                "param": "c_to_co2"
+              }
+            ]
+          },
+          "baseline_emissions": {
+            "const": "0"
+          },
+          "project_emissions": {
+            "const": "0"
+          },
+          "leakage": {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "removals"
+              },
+              {
+                "param": "leakage_rate"
+              }
+            ]
+          },
+          "gross_reductions": {
+            "op": "max0",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "ref": "removals"
+                  },
+                  {
+                    "ref": "leakage"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "uncertainty": {
+          "relative_half_width_param": "u_rel",
+          "treatment": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "output": {
+          "unit": "tCO2e",
+          "decimals": 3,
+          "rounding": "FLOOR"
+        }
+      },
+      "pack_hash": "640c173051da87f0fd395f886f22d6339307207e389cc577d16a0581e3027af3",
+      "known_versions": [
+        {
+          "methodology_version": "1",
+          "pack_hash": "640c173051da87f0fd395f886f22d6339307207e389cc577d16a0581e3027af3",
+          "status": "EXECUTABLE",
+          "supersedes": null
+        }
+      ]
+    },
+    "activity": {
+      "activity_id": "ACT-FOREST-F1",
+      "methodology": {
+        "methodology_id": "NFTM-RES-FOREST",
+        "methodology_version": "1"
+      },
+      "inputs": {
+        "area_ha": "20",
+        "increment_tdm_per_ha": "4.0",
+        "harvest_tdm": "6"
+      },
+      "monitoring": {
+        "start": "2021-04-01",
+        "end": "2026-03-31"
+      }
+    },
+    "evidence": {
+      "documents": [
+        {
+          "schema": "nftm-synthetic-evidence/1",
+          "evidence_id": "EVD-FOREST-F1-H",
+          "type": "harvest_record",
+          "activity_id": "ACT-FOREST-F1",
+          "synthetic": true,
+          "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+          "content": {
+            "harvest_tdm": "6"
+          }
+        },
+        {
+          "schema": "nftm-synthetic-evidence/1",
+          "evidence_id": "EVD-FOREST-F1-I",
+          "type": "inventory_plot",
+          "activity_id": "ACT-FOREST-F1",
+          "synthetic": true,
+          "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+          "content": {
+            "increment_tdm_per_ha": "4.0",
+            "plots": 6
+          }
+        },
+        {
+          "schema": "nftm-synthetic-evidence/1",
+          "evidence_id": "EVD-FOREST-F1-S",
+          "type": "stand_record",
+          "activity_id": "ACT-FOREST-F1",
+          "synthetic": true,
+          "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+          "content": {
+            "area_ha": "20",
+            "correction_note": "second synthetic correction"
+          }
+        }
+      ],
+      "leaves": [
+        {
+          "evidence_id": "EVD-FOREST-F1-H",
+          "type": "harvest_record",
+          "sha256": "fcc2f7f2eaa2a9dd1123b5472bcd5f00dcf2aa47f0641651e24008dd28ab2f19"
+        },
+        {
+          "evidence_id": "EVD-FOREST-F1-I",
+          "type": "inventory_plot",
+          "sha256": "ab8086ffc5f681c3bd623fba9875933dca490be26f9aa514ad57826042b4a62d"
+        },
+        {
+          "evidence_id": "EVD-FOREST-F1-S",
+          "type": "stand_record",
+          "sha256": "b23ca75735afd5827daf2147c4bc8c50cbfd0177043a39ead22b84a811705021"
+        }
+      ],
+      "evidence_root": "b8b5f9375bf2c53dd3b65482aa8b2b95d6bc8a1d07e348c6f552f8be395dd711",
+      "tree": "RFC6962_SHA256_LEAVES_SORTED_BY_EVIDENCE_ID",
+      "proofs": [
+        {
+          "evidence_id": "EVD-FOREST-F1-H",
+          "index": 0,
+          "size": 3,
+          "path": [
+            "6d6d044036b78db8e56fe79e012373dc743e87db5af3708fbc6a46f6ba5ba1c7",
+            "a8d9af6e0337e9a60ee63d7e0c14ef072d7325dbcca3f86c568892d2b7adc542"
+          ]
+        },
+        {
+          "evidence_id": "EVD-FOREST-F1-I",
+          "index": 1,
+          "size": 3,
+          "path": [
+            "c05a7965a3f4b129318b4c29662b2aa7cb75172e1344330124007d84363cc6f9",
+            "a8d9af6e0337e9a60ee63d7e0c14ef072d7325dbcca3f86c568892d2b7adc542"
+          ]
+        },
+        {
+          "evidence_id": "EVD-FOREST-F1-S",
+          "index": 2,
+          "size": 3,
+          "path": [
+            "db0de96d220911b7d3670ac08692b75a52f4ab69d0765bc335709d96126ece81"
+          ]
+        }
+      ],
+      "versions": [
+        {
+          "evidence_id": "EVD-FOREST-F1-H",
+          "versions": [
+            {
+              "sha256": "fcc2f7f2eaa2a9dd1123b5472bcd5f00dcf2aa47f0641651e24008dd28ab2f19",
+              "at": "2026-11-30T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "evidence_id": "EVD-FOREST-F1-I",
+          "versions": [
+            {
+              "sha256": "ab8086ffc5f681c3bd623fba9875933dca490be26f9aa514ad57826042b4a62d",
+              "at": "2026-11-30T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "evidence_id": "EVD-FOREST-F1-S",
+          "versions": [
+            {
+              "sha256": "c230c507f03602499f256ff20b7340d7448b9bfad65d80c8eabca2bd184f5547",
+              "at": "2026-11-30T00:00:00.000Z"
+            },
+            {
+              "sha256": "789bb7aa8488b6a6ff6bf1e63a17475e369426e5c391fc0754b9f06995043e6b",
+              "at": "2026-11-30T00:00:00.000Z"
+            },
+            {
+              "sha256": "b23ca75735afd5827daf2147c4bc8c50cbfd0177043a39ead22b84a811705021",
+              "at": "2026-11-30T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    },
+    "quantification": {
+      "result": {
+        "schema": "nftm-quantification-result/1",
+        "calculation_version": "nftm-quantification/1",
+        "kind": "RESEARCH_ESTIMATE",
+        "boundary": "Research estimate computed from declared inputs under a declared methodology version. Not a credit, not a certification, not a registry entry and never a market quantity.",
+        "activity_id": "ACT-FOREST-F1",
+        "methodology": {
+          "methodology_id": "NFTM-RES-FOREST",
+          "methodology_version": "1",
+          "pack_hash": "640c173051da87f0fd395f886f22d6339307207e389cc577d16a0581e3027af3",
+          "provenance": "RESEARCH_ASSUMPTION"
+        },
+        "inputs_hash": "9558b94d24a14d58845ab078e93dca8d124755f6fe48dfd0dbe2871d66110e51",
+        "monitoring": {
+          "start": "2021-04-01",
+          "end": "2026-03-31",
+          "days": 1826
+        },
+        "evidence_root": "b8b5f9375bf2c53dd3b65482aa8b2b95d6bc8a1d07e348c6f552f8be395dd711",
+        "evidence_count": 3,
+        "status": "COMPUTED",
+        "reasons": [],
+        "conditions": [
+          {
+            "id": "area_positive",
+            "input": "area_ha",
+            "op": "gt",
+            "result": "PASS"
+          }
+        ],
+        "components": {
+          "baseline_emissions": {
+            "exact": "0",
+            "display": "0.000"
+          },
+          "project_emissions": {
+            "exact": "0",
+            "display": "0.000"
+          },
+          "leakage": {
+            "exact": "33/2",
+            "display": "16.500"
+          },
+          "gross_reductions": {
+            "exact": "297/2",
+            "display": "148.500"
+          },
+          "uncertainty_deduction": {
+            "exact": "297/8",
+            "display": "37.125",
+            "relative_half_width": "0.25"
+          }
+        },
+        "range": {
+          "low": "111.375",
+          "high": "185.625",
+          "basis": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "quantity": {
+          "value": "111.375",
+          "exact": "891/8",
+          "unit": "tCO2e",
+          "decimals": 3,
+          "rounding": "FLOOR",
+          "kind": "RESEARCH_ESTIMATE"
+        },
+        "trace": [
+          {
+            "formula": "baseline_emissions",
+            "expression_hash": "be5f6145922387b557657f9124223412c855ed82c0aa70bcd9ad3910c5d5faee",
+            "value": "0",
+            "reads": {
+              "inputs": [],
+              "params": [],
+              "refs": []
+            }
+          },
+          {
+            "formula": "growth_tdm",
+            "expression_hash": "4ffb5d65f6192cbc5417a09044ebe748b4a7f4ea788f2acbb238c83c5ed72043",
+            "value": "96",
+            "reads": {
+              "inputs": [
+                "area_ha",
+                "increment_tdm_per_ha"
+              ],
+              "params": [
+                "root_shoot"
+              ],
+              "refs": []
+            }
+          },
+          {
+            "formula": "net_biomass_tdm",
+            "expression_hash": "d048627ac36a93afcb9f6984ccbf33cd1b9963b505571e692528712acf6ca2d7",
+            "value": "90",
+            "reads": {
+              "inputs": [
+                "harvest_tdm"
+              ],
+              "params": [],
+              "refs": [
+                "growth_tdm"
+              ]
+            }
+          },
+          {
+            "formula": "removals",
+            "expression_hash": "32b8b3e435ab4f6d3e181e12578374a15570cde68ee1d270c7ebad2812fe36c0",
+            "value": "165",
+            "reads": {
+              "inputs": [],
+              "params": [
+                "c_to_co2",
+                "carbon_fraction"
+              ],
+              "refs": [
+                "net_biomass_tdm"
+              ]
+            }
+          },
+          {
+            "formula": "leakage",
+            "expression_hash": "c823297a429d68eaec77072a39ddd8bde1f602a30aaa06afcf951d184ee611c1",
+            "value": "33/2",
+            "reads": {
+              "inputs": [],
+              "params": [
+                "leakage_rate"
+              ],
+              "refs": [
+                "removals"
+              ]
+            }
+          },
+          {
+            "formula": "gross_reductions",
+            "expression_hash": "5f7a702843f0792acaa9554a0edf53e5e947f20f9df967023ff2e7bbdf2bb92b",
+            "value": "297/2",
+            "reads": {
+              "inputs": [],
+              "params": [],
+              "refs": [
+                "leakage",
+                "removals"
+              ]
+            }
+          },
+          {
+            "formula": "project_emissions",
+            "expression_hash": "be5f6145922387b557657f9124223412c855ed82c0aa70bcd9ad3910c5d5faee",
+            "value": "0",
+            "reads": {
+              "inputs": [],
+              "params": [],
+              "refs": []
+            }
+          }
+        ],
+        "dependencies": {
+          "inputs": {
+            "area_ha": {
+              "evidence": [
+                "EVD-FOREST-F1-S"
+              ]
+            },
+            "harvest_tdm": {
+              "evidence": [
+                "EVD-FOREST-F1-H"
+              ]
+            },
+            "increment_tdm_per_ha": {
+              "evidence": [
+                "EVD-FOREST-F1-I"
+              ]
+            }
+          },
+          "parameters": [
+            "c_to_co2",
+            "carbon_fraction",
+            "leakage_rate",
+            "root_shoot",
+            "u_rel"
+          ],
+          "formulas": {
+            "baseline_emissions": {
+              "inputs": [],
+              "params": [],
+              "refs": []
+            },
+            "gross_reductions": {
+              "inputs": [],
+              "params": [],
+              "refs": [
+                "leakage",
+                "removals"
+              ]
+            },
+            "growth_tdm": {
+              "inputs": [
+                "area_ha",
+                "increment_tdm_per_ha"
+              ],
+              "params": [
+                "root_shoot"
+              ],
+              "refs": []
+            },
+            "leakage": {
+              "inputs": [],
+              "params": [
+                "leakage_rate"
+              ],
+              "refs": [
+                "removals"
+              ]
+            },
+            "net_biomass_tdm": {
+              "inputs": [
+                "harvest_tdm"
+              ],
+              "params": [],
+              "refs": [
+                "growth_tdm"
+              ]
+            },
+            "project_emissions": {
+              "inputs": [],
+              "params": [],
+              "refs": []
+            },
+            "removals": {
+              "inputs": [],
+              "params": [
+                "c_to_co2",
+                "carbon_fraction"
+              ],
+              "refs": [
+                "net_biomass_tdm"
+              ]
+            }
+          }
+        },
+        "result_hash": "43a92cf2533ec1c08f52f3cc88b1df3730a0654f84af3d13faeb417187aef1e4"
+      },
+      "recorded": {
+        "result_hash": "2f6c077a447f017e12ce4b794f46144f57e1f9cbf052fb9fcff2eddf86dc2beb",
+        "status": "COMPUTED",
+        "pack_hash": "640c173051da87f0fd395f886f22d6339307207e389cc577d16a0581e3027af3",
+        "quantity_exact": "891/8",
+        "quantity": "111.375",
+        "unit": "tCO2e",
+        "kind": "RESEARCH_ESTIMATE",
+        "range": {
+          "low": "111.375",
+          "high": "185.625",
+          "basis": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "evidence_root": "6ea011691d54259adacf1d476b547c1caddda88dd58f680bcec200c8f1b10447",
+        "by": "REFRESH:u-risk",
+        "at": "2026-11-30T00:00:00.000Z"
+      },
+      "recorded_matches_current": false
+    },
+    "uncertainty": {
+      "range": {
+        "low": "111.375",
+        "high": "185.625",
+        "basis": "CONSERVATIVE_LOWER_BOUND"
+      },
+      "relative_half_width": "0.25",
+      "deduction": {
+        "exact": "297/8",
+        "display": "37.125",
+        "relative_half_width": "0.25"
+      },
+      "treatment": "CONSERVATIVE_LOWER_BOUND",
+      "quantity_is_lower_bound": true
+    },
+    "lineage": {
+      "schema": "nftm-carbon-dag/1",
+      "root": "crd:CRD-000001",
+      "nodes": [
+        {
+          "id": "act:ACT-FOREST-F1",
+          "type": "ACTIVITY_RECORD",
+          "key": "fb468bb5496bd65f8d6a848420d090e305f10023c68e46e0afd193bdda1099ce",
+          "value_hash": "14dd5bc1d52060ef4e8e51ef492e0faa4dd3835b75264fb7112e812874c02925"
+        },
+        {
+          "id": "calc:ACT-FOREST-F1:baseline_emissions",
+          "type": "CALCULATION",
+          "key": "4f1441158f09aec3b8251d2ca67c0e4d1f13ba82d12c7739ba8f85eb5a912dd5",
+          "value_hash": "calc|r0"
+        },
+        {
+          "id": "calc:ACT-FOREST-F1:gross_reductions",
+          "type": "CALCULATION",
+          "key": "5337648d2cbe821d1fb10328cbe980f0b57d7c5d2c3e66e3222a7fd3ef2b9e2d",
+          "value_hash": "calc|r297/2"
+        },
+        {
+          "id": "calc:ACT-FOREST-F1:growth_tdm",
+          "type": "CALCULATION",
+          "key": "fb95ab2de5813f84c1f0a5cafa85381aea9b5a66b6a13676f7e89df17aa4b54b",
+          "value_hash": "calc|r96"
+        },
+        {
+          "id": "calc:ACT-FOREST-F1:leakage",
+          "type": "CALCULATION",
+          "key": "6b0206df911a85d5e391689120ee68f3f5dd688c013d8f86f46988c92c5c29bb",
+          "value_hash": "calc|r33/2"
+        },
+        {
+          "id": "calc:ACT-FOREST-F1:net_biomass_tdm",
+          "type": "CALCULATION",
+          "key": "586f3851aa25cf1a665784a39e932fa63052a99f4aa5cba2b8f0a0a091cf7f5c",
+          "value_hash": "calc|r90"
+        },
+        {
+          "id": "calc:ACT-FOREST-F1:project_emissions",
+          "type": "CALCULATION",
+          "key": "de8de4fd11d176be0efa954d55dd31c05e82a1c6ef766fedbbfcb7ed1b2a6e97",
+          "value_hash": "calc|r0"
+        },
+        {
+          "id": "calc:ACT-FOREST-F1:removals",
+          "type": "CALCULATION",
+          "key": "dc1540f652fb700b8cbf36755627f251b7ca716ea974d9736c44dac7900cfbdb",
+          "value_hash": "calc|r165"
+        },
+        {
+          "id": "cond:ACT-FOREST-F1:area_positive",
+          "type": "CONDITION",
+          "key": "6e460b15f75f396443774786e3b21ea279aae39280ac0ef55f389c4af0612d3b",
+          "value_hash": "cond|PASS"
+        },
+        {
+          "id": "crd:CRD-000001",
+          "type": "CREDIT",
+          "key": "d870d4c6ea406e8923095c73a10014b65a9d3e77bdd7618709ad816be448c351",
+          "value_hash": "7262dcdf48a6389a52a196fcfc8b3ee54f82216a3b9817e11d3f269e7627c93b"
+        },
+        {
+          "id": "early:ACT-FOREST-F1",
+          "type": "CHECK",
+          "key": "6b66aaab5410b6ef9cb0399731822502422b21153ac58e0ac0ed5a74ee19f0da",
+          "value_hash": "early|COMPUTED|"
+        },
+        {
+          "id": "ev:EVD-FOREST-F1-H",
+          "type": "RAW_EVIDENCE",
+          "key": "2726f1fe90f9b9a74427b2f3bfd8ccd840062bde1971b2cc2c9ba88868ef60b9",
+          "value_hash": "ev|PRESENT|harvest_record|fcc2f7f2eaa2a9dd1123b5472bcd5f00dcf2aa47f0641651e24008dd28ab2f19"
+        },
+        {
+          "id": "ev:EVD-FOREST-F1-I",
+          "type": "RAW_EVIDENCE",
+          "key": "f020817f26ed4ae264384f86226e805f4a938b8c652fde2bbb4b0863151124c0",
+          "value_hash": "ev|PRESENT|inventory_plot|ab8086ffc5f681c3bd623fba9875933dca490be26f9aa514ad57826042b4a62d"
+        },
+        {
+          "id": "ev:EVD-FOREST-F1-S",
+          "type": "RAW_EVIDENCE",
+          "key": "8a4e64a0a155cc4f27374bd7341b2213c727e286af505fcf3757bcfb3ff3ff8b",
+          "value_hash": "ev|PRESENT|stand_record|b23ca75735afd5827daf2147c4bc8c50cbfd0177043a39ead22b84a811705021"
+        },
+        {
+          "id": "evt:ACT-FOREST-F1",
+          "type": "CHECK",
+          "key": "89548fe6850d742adc23f067787d00bab725f0fc48c9717fdd1405f647184846",
+          "value_hash": "evt|"
+        },
+        {
+          "id": "gate:ACT-FOREST-F1",
+          "type": "CHECK",
+          "key": "4bad5351dcb71281c139544d93ad4f4177a5de28674bca8daafb183df386e456",
+          "value_hash": "gate|COMPUTED|"
+        },
+        {
+          "id": "in:ACT-FOREST-F1:area_ha",
+          "type": "INPUT",
+          "key": "85323eb543b1f4876a685ffd105d0b75b8946c8bc5efaf84c16dde906c9c4c93",
+          "value_hash": "in|OK|r20"
+        },
+        {
+          "id": "in:ACT-FOREST-F1:harvest_tdm",
+          "type": "INPUT",
+          "key": "445e3c06995d259a81ff31f572a2bb5d4c42b4ead031f62d8ca00daeebd52052",
+          "value_hash": "in|OK|r6"
+        },
+        {
+          "id": "in:ACT-FOREST-F1:increment_tdm_per_ha",
+          "type": "INPUT",
+          "key": "583370686fa196b6cf8fe74597bd29daeef4328a7aaf845cb4bb13414587f690",
+          "value_hash": "in|OK|r4"
+        },
+        {
+          "id": "mon:ACT-FOREST-F1",
+          "type": "CHECK",
+          "key": "65f4b17aec616ecc686e6bf5a231e40a7961796562727090200e06c236d113d9",
+          "value_hash": "mon|OK|1826"
+        },
+        {
+          "id": "mth:NFTM-RES-FOREST@1",
+          "type": "METHODOLOGY",
+          "key": "b1ff883a13ff2bb5aabd20130a10168554e8884a7bedf73ca9f6614be0cb1b2b",
+          "value_hash": "5949fb0b0910323793c4b629ee9b2cf66a76fecc7d5527411581eff673efee13"
+        },
+        {
+          "id": "par:NFTM-RES-FOREST@1:c_to_co2",
+          "type": "PARAMETER",
+          "key": "70392725b8d80d08e00137e348efc6a261076c126808e6dbe29c3b5764f83f9a",
+          "value_hash": "par|r11/3"
+        },
+        {
+          "id": "par:NFTM-RES-FOREST@1:carbon_fraction",
+          "type": "PARAMETER",
+          "key": "8891bc070180d55fc1d788cb284762973c05e1f4eba36266cd5061aec3895ef1",
+          "value_hash": "par|r1/2"
+        },
+        {
+          "id": "par:NFTM-RES-FOREST@1:leakage_rate",
+          "type": "PARAMETER",
+          "key": "f54fb3d130df0e625ff916291644ccc747ad224d6ca15349f24067b9ad3f793d",
+          "value_hash": "par|r1/10"
+        },
+        {
+          "id": "par:NFTM-RES-FOREST@1:root_shoot",
+          "type": "PARAMETER",
+          "key": "feaa4ddc4d1409d123506eb6fb71883ebaf5e7167128c26178723719255e776d",
+          "value_hash": "par|r1/5"
+        },
+        {
+          "id": "par:NFTM-RES-FOREST@1:u_rel",
+          "type": "PARAMETER",
+          "key": "43af15869ad514e1c3b5a0c1176f3b0a337b1b1d44aa017a7e674c4ece925ad3",
+          "value_hash": "par|r1/4"
+        },
+        {
+          "id": "res:ACT-FOREST-F1",
+          "type": "CALCULATION_RESULT",
+          "key": "88c6b2fe3089fa9437557054cee0d12369827b1f8f0dd9071000440ec6694373",
+          "value_hash": "43a92cf2533ec1c08f52f3cc88b1df3730a0654f84af3d13faeb417187aef1e4"
+        },
+        {
+          "id": "ver:VER-000001",
+          "type": "VERIFICATION_RESULT",
+          "key": "f187dc22847bd279f41b07d94a70be61dfe8d134752fbaadc6490579036a7de0",
+          "value_hash": "8fb1c4fcf80f0cfa9e6abca8f4b99dc2965ec2c09eb0be3022c4c59bfe158ccb"
+        }
+      ],
+      "edges": [
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:baseline_emissions",
+          "to": "gate:ACT-FOREST-F1",
+          "slot": "gate"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-FOREST-F1:gross_reductions",
+          "to": "calc:ACT-FOREST-F1:leakage",
+          "slot": "ref:leakage"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-FOREST-F1:gross_reductions",
+          "to": "calc:ACT-FOREST-F1:removals",
+          "slot": "ref:removals"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:gross_reductions",
+          "to": "gate:ACT-FOREST-F1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:growth_tdm",
+          "to": "gate:ACT-FOREST-F1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:growth_tdm",
+          "to": "in:ACT-FOREST-F1:area_ha",
+          "slot": "input:area_ha"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:growth_tdm",
+          "to": "in:ACT-FOREST-F1:increment_tdm_per_ha",
+          "slot": "input:increment_tdm_per_ha"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:growth_tdm",
+          "to": "par:NFTM-RES-FOREST@1:root_shoot",
+          "slot": "param:root_shoot"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-FOREST-F1:leakage",
+          "to": "calc:ACT-FOREST-F1:removals",
+          "slot": "ref:removals"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:leakage",
+          "to": "gate:ACT-FOREST-F1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:leakage",
+          "to": "par:NFTM-RES-FOREST@1:leakage_rate",
+          "slot": "param:leakage_rate"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-FOREST-F1:net_biomass_tdm",
+          "to": "calc:ACT-FOREST-F1:growth_tdm",
+          "slot": "ref:growth_tdm"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:net_biomass_tdm",
+          "to": "gate:ACT-FOREST-F1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:net_biomass_tdm",
+          "to": "in:ACT-FOREST-F1:harvest_tdm",
+          "slot": "input:harvest_tdm"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:project_emissions",
+          "to": "gate:ACT-FOREST-F1",
+          "slot": "gate"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-FOREST-F1:removals",
+          "to": "calc:ACT-FOREST-F1:net_biomass_tdm",
+          "slot": "ref:net_biomass_tdm"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:removals",
+          "to": "gate:ACT-FOREST-F1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:removals",
+          "to": "par:NFTM-RES-FOREST@1:c_to_co2",
+          "slot": "param:c_to_co2"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-FOREST-F1:removals",
+          "to": "par:NFTM-RES-FOREST@1:carbon_fraction",
+          "slot": "param:carbon_fraction"
+        },
+        {
+          "type": "depends_on",
+          "from": "cond:ACT-FOREST-F1:area_positive",
+          "to": "early:ACT-FOREST-F1",
+          "slot": "early"
+        },
+        {
+          "type": "depends_on",
+          "from": "cond:ACT-FOREST-F1:area_positive",
+          "to": "in:ACT-FOREST-F1:area_ha",
+          "slot": "input:area_ha"
+        },
+        {
+          "type": "references",
+          "from": "crd:CRD-000001",
+          "to": "res:ACT-FOREST-F1",
+          "slot": "result"
+        },
+        {
+          "type": "references",
+          "from": "crd:CRD-000001",
+          "to": "ver:VER-000001",
+          "slot": "verification"
+        },
+        {
+          "type": "derived_from",
+          "from": "early:ACT-FOREST-F1",
+          "to": "act:ACT-FOREST-F1",
+          "slot": "record"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-FOREST-F1",
+          "to": "evt:ACT-FOREST-F1",
+          "slot": "evidence_types"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-FOREST-F1",
+          "to": "in:ACT-FOREST-F1:area_ha",
+          "slot": "input:area_ha"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-FOREST-F1",
+          "to": "in:ACT-FOREST-F1:harvest_tdm",
+          "slot": "input:harvest_tdm"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-FOREST-F1",
+          "to": "in:ACT-FOREST-F1:increment_tdm_per_ha",
+          "slot": "input:increment_tdm_per_ha"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-FOREST-F1",
+          "to": "mon:ACT-FOREST-F1",
+          "slot": "monitoring"
+        },
+        {
+          "type": "derived_from",
+          "from": "evt:ACT-FOREST-F1",
+          "to": "ev:EVD-FOREST-F1-H",
+          "slot": "evidence:EVD-FOREST-F1-H"
+        },
+        {
+          "type": "derived_from",
+          "from": "evt:ACT-FOREST-F1",
+          "to": "ev:EVD-FOREST-F1-I",
+          "slot": "evidence:EVD-FOREST-F1-I"
+        },
+        {
+          "type": "derived_from",
+          "from": "evt:ACT-FOREST-F1",
+          "to": "ev:EVD-FOREST-F1-S",
+          "slot": "evidence:EVD-FOREST-F1-S"
+        },
+        {
+          "type": "depends_on",
+          "from": "gate:ACT-FOREST-F1",
+          "to": "cond:ACT-FOREST-F1:area_positive",
+          "slot": "condition:area_positive"
+        },
+        {
+          "type": "depends_on",
+          "from": "gate:ACT-FOREST-F1",
+          "to": "early:ACT-FOREST-F1",
+          "slot": "early"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-FOREST-F1:area_ha",
+          "to": "act:ACT-FOREST-F1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-FOREST-F1:area_ha",
+          "to": "ev:EVD-FOREST-F1-S",
+          "slot": "evidence:EVD-FOREST-F1-S"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-FOREST-F1:harvest_tdm",
+          "to": "act:ACT-FOREST-F1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-FOREST-F1:harvest_tdm",
+          "to": "ev:EVD-FOREST-F1-H",
+          "slot": "evidence:EVD-FOREST-F1-H"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-FOREST-F1:increment_tdm_per_ha",
+          "to": "act:ACT-FOREST-F1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-FOREST-F1:increment_tdm_per_ha",
+          "to": "ev:EVD-FOREST-F1-I",
+          "slot": "evidence:EVD-FOREST-F1-I"
+        },
+        {
+          "type": "derived_from",
+          "from": "mon:ACT-FOREST-F1",
+          "to": "act:ACT-FOREST-F1",
+          "slot": "record"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-FOREST@1:c_to_co2",
+          "to": "mth:NFTM-RES-FOREST@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-FOREST@1:carbon_fraction",
+          "to": "mth:NFTM-RES-FOREST@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-FOREST@1:leakage_rate",
+          "to": "mth:NFTM-RES-FOREST@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-FOREST@1:root_shoot",
+          "to": "mth:NFTM-RES-FOREST@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-FOREST@1:u_rel",
+          "to": "mth:NFTM-RES-FOREST@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "act:ACT-FOREST-F1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "calc:ACT-FOREST-F1:baseline_emissions",
+          "slot": "formula:baseline_emissions"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "calc:ACT-FOREST-F1:gross_reductions",
+          "slot": "formula:gross_reductions"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "calc:ACT-FOREST-F1:growth_tdm",
+          "slot": "formula:growth_tdm"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "calc:ACT-FOREST-F1:leakage",
+          "slot": "formula:leakage"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "calc:ACT-FOREST-F1:net_biomass_tdm",
+          "slot": "formula:net_biomass_tdm"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "calc:ACT-FOREST-F1:project_emissions",
+          "slot": "formula:project_emissions"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "calc:ACT-FOREST-F1:removals",
+          "slot": "formula:removals"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-FOREST-F1",
+          "to": "cond:ACT-FOREST-F1:area_positive",
+          "slot": "condition:area_positive"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-FOREST-F1",
+          "to": "early:ACT-FOREST-F1",
+          "slot": "early"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "ev:EVD-FOREST-F1-H",
+          "slot": "evidence:EVD-FOREST-F1-H"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "ev:EVD-FOREST-F1-I",
+          "slot": "evidence:EVD-FOREST-F1-I"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-FOREST-F1",
+          "to": "ev:EVD-FOREST-F1-S",
+          "slot": "evidence:EVD-FOREST-F1-S"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-FOREST-F1",
+          "to": "gate:ACT-FOREST-F1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-FOREST-F1",
+          "to": "in:ACT-FOREST-F1:area_ha",
+          "slot": "input:area_ha"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-FOREST-F1",
+          "to": "in:ACT-FOREST-F1:harvest_tdm",
+          "slot": "input:harvest_tdm"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-FOREST-F1",
+          "to": "in:ACT-FOREST-F1:increment_tdm_per_ha",
+          "slot": "input:increment_tdm_per_ha"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-FOREST-F1",
+          "to": "mon:ACT-FOREST-F1",
+          "slot": "monitoring"
+        },
+        {
+          "type": "references",
+          "from": "res:ACT-FOREST-F1",
+          "to": "mth:NFTM-RES-FOREST@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-FOREST-F1",
+          "to": "par:NFTM-RES-FOREST@1:u_rel",
+          "slot": "param:u_rel"
+        },
+        {
+          "type": "verified_by",
+          "from": "res:ACT-FOREST-F1",
+          "to": "ver:VER-000001",
+          "slot": "result"
+        }
+      ],
+      "note": "Lineage of this record in the evidence DAG (node ids are local to this view: VER-/CRD- stand for this record's verification and credit)."
+    },
+    "history": {
+      "entries": [
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 1,
+          "credit_id": "CRL-000001",
+          "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "transition": "SUBMIT",
+          "from": null,
+          "to": "EVIDENCE_SUBMITTED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [],
+          "evidence": {
+            "evidence_root": "bfa58e3521f496be00cce2954e96bda25e0f9c89b019fb0a0ac31e56f75868fb",
+            "documents": 3
+          },
+          "reason": null,
+          "journal_seq": 92,
+          "entry_hash": "032558313f0bb8e1154d19ef1e53b919147a66205c9d96aa875818bbca5d8b5a"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 2,
+          "credit_id": "CRL-000001",
+          "prev_hash": "032558313f0bb8e1154d19ef1e53b919147a66205c9d96aa875818bbca5d8b5a",
+          "transition": "QUANTIFY",
+          "from": "EVIDENCE_SUBMITTED",
+          "to": "QUANTIFIED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "METHODOLOGY_EXECUTABLE",
+              "ok": true
+            },
+            {
+              "id": "QUANTIFICATION_COMPUTED",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "result_hash": "93d7837cbfe4e7dd448800c683d78f807359011299582016452c790e6ad599da",
+            "status": "COMPUTED",
+            "pack_hash": "640c173051da87f0fd395f886f22d6339307207e389cc577d16a0581e3027af3"
+          },
+          "reason": null,
+          "journal_seq": 93,
+          "entry_hash": "802e2da78d88c7c3bf4c0d9c6f3d56383063fd71664559ae9d4e2e4eab5842e6"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 3,
+          "credit_id": "CRL-000001",
+          "prev_hash": "802e2da78d88c7c3bf4c0d9c6f3d56383063fd71664559ae9d4e2e4eab5842e6",
+          "transition": "REQUEST_VERIFICATION",
+          "from": "QUANTIFIED",
+          "to": "VERIFICATION_PENDING",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "QUANTIFICATION_CURRENT",
+              "ok": true
+            }
+          ],
+          "evidence": {},
+          "reason": null,
+          "journal_seq": 94,
+          "entry_hash": "de3d15a9f15e384c0b4d2bd54604a0ab2e2c2094065adf2b400f5a1f5e9faa73"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 4,
+          "credit_id": "CRL-000001",
+          "prev_hash": "de3d15a9f15e384c0b4d2bd54604a0ab2e2c2094065adf2b400f5a1f5e9faa73",
+          "transition": "VERIFY",
+          "from": "VERIFICATION_PENDING",
+          "to": "VERIFIED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-risk",
+            "tenant_id": "T-OPS",
+            "roles": [
+              "RISK_OFFICER"
+            ]
+          },
+          "approvers": [
+            "u-risk"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "QUANTIFICATION_CURRENT",
+              "ok": true
+            },
+            {
+              "id": "ATTESTED_RESULT_MATCHES",
+              "ok": true
+            },
+            {
+              "id": "VERIFIER_INDEPENDENT",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "statement_sha256": "ee1f51f03b71eb1a45208f524dcee2a623efa6ae798e8594a65482d427c9e8c8",
+            "attested_result_hash": "93d7837cbfe4e7dd448800c683d78f807359011299582016452c790e6ad599da"
+          },
+          "reason": "Synthetic sandbox decision recorded for a buyer decision scenario.",
+          "journal_seq": 95,
+          "entry_hash": "af4d91df1e049f21f51df4f1cd1d0cd13f59858aacac57db1f63a01ce7320585"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 5,
+          "credit_id": "CRL-000001",
+          "prev_hash": "af4d91df1e049f21f51df4f1cd1d0cd13f59858aacac57db1f63a01ce7320585",
+          "transition": "REQUEST_ISSUANCE",
+          "from": "VERIFIED",
+          "to": "ISSUANCE_PENDING",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "VERIFICATION_CURRENT",
+              "ok": true
+            },
+            {
+              "id": "NO_DOUBLE_ISSUANCE",
+              "ok": true
+            },
+            {
+              "id": "NO_DOUBLE_COUNTING",
+              "ok": true
+            },
+            {
+              "id": "REGISTRY_CONFIGURED",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+            "requested_quantity": "60"
+          },
+          "reason": null,
+          "journal_seq": 96,
+          "entry_hash": "5f9159163afb4ac4c45cd16893f9a8fee70c0b1e6925e8e7694bd5a37466fb38"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 6,
+          "credit_id": "CRL-000001",
+          "prev_hash": "5f9159163afb4ac4c45cd16893f9a8fee70c0b1e6925e8e7694bd5a37466fb38",
+          "transition": "CONFIRM_ISSUANCE",
+          "from": "ISSUANCE_PENDING",
+          "to": "ISSUED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "internal:naft-relay",
+            "tenant_id": "INTERNAL",
+            "roles": [
+              "INTERNAL_EVENT_SOURCE"
+            ]
+          },
+          "approvers": [
+            "internal:naft-relay"
+          ],
+          "conditions": [
+            {
+              "id": "REGISTRY_MATCHES_REQUEST",
+              "ok": true
+            },
+            {
+              "id": "REGISTRY_REFERENCE_UNIQUE",
+              "ok": true
+            },
+            {
+              "id": "QUANTITY_AS_REQUESTED",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "registry_reference": "MCR-REF-CRR-000001",
+            "issued_quantity": "60",
+            "to_tenant": null,
+            "registry_reason": null,
+            "source": "REGISTRY_EVENT:MCR-EVT-CRR-000001"
+          },
+          "reason": null,
+          "journal_seq": 97,
+          "entry_hash": "9b2327ddf40e0eff8ef2434f0c19089237b837abbd33a2de162ebb17f820603c"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 7,
+          "credit_id": "CRL-000001",
+          "prev_hash": "9b2327ddf40e0eff8ef2434f0c19089237b837abbd33a2de162ebb17f820603c",
+          "transition": "LIST",
+          "from": "ISSUED",
+          "to": "LISTED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "ASSET_LINKABLE",
+              "ok": true
+            },
+            {
+              "id": "REGISTRY_RECONCILED",
+              "ok": true
+            },
+            {
+              "id": "NO_OPEN_FINDING",
+              "ok": true
+            },
+            {
+              "id": "NO_PENDING_REGISTRY_REQUEST",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "asset_id": "AST-000004"
+          },
+          "reason": null,
+          "journal_seq": 99,
+          "entry_hash": "f67a6e83d9bf9ada48a58bdba92207937ea8af76818886640345702dc85acae3"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 8,
+          "credit_id": "CRL-000001",
+          "prev_hash": "f67a6e83d9bf9ada48a58bdba92207937ea8af76818886640345702dc85acae3",
+          "transition": "AMEND_EVIDENCE",
+          "from": "LISTED",
+          "to": "LISTED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [],
+          "evidence": {
+            "evidence_id": "EVD-FOREST-F1-S",
+            "sha256": "789bb7aa8488b6a6ff6bf1e63a17475e369426e5c391fc0754b9f06995043e6b",
+            "previous_sha256": "c230c507f03602499f256ff20b7340d7448b9bfad65d80c8eabca2bd184f5547"
+          },
+          "reason": "Synthetic sandbox decision recorded for a buyer decision scenario.",
+          "journal_seq": 101,
+          "entry_hash": "d268f01f447d89e122e4b305a69efac04a30897714d05a44dd5cd5dc2cad81a1"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 9,
+          "credit_id": "CRL-000001",
+          "prev_hash": "d268f01f447d89e122e4b305a69efac04a30897714d05a44dd5cd5dc2cad81a1",
+          "transition": "SYSTEM_DISPUTE",
+          "from": "LISTED",
+          "to": "DISPUTED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [],
+          "evidence": {
+            "dispute_code": "EVIDENCE_CHANGED_AFTER_VERIFICATION"
+          },
+          "reason": "Evidence EVD-FOREST-F1-S changed after verification.",
+          "journal_seq": 101,
+          "entry_hash": "a87de06cda73598176761b791cdd1fc7b3d2355cfaf63ef35dd70f86f9ab3fbd"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 10,
+          "credit_id": "CRL-000001",
+          "prev_hash": "a87de06cda73598176761b791cdd1fc7b3d2355cfaf63ef35dd70f86f9ab3fbd",
+          "transition": "REFRESH_VERIFICATION",
+          "from": "DISPUTED",
+          "to": "DISPUTED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-risk",
+            "tenant_id": "T-OPS",
+            "roles": [
+              "RISK_OFFICER"
+            ]
+          },
+          "approvers": [
+            "u-risk"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "QUANTIFICATION_COMPUTED",
+              "ok": true
+            },
+            {
+              "id": "ATTESTED_RESULT_MATCHES",
+              "ok": true
+            },
+            {
+              "id": "VERIFIER_INDEPENDENT",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "statement_sha256": "ee1f51f03b71eb1a45208f524dcee2a623efa6ae798e8594a65482d427c9e8c8",
+            "attested_result_hash": "2f6c077a447f017e12ce4b794f46144f57e1f9cbf052fb9fcff2eddf86dc2beb"
+          },
+          "reason": "Synthetic sandbox decision recorded for a buyer decision scenario.",
+          "journal_seq": 102,
+          "entry_hash": "6fa64dda492206dbaf35b070160d1e08b48af58766dad909216da7ce9eb3bb7a"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 11,
+          "credit_id": "CRL-000001",
+          "prev_hash": "6fa64dda492206dbaf35b070160d1e08b48af58766dad909216da7ce9eb3bb7a",
+          "transition": "AMEND_EVIDENCE",
+          "from": "DISPUTED",
+          "to": "DISPUTED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [],
+          "evidence": {
+            "evidence_id": "EVD-FOREST-F1-S",
+            "sha256": "b23ca75735afd5827daf2147c4bc8c50cbfd0177043a39ead22b84a811705021",
+            "previous_sha256": "789bb7aa8488b6a6ff6bf1e63a17475e369426e5c391fc0754b9f06995043e6b"
+          },
+          "reason": "Synthetic sandbox decision recorded for a buyer decision scenario.",
+          "journal_seq": 104,
+          "entry_hash": "e458f2259e070cc82686e7bb4f3724693da007c21912e64f16ae727b82fec36b"
+        }
+      ],
+      "head": "e458f2259e070cc82686e7bb4f3724693da007c21912e64f16ae727b82fec36b"
+    },
+    "reconciliation": {
+      "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+      "reconciled": true,
+      "reconciled_by": "CRC-000001",
+      "reconciled_at": "2026-11-30T00:00:00.000Z",
+      "runs": [
+        {
+          "reconciliation_id": "CRC-000001",
+          "source": "MOCK_API",
+          "statement_hash": "c45581904e547995b322878afbf8e9c55293c294fef12373145d5a5b76136763",
+          "as_of": "2026-11-30T00:00:00.000Z",
+          "run_at": "2026-11-30T00:00:00.000Z",
+          "matched": 1,
+          "findings_for_credit": []
+        }
+      ],
+      "findings": []
+    },
+    "trades": {
+      "asset_id": "AST-000004",
+      "quantity_decimals": 0,
+      "price_kind": "MARKET_TRADE_SANDBOX",
+      "settlement": "MOCK_SETTLEMENT_UNITS",
+      "items": [
+        {
+          "trade_id": "TRD-000001",
+          "quantity": "5",
+          "price": "11.4",
+          "currency": "SIM-USDC",
+          "executed_at": "2026-11-30T00:00:00.000Z",
+          "own": false
+        }
+      ]
+    }
+  },
+  "boundary": "A PASS shows that the package bytes were signed by a key you trust, that the evidence documents hash to the recorded root, that an independent recomputation of the declared methodology on the declared inputs gives the recorded result, and that the record history, lineage and registry reconciliation are internally consistent. It does not show that any observation is true, that the methodology is scientifically valid, that anyone holds a right on a registry, or that the credit is certified. The documents and assets are synthetic.",
+  "signature": {
+    "schema": "nftm-credit-package-signature/2",
+    "package_id": "CVP-85F69A196295438ED4CF",
+    "manifest_hash": "bec175c761dd33bdd7b09def10a89f86251fc06a6904151add161f42f2657884",
+    "key_id": "ed25519-c359c81495da54ec53029452",
+    "signed_at_ms": 1795996800000,
+    "alg": "Ed25519",
+    "public_key": "V1WGdqiLQLQabpVMrxa_COeIMoYAPT7O1wGZSIY7Nqs",
+    "signature": "IwkEy1enoEy4f-JCGMCBsvwIZj_y4m_5wtjqwa-9wYA0fJvU_r-gNMSP04mvTm3cs5rDZzD4YWVNEz73Xd_DDg"
+  }
+}

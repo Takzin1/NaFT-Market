@@ -1,0 +1,17 @@
+{
+  "schema": "nftm-buyer-trust/1",
+  "package_keys": [],
+  "anchors": [
+    {
+      "schema": "nftm-trust-anchor/1",
+      "domain": "MARKET_PACKAGE",
+      "anchor_key_id": "ed25519-eb88e192425c325fa96874ab",
+      "public_key": "pVLCgIclbSyjvKSB83i6C4kSNAjOmRxYF7tTZEQu3LI",
+      "obtained_via": {
+        "channel": "OPERATOR_PINNED_FILE",
+        "reference": null
+      },
+      "pinned_at_ms": 1795996800000
+    }
+  ]
+}

@@ -1,0 +1,1455 @@
+{
+  "schema": "nftm-credit-verification-package/2",
+  "manifest": {
+    "schema": "nftm-credit-verification-package/2",
+    "credit_id": "CRL-000002",
+    "created_at": "2026-11-30T00:02:00.000Z",
+    "as_of_journal_seq": 109,
+    "generator": "naft-market",
+    "sections": [
+      {
+        "name": "credit",
+        "sha256": "0dae7935e5a7a4b0e855c46720429a5803f3969b405b560375ffc1e40e1f27b3",
+        "bytes": 2110
+      },
+      {
+        "name": "methodology",
+        "sha256": "17ccfd7473774c951b2f3a2c0ed20d8d192c7b0e50c0ed1259016c93b6263eff",
+        "bytes": 2807
+      },
+      {
+        "name": "activity",
+        "sha256": "36b873e731aae84e198931d27c315fdbb7862edabc505baa0ff75af59cf8445e",
+        "bytes": 260
+      },
+      {
+        "name": "evidence",
+        "sha256": "5975ed4da8db55e36f1a7f0c9967496f147a2c3fd0888ec738e3eb371795640a",
+        "bytes": 1740
+      },
+      {
+        "name": "quantification",
+        "sha256": "fdc35809398f1bf4e36ab303d366928bacf9090a2df16c4a0d2d862b00e1ba9c",
+        "bytes": 3368
+      },
+      {
+        "name": "uncertainty",
+        "sha256": "07f4fa434d5cc316deecb9cf78903fce407f2a392c78ae1fb62070a4528c7ba7",
+        "bytes": 257
+      },
+      {
+        "name": "lineage",
+        "sha256": "8936bb7bd2e7008cca9a95654c34d09a266eb248a94b7296efb7e85933283076",
+        "bytes": 9512
+      },
+      {
+        "name": "history",
+        "sha256": "1d05e7738fa163850f70a6f384eae8cc2f6a7890d05a8c4fec4a041d0ab33945",
+        "bytes": 6675
+      },
+      {
+        "name": "reconciliation",
+        "sha256": "18fbe8bfb0ff406cc34a382a0fe4fc51aae3d42eb5ea9148051650acf3698f8c",
+        "bytes": 650
+      },
+      {
+        "name": "trades",
+        "sha256": "e723c9fe6bdaa07d23569c37ba1b29db5c65ad5175c4c9467e01537ab637f3ea",
+        "bytes": 131
+      }
+    ],
+    "package_id": "CVP-FAD13022BF69E2FFDF14"
+  },
+  "sections": {
+    "credit": {
+      "credit_id": "CRL-000002",
+      "state": "DISPUTED",
+      "revision": 9,
+      "activity_id": "ACT-RENEW-R1",
+      "methodology": {
+        "methodology_id": "NFTM-RES-RENEWABLE",
+        "methodology_version": "1"
+      },
+      "evidence_root": "c9844a08c9ddb6ef2552014fe9082a0ed94fcec5debc9c99eb2d57989c67dbda",
+      "registrant_tenant": "T-FARM",
+      "holder_tenant": "T-FARM",
+      "registry": {
+        "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+        "registry_reference": "MCR-REF-CRR-000002",
+        "issued_quantity": "120",
+        "requested_quantity": "120",
+        "confirmed_by": "REGISTRY_EVENT:MCR-EVT-CRR-000002",
+        "document_sha256": null,
+        "confirmed_at": "2026-11-30T00:01:00.000Z",
+        "reconciled": true,
+        "reconciled_by": "CRC-000002",
+        "reconciled_at": "2026-11-30T00:01:00.000Z"
+      },
+      "pending_registry_request": null,
+      "verification": {
+        "statement_sha256": "ee1f51f03b71eb1a45208f524dcee2a623efa6ae798e8594a65482d427c9e8c8",
+        "attested_result_hash": "03c8bc23ef215aa827f3b402b82269622eacd3646c1dacb272c3494fe0b73241",
+        "verified_by": "u-risk",
+        "verifier_tenant": "T-OPS",
+        "at": "2026-11-30T00:01:00.000Z"
+      },
+      "quantification": {
+        "result_hash": "03c8bc23ef215aa827f3b402b82269622eacd3646c1dacb272c3494fe0b73241",
+        "status": "COMPUTED",
+        "pack_hash": "5efb3ef89af773d01375a59a45e1822d4201e307d44c77e6061a3a0b34b09d91",
+        "quantity_exact": "1919/10",
+        "quantity": "191.900",
+        "unit": "tCO2e",
+        "kind": "RESEARCH_ESTIMATE",
+        "range": {
+          "low": "191.900",
+          "high": "212.100",
+          "basis": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "evidence_root": "930186dc2b5f2cc480d38fdacdf3149ce358173ea4373d3783541aeb54ff15f6",
+        "by": "u-seller-farm",
+        "at": "2026-11-30T00:01:00.000Z"
+      },
+      "asset_link": {
+        "asset_id": "AST-000001",
+        "linked_at": "2026-11-30T00:01:00.000Z",
+        "active": true
+      },
+      "dispute": {
+        "code": "EVIDENCE_CHANGED_AFTER_VERIFICATION",
+        "note": "Evidence EVD-RENEW-R1-M changed after verification.",
+        "by": "u-seller-farm",
+        "at": "2026-11-30T00:02:00.000Z",
+        "system": true
+      },
+      "review_flags": [],
+      "legal_rights_basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS",
+      "boundary": "Internal research record of a synthetic credit. A state here is not a registry entry, a certification or a legal right; holding market units or a sandbox token never moves the holder, only a registry confirmation does. INVALIDATED invalidates this internal record only."
+    },
+    "methodology": {
+      "pack": {
+        "schema": "nftm-methodology-pack/1",
+        "methodology_id": "NFTM-RES-RENEWABLE",
+        "methodology_version": "1",
+        "title": "Research protocol: grid-connected renewable electricity, synthetic parameters",
+        "category": "RENEWABLE_ENERGY",
+        "provenance": "RESEARCH_ASSUMPTION",
+        "status": "EXECUTABLE",
+        "source_reference": {
+          "kind": "RESEARCH_PROTOCOL",
+          "title": "NFTM renewable electricity protocol",
+          "url": "urn:nftm:research-protocol:nftm-renewable-electricity-protocol",
+          "document_sha256": null,
+          "checked_on": null,
+          "note": "Research protocol of this repository. Its parameters are labelled assumptions; it is not a published methodology."
+        },
+        "supersedes": null,
+        "version_note": "First research version.",
+        "applicable_conditions": [
+          {
+            "id": "grid_listed",
+            "input": "grid_region",
+            "op": "in",
+            "values": [
+              "SYNTHETIC_GRID_A",
+              "SYNTHETIC_GRID_B"
+            ],
+            "description": "The plant feeds a listed synthetic grid."
+          }
+        ],
+        "monitoring_period": {
+          "min_days": 28,
+          "max_days": 366
+        },
+        "inputs": {
+          "net_generation_mwh": {
+            "kind": "decimal",
+            "unit": "MWh",
+            "required": true,
+            "evidence": [
+              "meter_reading"
+            ],
+            "min": "0"
+          },
+          "auxiliary_mwh": {
+            "kind": "decimal",
+            "unit": "MWh",
+            "required": true,
+            "evidence": [
+              "meter_reading"
+            ],
+            "min": "0"
+          },
+          "grid_region": {
+            "kind": "enum",
+            "unit": "code",
+            "required": true,
+            "evidence": [
+              "grid_contract"
+            ],
+            "values": [
+              "SYNTHETIC_GRID_A",
+              "SYNTHETIC_GRID_B",
+              "OTHER"
+            ]
+          }
+        },
+        "evidence_requirements": [
+          {
+            "type": "meter_reading",
+            "required": true,
+            "description": "Revenue meter readings for the period."
+          },
+          {
+            "type": "grid_contract",
+            "required": true,
+            "description": "Grid connection record."
+          }
+        ],
+        "parameters": {
+          "grid_ef": {
+            "value": "0.5",
+            "unit": "tCO2e/MWh",
+            "role": "EMISSION_FACTOR",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          },
+          "u_rel": {
+            "value": "0.05",
+            "unit": "1",
+            "role": "UNCERTAINTY",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          }
+        },
+        "formulas": {
+          "baseline_emissions": {
+            "op": "mul",
+            "args": [
+              {
+                "input": "net_generation_mwh"
+              },
+              {
+                "param": "grid_ef"
+              }
+            ]
+          },
+          "project_emissions": {
+            "op": "mul",
+            "args": [
+              {
+                "input": "auxiliary_mwh"
+              },
+              {
+                "param": "grid_ef"
+              }
+            ]
+          },
+          "leakage": {
+            "const": "0"
+          },
+          "gross_reductions": {
+            "op": "max0",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "sub",
+                    "args": [
+                      {
+                        "ref": "baseline_emissions"
+                      },
+                      {
+                        "ref": "project_emissions"
+                      }
+                    ]
+                  },
+                  {
+                    "ref": "leakage"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "uncertainty": {
+          "relative_half_width_param": "u_rel",
+          "treatment": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "output": {
+          "unit": "tCO2e",
+          "decimals": 3,
+          "rounding": "FLOOR"
+        }
+      },
+      "pack_hash": "5efb3ef89af773d01375a59a45e1822d4201e307d44c77e6061a3a0b34b09d91",
+      "known_versions": [
+        {
+          "methodology_version": "1",
+          "pack_hash": "5efb3ef89af773d01375a59a45e1822d4201e307d44c77e6061a3a0b34b09d91",
+          "status": "EXECUTABLE",
+          "supersedes": null
+        }
+      ]
+    },
+    "activity": {
+      "activity_id": "ACT-RENEW-R1",
+      "methodology": {
+        "methodology_id": "NFTM-RES-RENEWABLE",
+        "methodology_version": "1"
+      },
+      "inputs": {
+        "net_generation_mwh": "410.5",
+        "auxiliary_mwh": "6.5",
+        "grid_region": "SYNTHETIC_GRID_A"
+      },
+      "monitoring": {
+        "start": "2026-07-01",
+        "end": "2026-09-30"
+      }
+    },
+    "evidence": {
+      "documents": [
+        {
+          "schema": "nftm-synthetic-evidence/1",
+          "evidence_id": "EVD-RENEW-R1-G",
+          "type": "grid_contract",
+          "activity_id": "ACT-RENEW-R1",
+          "synthetic": true,
+          "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+          "content": {
+            "grid": "SYNTHETIC_GRID_A"
+          }
+        },
+        {
+          "schema": "nftm-synthetic-evidence/1",
+          "evidence_id": "EVD-RENEW-R1-M",
+          "type": "meter_reading",
+          "activity_id": "ACT-RENEW-R1",
+          "synthetic": true,
+          "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+          "content": {
+            "net_mwh": "410.5",
+            "auxiliary_mwh": "6.5",
+            "correction_note": "synthetic correction after verification"
+          }
+        }
+      ],
+      "leaves": [
+        {
+          "evidence_id": "EVD-RENEW-R1-G",
+          "type": "grid_contract",
+          "sha256": "2ddd0ed7a366cde3eb4e08331ebd1bb569d4e2acc4d93216d8f441bc611912c7"
+        },
+        {
+          "evidence_id": "EVD-RENEW-R1-M",
+          "type": "meter_reading",
+          "sha256": "c6e61204b10daf089e96eebab30c5b183476d3fb65ae3040be2765078bcfafbf"
+        }
+      ],
+      "evidence_root": "c9844a08c9ddb6ef2552014fe9082a0ed94fcec5debc9c99eb2d57989c67dbda",
+      "tree": "RFC6962_SHA256_LEAVES_SORTED_BY_EVIDENCE_ID",
+      "proofs": [
+        {
+          "evidence_id": "EVD-RENEW-R1-G",
+          "index": 0,
+          "size": 2,
+          "path": [
+            "25848f0a446f2e92112f60ce6d20f2dec51196434e029b025e4c0eefb1ac545c"
+          ]
+        },
+        {
+          "evidence_id": "EVD-RENEW-R1-M",
+          "index": 1,
+          "size": 2,
+          "path": [
+            "35654ebcdbbd5eff1f53ad1af5fb7814be36e67306cd31f20546584e92876394"
+          ]
+        }
+      ],
+      "versions": [
+        {
+          "evidence_id": "EVD-RENEW-R1-G",
+          "versions": [
+            {
+              "sha256": "2ddd0ed7a366cde3eb4e08331ebd1bb569d4e2acc4d93216d8f441bc611912c7",
+              "at": "2026-11-30T00:01:00.000Z"
+            }
+          ]
+        },
+        {
+          "evidence_id": "EVD-RENEW-R1-M",
+          "versions": [
+            {
+              "sha256": "d4dcc1dadd3ca66a4e305be7457c74141ed474d9f39efbca26478e84b5db8be2",
+              "at": "2026-11-30T00:01:00.000Z"
+            },
+            {
+              "sha256": "c6e61204b10daf089e96eebab30c5b183476d3fb65ae3040be2765078bcfafbf",
+              "at": "2026-11-30T00:02:00.000Z"
+            }
+          ]
+        }
+      ]
+    },
+    "quantification": {
+      "result": {
+        "schema": "nftm-quantification-result/1",
+        "calculation_version": "nftm-quantification/1",
+        "kind": "RESEARCH_ESTIMATE",
+        "boundary": "Research estimate computed from declared inputs under a declared methodology version. Not a credit, not a certification, not a registry entry and never a market quantity.",
+        "activity_id": "ACT-RENEW-R1",
+        "methodology": {
+          "methodology_id": "NFTM-RES-RENEWABLE",
+          "methodology_version": "1",
+          "pack_hash": "5efb3ef89af773d01375a59a45e1822d4201e307d44c77e6061a3a0b34b09d91",
+          "provenance": "RESEARCH_ASSUMPTION"
+        },
+        "inputs_hash": "27ca660c95bc730ad1395036a285cb3db9bc6249a176ce4de2b762c967940c89",
+        "monitoring": {
+          "start": "2026-07-01",
+          "end": "2026-09-30",
+          "days": 92
+        },
+        "evidence_root": "c9844a08c9ddb6ef2552014fe9082a0ed94fcec5debc9c99eb2d57989c67dbda",
+        "evidence_count": 2,
+        "status": "COMPUTED",
+        "reasons": [],
+        "conditions": [
+          {
+            "id": "grid_listed",
+            "input": "grid_region",
+            "op": "in",
+            "result": "PASS"
+          }
+        ],
+        "components": {
+          "baseline_emissions": {
+            "exact": "821/4",
+            "display": "205.250"
+          },
+          "project_emissions": {
+            "exact": "13/4",
+            "display": "3.250"
+          },
+          "leakage": {
+            "exact": "0",
+            "display": "0.000"
+          },
+          "gross_reductions": {
+            "exact": "202",
+            "display": "202.000"
+          },
+          "uncertainty_deduction": {
+            "exact": "101/10",
+            "display": "10.100",
+            "relative_half_width": "0.05"
+          }
+        },
+        "range": {
+          "low": "191.900",
+          "high": "212.100",
+          "basis": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "quantity": {
+          "value": "191.900",
+          "exact": "1919/10",
+          "unit": "tCO2e",
+          "decimals": 3,
+          "rounding": "FLOOR",
+          "kind": "RESEARCH_ESTIMATE"
+        },
+        "trace": [
+          {
+            "formula": "baseline_emissions",
+            "expression_hash": "8ee5857f44418d8101d385be0060ab9e8501636e66be165f03a51f93e9aa6aea",
+            "value": "821/4",
+            "reads": {
+              "inputs": [
+                "net_generation_mwh"
+              ],
+              "params": [
+                "grid_ef"
+              ],
+              "refs": []
+            }
+          },
+          {
+            "formula": "leakage",
+            "expression_hash": "be5f6145922387b557657f9124223412c855ed82c0aa70bcd9ad3910c5d5faee",
+            "value": "0",
+            "reads": {
+              "inputs": [],
+              "params": [],
+              "refs": []
+            }
+          },
+          {
+            "formula": "project_emissions",
+            "expression_hash": "50f0a691e4da92ba81c02c35cdc2f2b080ad0a31539c9b640397369eab75f2b5",
+            "value": "13/4",
+            "reads": {
+              "inputs": [
+                "auxiliary_mwh"
+              ],
+              "params": [
+                "grid_ef"
+              ],
+              "refs": []
+            }
+          },
+          {
+            "formula": "gross_reductions",
+            "expression_hash": "43f1607e004fd354689b7702575ce54c490e7bdf3a5f210193a64f0f846d4022",
+            "value": "202",
+            "reads": {
+              "inputs": [],
+              "params": [],
+              "refs": [
+                "baseline_emissions",
+                "leakage",
+                "project_emissions"
+              ]
+            }
+          }
+        ],
+        "dependencies": {
+          "inputs": {
+            "auxiliary_mwh": {
+              "evidence": [
+                "EVD-RENEW-R1-M"
+              ]
+            },
+            "grid_region": {
+              "evidence": [
+                "EVD-RENEW-R1-G"
+              ]
+            },
+            "net_generation_mwh": {
+              "evidence": [
+                "EVD-RENEW-R1-M"
+              ]
+            }
+          },
+          "parameters": [
+            "grid_ef",
+            "u_rel"
+          ],
+          "formulas": {
+            "baseline_emissions": {
+              "inputs": [
+                "net_generation_mwh"
+              ],
+              "params": [
+                "grid_ef"
+              ],
+              "refs": []
+            },
+            "gross_reductions": {
+              "inputs": [],
+              "params": [],
+              "refs": [
+                "baseline_emissions",
+                "leakage",
+                "project_emissions"
+              ]
+            },
+            "leakage": {
+              "inputs": [],
+              "params": [],
+              "refs": []
+            },
+            "project_emissions": {
+              "inputs": [
+                "auxiliary_mwh"
+              ],
+              "params": [
+                "grid_ef"
+              ],
+              "refs": []
+            }
+          }
+        },
+        "result_hash": "7416c42038e614a39287e0136b2bfff5bf27730551b303e8edb396719c98d054"
+      },
+      "recorded": {
+        "result_hash": "03c8bc23ef215aa827f3b402b82269622eacd3646c1dacb272c3494fe0b73241",
+        "status": "COMPUTED",
+        "pack_hash": "5efb3ef89af773d01375a59a45e1822d4201e307d44c77e6061a3a0b34b09d91",
+        "quantity_exact": "1919/10",
+        "quantity": "191.900",
+        "unit": "tCO2e",
+        "kind": "RESEARCH_ESTIMATE",
+        "range": {
+          "low": "191.900",
+          "high": "212.100",
+          "basis": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "evidence_root": "930186dc2b5f2cc480d38fdacdf3149ce358173ea4373d3783541aeb54ff15f6",
+        "by": "u-seller-farm",
+        "at": "2026-11-30T00:01:00.000Z"
+      },
+      "recorded_matches_current": false
+    },
+    "uncertainty": {
+      "range": {
+        "low": "191.900",
+        "high": "212.100",
+        "basis": "CONSERVATIVE_LOWER_BOUND"
+      },
+      "relative_half_width": "0.05",
+      "deduction": {
+        "exact": "101/10",
+        "display": "10.100",
+        "relative_half_width": "0.05"
+      },
+      "treatment": "CONSERVATIVE_LOWER_BOUND",
+      "quantity_is_lower_bound": true
+    },
+    "lineage": {
+      "schema": "nftm-carbon-dag/1",
+      "root": "crd:CRD-000002",
+      "nodes": [
+        {
+          "id": "act:ACT-RENEW-R1",
+          "type": "ACTIVITY_RECORD",
+          "key": "9bf76bffb49e9caa53b553d4dcb6dcf94dd6a46add018d7812b659670cd9f8b1",
+          "value_hash": "b6e4b9a2225a7c85db8bbe3f12d8daafba1375c4a26a47a84d9e90d65c10b420"
+        },
+        {
+          "id": "calc:ACT-RENEW-R1:baseline_emissions",
+          "type": "CALCULATION",
+          "key": "058da30db8b07f7076b1893f8309211910657f1e155640926c845d269799d934",
+          "value_hash": "calc|r821/4"
+        },
+        {
+          "id": "calc:ACT-RENEW-R1:gross_reductions",
+          "type": "CALCULATION",
+          "key": "11b739b03df8bf949546a6c2252e8ff4aa5746db770dc2905e846e064b58219b",
+          "value_hash": "calc|r202"
+        },
+        {
+          "id": "calc:ACT-RENEW-R1:leakage",
+          "type": "CALCULATION",
+          "key": "ce4c1f623ebb272f6e0ce8b76b7d0189ff01d7df4401659dbb7ad8832285bb2d",
+          "value_hash": "calc|r0"
+        },
+        {
+          "id": "calc:ACT-RENEW-R1:project_emissions",
+          "type": "CALCULATION",
+          "key": "df60334c020c7b726c4dcdac0bd94c3e852a3c4514f46a6c03d43f0e44ebde44",
+          "value_hash": "calc|r13/4"
+        },
+        {
+          "id": "cond:ACT-RENEW-R1:grid_listed",
+          "type": "CONDITION",
+          "key": "4e1d2507c3bc0f59ac6c7fb23fb08036ea08b1a29e37b319446ac7d357d77cb4",
+          "value_hash": "cond|PASS"
+        },
+        {
+          "id": "crd:CRD-000002",
+          "type": "CREDIT",
+          "key": "4701a6a98732360d5b4f0cff5570062f1d77269e8f5439892eae2d4ab8f48e0f",
+          "value_hash": "89a86949e0a8759018cdea321c7e2bb59fbd85425aa06b7c8e33bc7475a49f18"
+        },
+        {
+          "id": "early:ACT-RENEW-R1",
+          "type": "CHECK",
+          "key": "91ad82630aadd0563f7e3fd3a2547dfd28c6c31655a356b281cf32fadd55e09f",
+          "value_hash": "early|COMPUTED|"
+        },
+        {
+          "id": "ev:EVD-RENEW-R1-G",
+          "type": "RAW_EVIDENCE",
+          "key": "0dd37e808d83683bdb8aeeb4e2f9a4a0ff297d92f03134ded9162c0553eb2b6a",
+          "value_hash": "ev|PRESENT|grid_contract|2ddd0ed7a366cde3eb4e08331ebd1bb569d4e2acc4d93216d8f441bc611912c7"
+        },
+        {
+          "id": "ev:EVD-RENEW-R1-M",
+          "type": "RAW_EVIDENCE",
+          "key": "c915b79e9ae4863ea154df02ccc487086a86fc5058754677524274b1e6d2c037",
+          "value_hash": "ev|PRESENT|meter_reading|c6e61204b10daf089e96eebab30c5b183476d3fb65ae3040be2765078bcfafbf"
+        },
+        {
+          "id": "evt:ACT-RENEW-R1",
+          "type": "CHECK",
+          "key": "9aacd44382e3caadc0508b3b2529510642fed742ac90fe4e01e71c81606adfd1",
+          "value_hash": "evt|"
+        },
+        {
+          "id": "gate:ACT-RENEW-R1",
+          "type": "CHECK",
+          "key": "5a446af8486490ccf8e899fdcb4b68f2b96b25e3fe297ac66eeb8b3d1479a98d",
+          "value_hash": "gate|COMPUTED|"
+        },
+        {
+          "id": "in:ACT-RENEW-R1:auxiliary_mwh",
+          "type": "INPUT",
+          "key": "9f3b210c01bb32938f5af7c553f421966d454a1d3a733f068716cf2c5d2937ae",
+          "value_hash": "in|OK|r13/2"
+        },
+        {
+          "id": "in:ACT-RENEW-R1:grid_region",
+          "type": "INPUT",
+          "key": "8a70be7f67e21f08271cdb6cd450975a9c11b69c15b4d7de1a07e1e65e87ef84",
+          "value_hash": "in|OK|string:SYNTHETIC_GRID_A"
+        },
+        {
+          "id": "in:ACT-RENEW-R1:net_generation_mwh",
+          "type": "INPUT",
+          "key": "40015864f9ae1bf8335c32e0bbb0a4aa19c09a6de3327d321969dde603711db9",
+          "value_hash": "in|OK|r821/2"
+        },
+        {
+          "id": "mon:ACT-RENEW-R1",
+          "type": "CHECK",
+          "key": "df83e48bd719350b7f1bf186e1f0a64a0a5441081c5739b34edd149f7b476400",
+          "value_hash": "mon|OK|92"
+        },
+        {
+          "id": "mth:NFTM-RES-RENEWABLE@1",
+          "type": "METHODOLOGY",
+          "key": "05b90b6f2dfb0eabaa2c02a026e2a7b220a403ef3b5f7f4fb09419f23292cee4",
+          "value_hash": "3506837fdfd0b527edd864862287a59da2e68dcbb878913cedb76a400a3b7410"
+        },
+        {
+          "id": "par:NFTM-RES-RENEWABLE@1:grid_ef",
+          "type": "EMISSION_FACTOR",
+          "key": "72722f35817a4ec79a4f3dfe222a59ec75412de3336b041d8efb49355549f188",
+          "value_hash": "par|r1/2"
+        },
+        {
+          "id": "par:NFTM-RES-RENEWABLE@1:u_rel",
+          "type": "PARAMETER",
+          "key": "384e35de32f2deff73ac080b93906c6a732d97f80e4ed1275c5035963b6efe94",
+          "value_hash": "par|r1/20"
+        },
+        {
+          "id": "res:ACT-RENEW-R1",
+          "type": "CALCULATION_RESULT",
+          "key": "78eacfcecb7226b5cf3ab6c318b2cdf4a79fbfc84dffa73219a62e467ef71496",
+          "value_hash": "7416c42038e614a39287e0136b2bfff5bf27730551b303e8edb396719c98d054"
+        },
+        {
+          "id": "ver:VER-000002",
+          "type": "VERIFICATION_RESULT",
+          "key": "d3938e835190422f9b76abc1f57461505993fb50600e1a57537b5ccf0e8de181",
+          "value_hash": "e081e1d33741cfb004b338b566e4a746ecb16e915b1d4518ffc24a8a42794942"
+        }
+      ],
+      "edges": [
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RENEW-R1:baseline_emissions",
+          "to": "gate:ACT-RENEW-R1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RENEW-R1:baseline_emissions",
+          "to": "in:ACT-RENEW-R1:net_generation_mwh",
+          "slot": "input:net_generation_mwh"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RENEW-R1:baseline_emissions",
+          "to": "par:NFTM-RES-RENEWABLE@1:grid_ef",
+          "slot": "param:grid_ef"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-RENEW-R1:gross_reductions",
+          "to": "calc:ACT-RENEW-R1:baseline_emissions",
+          "slot": "ref:baseline_emissions"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-RENEW-R1:gross_reductions",
+          "to": "calc:ACT-RENEW-R1:leakage",
+          "slot": "ref:leakage"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-RENEW-R1:gross_reductions",
+          "to": "calc:ACT-RENEW-R1:project_emissions",
+          "slot": "ref:project_emissions"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RENEW-R1:gross_reductions",
+          "to": "gate:ACT-RENEW-R1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RENEW-R1:leakage",
+          "to": "gate:ACT-RENEW-R1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RENEW-R1:project_emissions",
+          "to": "gate:ACT-RENEW-R1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RENEW-R1:project_emissions",
+          "to": "in:ACT-RENEW-R1:auxiliary_mwh",
+          "slot": "input:auxiliary_mwh"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RENEW-R1:project_emissions",
+          "to": "par:NFTM-RES-RENEWABLE@1:grid_ef",
+          "slot": "param:grid_ef"
+        },
+        {
+          "type": "depends_on",
+          "from": "cond:ACT-RENEW-R1:grid_listed",
+          "to": "early:ACT-RENEW-R1",
+          "slot": "early"
+        },
+        {
+          "type": "depends_on",
+          "from": "cond:ACT-RENEW-R1:grid_listed",
+          "to": "in:ACT-RENEW-R1:grid_region",
+          "slot": "input:grid_region"
+        },
+        {
+          "type": "references",
+          "from": "crd:CRD-000002",
+          "to": "res:ACT-RENEW-R1",
+          "slot": "result"
+        },
+        {
+          "type": "references",
+          "from": "crd:CRD-000002",
+          "to": "ver:VER-000002",
+          "slot": "verification"
+        },
+        {
+          "type": "derived_from",
+          "from": "early:ACT-RENEW-R1",
+          "to": "act:ACT-RENEW-R1",
+          "slot": "record"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-RENEW-R1",
+          "to": "evt:ACT-RENEW-R1",
+          "slot": "evidence_types"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-RENEW-R1",
+          "to": "in:ACT-RENEW-R1:auxiliary_mwh",
+          "slot": "input:auxiliary_mwh"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-RENEW-R1",
+          "to": "in:ACT-RENEW-R1:grid_region",
+          "slot": "input:grid_region"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-RENEW-R1",
+          "to": "in:ACT-RENEW-R1:net_generation_mwh",
+          "slot": "input:net_generation_mwh"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-RENEW-R1",
+          "to": "mon:ACT-RENEW-R1",
+          "slot": "monitoring"
+        },
+        {
+          "type": "derived_from",
+          "from": "evt:ACT-RENEW-R1",
+          "to": "ev:EVD-RENEW-R1-G",
+          "slot": "evidence:EVD-RENEW-R1-G"
+        },
+        {
+          "type": "derived_from",
+          "from": "evt:ACT-RENEW-R1",
+          "to": "ev:EVD-RENEW-R1-M",
+          "slot": "evidence:EVD-RENEW-R1-M"
+        },
+        {
+          "type": "depends_on",
+          "from": "gate:ACT-RENEW-R1",
+          "to": "cond:ACT-RENEW-R1:grid_listed",
+          "slot": "condition:grid_listed"
+        },
+        {
+          "type": "depends_on",
+          "from": "gate:ACT-RENEW-R1",
+          "to": "early:ACT-RENEW-R1",
+          "slot": "early"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RENEW-R1:auxiliary_mwh",
+          "to": "act:ACT-RENEW-R1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RENEW-R1:auxiliary_mwh",
+          "to": "ev:EVD-RENEW-R1-M",
+          "slot": "evidence:EVD-RENEW-R1-M"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RENEW-R1:grid_region",
+          "to": "act:ACT-RENEW-R1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RENEW-R1:grid_region",
+          "to": "ev:EVD-RENEW-R1-G",
+          "slot": "evidence:EVD-RENEW-R1-G"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RENEW-R1:net_generation_mwh",
+          "to": "act:ACT-RENEW-R1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RENEW-R1:net_generation_mwh",
+          "to": "ev:EVD-RENEW-R1-M",
+          "slot": "evidence:EVD-RENEW-R1-M"
+        },
+        {
+          "type": "derived_from",
+          "from": "mon:ACT-RENEW-R1",
+          "to": "act:ACT-RENEW-R1",
+          "slot": "record"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-RENEWABLE@1:grid_ef",
+          "to": "mth:NFTM-RES-RENEWABLE@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-RENEWABLE@1:u_rel",
+          "to": "mth:NFTM-RES-RENEWABLE@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RENEW-R1",
+          "to": "act:ACT-RENEW-R1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RENEW-R1",
+          "to": "calc:ACT-RENEW-R1:baseline_emissions",
+          "slot": "formula:baseline_emissions"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RENEW-R1",
+          "to": "calc:ACT-RENEW-R1:gross_reductions",
+          "slot": "formula:gross_reductions"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RENEW-R1",
+          "to": "calc:ACT-RENEW-R1:leakage",
+          "slot": "formula:leakage"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RENEW-R1",
+          "to": "calc:ACT-RENEW-R1:project_emissions",
+          "slot": "formula:project_emissions"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RENEW-R1",
+          "to": "cond:ACT-RENEW-R1:grid_listed",
+          "slot": "condition:grid_listed"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RENEW-R1",
+          "to": "early:ACT-RENEW-R1",
+          "slot": "early"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RENEW-R1",
+          "to": "ev:EVD-RENEW-R1-G",
+          "slot": "evidence:EVD-RENEW-R1-G"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RENEW-R1",
+          "to": "ev:EVD-RENEW-R1-M",
+          "slot": "evidence:EVD-RENEW-R1-M"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RENEW-R1",
+          "to": "gate:ACT-RENEW-R1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RENEW-R1",
+          "to": "in:ACT-RENEW-R1:auxiliary_mwh",
+          "slot": "input:auxiliary_mwh"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RENEW-R1",
+          "to": "in:ACT-RENEW-R1:grid_region",
+          "slot": "input:grid_region"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RENEW-R1",
+          "to": "in:ACT-RENEW-R1:net_generation_mwh",
+          "slot": "input:net_generation_mwh"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RENEW-R1",
+          "to": "mon:ACT-RENEW-R1",
+          "slot": "monitoring"
+        },
+        {
+          "type": "references",
+          "from": "res:ACT-RENEW-R1",
+          "to": "mth:NFTM-RES-RENEWABLE@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RENEW-R1",
+          "to": "par:NFTM-RES-RENEWABLE@1:u_rel",
+          "slot": "param:u_rel"
+        },
+        {
+          "type": "verified_by",
+          "from": "res:ACT-RENEW-R1",
+          "to": "ver:VER-000002",
+          "slot": "result"
+        }
+      ],
+      "note": "Lineage of this record in the evidence DAG (node ids are local to this view: VER-/CRD- stand for this record's verification and credit)."
+    },
+    "history": {
+      "entries": [
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 1,
+          "credit_id": "CRL-000002",
+          "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "transition": "SUBMIT",
+          "from": null,
+          "to": "EVIDENCE_SUBMITTED",
+          "at": "2026-11-30T00:01:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [],
+          "evidence": {
+            "evidence_root": "930186dc2b5f2cc480d38fdacdf3149ce358173ea4373d3783541aeb54ff15f6",
+            "documents": 2
+          },
+          "reason": null,
+          "journal_seq": 101,
+          "entry_hash": "71d2b3e04858d7092456d9ff93e96a40861e961a43fc22f228c659f8aa980cc3"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 2,
+          "credit_id": "CRL-000002",
+          "prev_hash": "71d2b3e04858d7092456d9ff93e96a40861e961a43fc22f228c659f8aa980cc3",
+          "transition": "QUANTIFY",
+          "from": "EVIDENCE_SUBMITTED",
+          "to": "QUANTIFIED",
+          "at": "2026-11-30T00:01:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "METHODOLOGY_EXECUTABLE",
+              "ok": true
+            },
+            {
+              "id": "QUANTIFICATION_COMPUTED",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "result_hash": "03c8bc23ef215aa827f3b402b82269622eacd3646c1dacb272c3494fe0b73241",
+            "status": "COMPUTED",
+            "pack_hash": "5efb3ef89af773d01375a59a45e1822d4201e307d44c77e6061a3a0b34b09d91"
+          },
+          "reason": null,
+          "journal_seq": 102,
+          "entry_hash": "8065e81bb58fe32d43ca5aecca661fe97922f2db829ae857f021f2fae8a424f9"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 3,
+          "credit_id": "CRL-000002",
+          "prev_hash": "8065e81bb58fe32d43ca5aecca661fe97922f2db829ae857f021f2fae8a424f9",
+          "transition": "REQUEST_VERIFICATION",
+          "from": "QUANTIFIED",
+          "to": "VERIFICATION_PENDING",
+          "at": "2026-11-30T00:01:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "QUANTIFICATION_CURRENT",
+              "ok": true
+            }
+          ],
+          "evidence": {},
+          "reason": null,
+          "journal_seq": 103,
+          "entry_hash": "ed6be233372b321c2b1ffe8e077f541924059e7e9998b0c66cc4b48809ff9fed"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 4,
+          "credit_id": "CRL-000002",
+          "prev_hash": "ed6be233372b321c2b1ffe8e077f541924059e7e9998b0c66cc4b48809ff9fed",
+          "transition": "VERIFY",
+          "from": "VERIFICATION_PENDING",
+          "to": "VERIFIED",
+          "at": "2026-11-30T00:01:00.000Z",
+          "actor": {
+            "user_id": "u-risk",
+            "tenant_id": "T-OPS",
+            "roles": [
+              "RISK_OFFICER"
+            ]
+          },
+          "approvers": [
+            "u-risk"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "QUANTIFICATION_CURRENT",
+              "ok": true
+            },
+            {
+              "id": "ATTESTED_RESULT_MATCHES",
+              "ok": true
+            },
+            {
+              "id": "VERIFIER_INDEPENDENT",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "statement_sha256": "ee1f51f03b71eb1a45208f524dcee2a623efa6ae798e8594a65482d427c9e8c8",
+            "attested_result_hash": "03c8bc23ef215aa827f3b402b82269622eacd3646c1dacb272c3494fe0b73241"
+          },
+          "reason": "Synthetic sandbox decision recorded for a buyer decision scenario.",
+          "journal_seq": 104,
+          "entry_hash": "d784b624a8b4dc899e929772b0383a9996f6b3d4b6202dc3f04a663be3115f14"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 5,
+          "credit_id": "CRL-000002",
+          "prev_hash": "d784b624a8b4dc899e929772b0383a9996f6b3d4b6202dc3f04a663be3115f14",
+          "transition": "REQUEST_ISSUANCE",
+          "from": "VERIFIED",
+          "to": "ISSUANCE_PENDING",
+          "at": "2026-11-30T00:01:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "VERIFICATION_CURRENT",
+              "ok": true
+            },
+            {
+              "id": "NO_DOUBLE_ISSUANCE",
+              "ok": true
+            },
+            {
+              "id": "NO_DOUBLE_COUNTING",
+              "ok": true
+            },
+            {
+              "id": "REGISTRY_CONFIGURED",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+            "requested_quantity": "120"
+          },
+          "reason": null,
+          "journal_seq": 105,
+          "entry_hash": "d420fb35c75a8e89d07883394ded9dcc334460afc23b2af9a749467f2ac8d49d"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 6,
+          "credit_id": "CRL-000002",
+          "prev_hash": "d420fb35c75a8e89d07883394ded9dcc334460afc23b2af9a749467f2ac8d49d",
+          "transition": "CONFIRM_ISSUANCE",
+          "from": "ISSUANCE_PENDING",
+          "to": "ISSUED",
+          "at": "2026-11-30T00:01:00.000Z",
+          "actor": {
+            "user_id": "internal:naft-relay",
+            "tenant_id": "INTERNAL",
+            "roles": [
+              "INTERNAL_EVENT_SOURCE"
+            ]
+          },
+          "approvers": [
+            "internal:naft-relay"
+          ],
+          "conditions": [
+            {
+              "id": "REGISTRY_MATCHES_REQUEST",
+              "ok": true
+            },
+            {
+              "id": "REGISTRY_REFERENCE_UNIQUE",
+              "ok": true
+            },
+            {
+              "id": "QUANTITY_AS_REQUESTED",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "registry_reference": "MCR-REF-CRR-000002",
+            "issued_quantity": "120",
+            "to_tenant": null,
+            "registry_reason": null,
+            "source": "REGISTRY_EVENT:MCR-EVT-CRR-000002"
+          },
+          "reason": null,
+          "journal_seq": 106,
+          "entry_hash": "746e2c0bdcc2af1bf0d15ad4e8c596d7b328dee318cc853f86a06abbe4299288"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 7,
+          "credit_id": "CRL-000002",
+          "prev_hash": "746e2c0bdcc2af1bf0d15ad4e8c596d7b328dee318cc853f86a06abbe4299288",
+          "transition": "LIST",
+          "from": "ISSUED",
+          "to": "LISTED",
+          "at": "2026-11-30T00:01:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "ASSET_LINKABLE",
+              "ok": true
+            },
+            {
+              "id": "REGISTRY_RECONCILED",
+              "ok": true
+            },
+            {
+              "id": "NO_OPEN_FINDING",
+              "ok": true
+            },
+            {
+              "id": "NO_PENDING_REGISTRY_REQUEST",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "asset_id": "AST-000001"
+          },
+          "reason": null,
+          "journal_seq": 108,
+          "entry_hash": "6bad208e9a66cf3b5d45808f44dc0913d7bf92a8c496e2068b8a7778514977d4"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 8,
+          "credit_id": "CRL-000002",
+          "prev_hash": "6bad208e9a66cf3b5d45808f44dc0913d7bf92a8c496e2068b8a7778514977d4",
+          "transition": "AMEND_EVIDENCE",
+          "from": "LISTED",
+          "to": "LISTED",
+          "at": "2026-11-30T00:02:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [],
+          "evidence": {
+            "evidence_id": "EVD-RENEW-R1-M",
+            "sha256": "c6e61204b10daf089e96eebab30c5b183476d3fb65ae3040be2765078bcfafbf",
+            "previous_sha256": "d4dcc1dadd3ca66a4e305be7457c74141ed474d9f39efbca26478e84b5db8be2"
+          },
+          "reason": "Synthetic sandbox decision recorded for a buyer decision scenario.",
+          "journal_seq": 109,
+          "entry_hash": "ae89b3623440bb3f76ec414127da5925e0fa6d3e4ab580fe988616af396ba507"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 9,
+          "credit_id": "CRL-000002",
+          "prev_hash": "ae89b3623440bb3f76ec414127da5925e0fa6d3e4ab580fe988616af396ba507",
+          "transition": "SYSTEM_DISPUTE",
+          "from": "LISTED",
+          "to": "DISPUTED",
+          "at": "2026-11-30T00:02:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [],
+          "evidence": {
+            "dispute_code": "EVIDENCE_CHANGED_AFTER_VERIFICATION"
+          },
+          "reason": "Evidence EVD-RENEW-R1-M changed after verification.",
+          "journal_seq": 109,
+          "entry_hash": "1e71fdeca187d6f117c428e7ef36552aeeea72d2f8a6bae60ec133625abd8f4d"
+        }
+      ],
+      "head": "1e71fdeca187d6f117c428e7ef36552aeeea72d2f8a6bae60ec133625abd8f4d"
+    },
+    "reconciliation": {
+      "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+      "reconciled": true,
+      "reconciled_by": "CRC-000002",
+      "reconciled_at": "2026-11-30T00:01:00.000Z",
+      "runs": [
+        {
+          "reconciliation_id": "CRC-000001",
+          "source": "MOCK_API",
+          "statement_hash": "c45581904e547995b322878afbf8e9c55293c294fef12373145d5a5b76136763",
+          "as_of": "2026-11-30T00:00:00.000Z",
+          "run_at": "2026-11-30T00:00:00.000Z",
+          "matched": 1,
+          "findings_for_credit": []
+        },
+        {
+          "reconciliation_id": "CRC-000002",
+          "source": "MOCK_API",
+          "statement_hash": "9240416d8ec65c373fc6dfd30f1d354de9f6684a5995fb77ca592363c05b6b15",
+          "as_of": "2026-11-30T00:01:00.000Z",
+          "run_at": "2026-11-30T00:01:00.000Z",
+          "matched": 2,
+          "findings_for_credit": []
+        }
+      ],
+      "findings": []
+    },
+    "trades": {
+      "asset_id": "AST-000001",
+      "quantity_decimals": 0,
+      "price_kind": "MARKET_TRADE_SANDBOX",
+      "settlement": "MOCK_SETTLEMENT_UNITS",
+      "items": []
+    }
+  },
+  "boundary": "A PASS shows that the package bytes were signed by a key you trust, that the evidence documents hash to the recorded root, that an independent recomputation of the declared methodology on the declared inputs gives the recorded result, and that the record history, lineage and registry reconciliation are internally consistent. It does not show that any observation is true, that the methodology is scientifically valid, that anyone holds a right on a registry, or that the credit is certified. The documents and assets are synthetic.",
+  "signature": {
+    "schema": "nftm-credit-package-signature/2",
+    "package_id": "CVP-FAD13022BF69E2FFDF14",
+    "manifest_hash": "0f2fd8c7d9b398c2436c120c14a64950a7271c8dab125aabadf7d5805c9a9020",
+    "key_id": "ed25519-15310e100632d733d424eb74",
+    "signed_at_ms": 1795996920000,
+    "alg": "Ed25519",
+    "public_key": "Qa5HoefouETmouzlMfJ5PrLJLCblsgoJtfPd0HwsWcQ",
+    "signature": "lEAAsciSXi2Tr4UY0B2Eiz-d7wBq03D3UxKPXGlwrALL3qSITYieMR0aRqFs9LanEFngAjADakzliTwvGaLrAA"
+  }
+}

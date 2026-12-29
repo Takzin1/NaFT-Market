@@ -1,0 +1,377 @@
+{
+  "schema": "nftm-veritas-static-analysis/1",
+  "date": "2026-12-29",
+  "tool": "ESLint 9.39.5 with @eslint/js recommended rules",
+  "config_committed": false,
+  "config": {
+    "files": [
+      "**/*.mjs",
+      "**/*.js"
+    ],
+    "ignores": [
+      "**/node_modules/**",
+      "core/**",
+      "ieee/**",
+      "contracts/**",
+      "**/*.min.js"
+    ],
+    "ecmaVersion": 2024,
+    "sourceType": "module",
+    "globals": "node and browser",
+    "rules": "js.configs.recommended.rules"
+  },
+  "scanned": [
+    "packages",
+    "adapters",
+    "apps",
+    "tools",
+    "scripts",
+    "tests"
+  ],
+  "files_scanned": 203,
+  "counts": {
+    "total": 47,
+    "by_rule": {
+      "no-empty": 9,
+      "no-unused-vars": 38
+    },
+    "by_origin": {
+      "BEFORE_THE_VERITAS_BASELINE": 37,
+      "BY_VERITAS": 10
+    },
+    "parse_errors": 0,
+    "undefined_names": 0
+  },
+  "reading": "Every finding written by VERITAS is a destructuring that drops a field on purpose (signature, seq, previous_hash, entry_hash). The other findings are in lines written before the baseline and were not changed. No rule beyond the recommended set was run, and no other static analyser (type checker, Semgrep, CodeQL) was run.",
+  "findings": [
+    {
+      "file": "apps/market-web/app.js",
+      "line": 724,
+      "rule": "no-empty",
+      "message": "Empty block statement.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "apps/market-web/app.js",
+      "line": 833,
+      "rule": "no-empty",
+      "message": "Empty block statement.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "apps/market-web/app.js",
+      "line": 838,
+      "rule": "no-empty",
+      "message": "Empty block statement.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "apps/market-web/app.js",
+      "line": 857,
+      "rule": "no-empty",
+      "message": "Empty block statement.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "apps/market-web/app.js",
+      "line": 859,
+      "rule": "no-empty",
+      "message": "Empty block statement.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "packages/market-core/market-service.mjs",
+      "line": 385,
+      "rule": "no-unused-vars",
+      "message": "'cur' is assigned a value but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "packages/market-core/rights-service.mjs",
+      "line": 286,
+      "rule": "no-unused-vars",
+      "message": "'res' is assigned a value but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "packages/market-core/rights-service.mjs",
+      "line": 630,
+      "rule": "no-unused-vars",
+      "message": "'actor' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "packages/pricing-engine/pricing.mjs",
+      "line": 101,
+      "rule": "no-unused-vars",
+      "message": "'error' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "packages/trust-infrastructure/trust-domains.mjs",
+      "line": 105,
+      "rule": "no-unused-vars",
+      "message": "'signature' is assigned a value but never used.",
+      "line_written": "BY_VERITAS"
+    },
+    {
+      "file": "scripts/bench/run-benchmarks.mjs",
+      "line": 73,
+      "rule": "no-unused-vars",
+      "message": "'_' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/bench/run-benchmarks.mjs",
+      "line": 73,
+      "rule": "no-unused-vars",
+      "message": "'i' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/carbon/generate-fixtures.mjs",
+      "line": 41,
+      "rule": "no-empty",
+      "message": "Empty block statement.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/lint-ja.mjs",
+      "line": 30,
+      "rule": "no-unused-vars",
+      "message": "'name' is assigned a value but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/research/core-abcd-experiment.mjs",
+      "line": 41,
+      "rule": "no-unused-vars",
+      "message": "'n' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/research/core-abcd-experiment.mjs",
+      "line": 87,
+      "rule": "no-unused-vars",
+      "message": "'eligible' is assigned a value but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/research/lib/naft-core.mjs",
+      "line": 63,
+      "rule": "no-unused-vars",
+      "message": "'G' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/research/lib/naft-core.mjs",
+      "line": 64,
+      "rule": "no-unused-vars",
+      "message": "'G' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/research/lib/naft-core.mjs",
+      "line": 66,
+      "rule": "no-unused-vars",
+      "message": "'G' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/research/lib/naft-core.mjs",
+      "line": 69,
+      "rule": "no-unused-vars",
+      "message": "'G' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/research/lib/naft-core.mjs",
+      "line": 70,
+      "rule": "no-unused-vars",
+      "message": "'G' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/research/lib/naft-core.mjs",
+      "line": 71,
+      "rule": "no-unused-vars",
+      "message": "'G' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "scripts/research/lib/naft-core.mjs",
+      "line": 72,
+      "rule": "no-unused-vars",
+      "message": "'G' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/e2e/market-web.e2e.mjs",
+      "line": 49,
+      "rule": "no-unused-vars",
+      "message": "'error' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/e2e/p82-distribution.e2e.mjs",
+      "line": 53,
+      "rule": "no-unused-vars",
+      "message": "'error' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/e2e/reviewer-demo.e2e.mjs",
+      "line": 71,
+      "rule": "no-unused-vars",
+      "message": "'error' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/http-helpers.mjs",
+      "line": 29,
+      "rule": "no-empty",
+      "message": "Empty block statement.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/integration/distribution.test.mjs",
+      "line": 5,
+      "rule": "no-unused-vars",
+      "message": "'fixtures' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/integration/market-service.test.mjs",
+      "line": 95,
+      "rule": "no-unused-vars",
+      "message": "'ex' is assigned a value but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/integration/market-service.test.mjs",
+      "line": 259,
+      "rule": "no-empty",
+      "message": "Empty block statement.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/integration/snapshot-recovery.test.mjs",
+      "line": 5,
+      "rule": "no-unused-vars",
+      "message": "'copyFileSync' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/integration/snapshot-recovery.test.mjs",
+      "line": 10,
+      "rule": "no-unused-vars",
+      "message": "'MemorySnapshotStore' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/integration/trust-verifier.test.mjs",
+      "line": 125,
+      "rule": "no-unused-vars",
+      "message": "'seq' is defined but never used.",
+      "line_written": "BY_VERITAS"
+    },
+    {
+      "file": "tests/integration/trust-verifier.test.mjs",
+      "line": 125,
+      "rule": "no-unused-vars",
+      "message": "'previous_hash' is defined but never used.",
+      "line_written": "BY_VERITAS"
+    },
+    {
+      "file": "tests/integration/trust-verifier.test.mjs",
+      "line": 125,
+      "rule": "no-unused-vars",
+      "message": "'entry_hash' is defined but never used.",
+      "line_written": "BY_VERITAS"
+    },
+    {
+      "file": "tests/recovery/crash-recovery.test.mjs",
+      "line": 52,
+      "rule": "no-empty",
+      "message": "Empty block statement.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/recovery/crash-recovery.test.mjs",
+      "line": 149,
+      "rule": "no-unused-vars",
+      "message": "'market' is assigned a value but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/recovery/distribution-recovery.test.mjs",
+      "line": 15,
+      "rule": "no-unused-vars",
+      "message": "'actorOf' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/security/signed-transport.test.mjs",
+      "line": 100,
+      "rule": "no-unused-vars",
+      "message": "'evidence_signature' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/unit/market-simulation.test.mjs",
+      "line": 52,
+      "rule": "no-unused-vars",
+      "message": "'lot_id' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/unit/market-simulation.test.mjs",
+      "line": 52,
+      "rule": "no-unused-vars",
+      "message": "'evidence_quality' is defined but never used.",
+      "line_written": "BEFORE_THE_VERITAS_BASELINE"
+    },
+    {
+      "file": "tests/unit/trust-infrastructure.test.mjs",
+      "line": 89,
+      "rule": "no-unused-vars",
+      "message": "'seq' is defined but never used.",
+      "line_written": "BY_VERITAS"
+    },
+    {
+      "file": "tests/unit/trust-infrastructure.test.mjs",
+      "line": 89,
+      "rule": "no-unused-vars",
+      "message": "'previous_hash' is defined but never used.",
+      "line_written": "BY_VERITAS"
+    },
+    {
+      "file": "tests/unit/trust-infrastructure.test.mjs",
+      "line": 89,
+      "rule": "no-unused-vars",
+      "message": "'entry_hash' is defined but never used.",
+      "line_written": "BY_VERITAS"
+    },
+    {
+      "file": "tests/unit/trust-infrastructure.test.mjs",
+      "line": 176,
+      "rule": "no-unused-vars",
+      "message": "'seq' is defined but never used.",
+      "line_written": "BY_VERITAS"
+    },
+    {
+      "file": "tests/unit/trust-infrastructure.test.mjs",
+      "line": 176,
+      "rule": "no-unused-vars",
+      "message": "'previous_hash' is defined but never used.",
+      "line_written": "BY_VERITAS"
+    },
+    {
+      "file": "tests/unit/trust-infrastructure.test.mjs",
+      "line": 176,
+      "rule": "no-unused-vars",
+      "message": "'entry_hash' is defined but never used.",
+      "line_written": "BY_VERITAS"
+    }
+  ]
+}

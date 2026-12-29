@@ -1,0 +1,52 @@
+{
+  "schema": "nftm-trust-bundle/1",
+  "artifact_channel": "MARKET_API",
+  "market_id": "NFTM-SIMULATION-ONLY",
+  "key_history": [
+    {
+      "seq": 1,
+      "previous_hash": "25128bf092f3303baa75773d260a8fae55fc3392eb8e71eac7a209d48a77c706",
+      "event": "KEY_REGISTERED",
+      "key_id": "ed25519-4235bd36412dd9ac1d7c7241",
+      "public_key": "LfUUat3Hlx-NOvTI5RDOWXZJpQYsTtfAZtskZM81zf8",
+      "domain": "MARKET_PACKAGE",
+      "purpose": "credit-verification-package",
+      "at_ms": 1795996800000,
+      "valid_from_ms": 1795996799000,
+      "valid_until_ms": null,
+      "authorization": {
+        "kind": "ANCHOR_CERTIFIED",
+        "domain": "MARKET_PACKAGE",
+        "anchor_key_id": "ed25519-5a685f0b1c78e822dc35c88b",
+        "authorization_id": "0f073cdb5eddfaa613d3c78aa9e773a9",
+        "certificate_hash": "a28a75e39efbd429f96c0c1db78bb4184daa1d946942ac63f63383161a13023e"
+      },
+      "replaces_key_id": null,
+      "reason": null,
+      "source": {
+        "audit_seq": 91,
+        "audit_entry_hash": "8194e99cfddc76c0b3a3f542689a420eebe308193c4a451071f8f3a79f3680ab"
+      },
+      "entry_hash": "87d1950f783560815b79e3715013cbc7da99e4c241cd20acfdff1559af24db9e"
+    }
+  ],
+  "certificates": [
+    {
+      "schema": "nftm-key-certificate/1",
+      "domain": "MARKET_PACKAGE",
+      "purpose": "credit-verification-package",
+      "action": "REGISTER",
+      "subject_key_id": "ed25519-4235bd36412dd9ac1d7c7241",
+      "subject_public_key": "LfUUat3Hlx-NOvTI5RDOWXZJpQYsTtfAZtskZM81zf8",
+      "valid_from_ms": 1795996799000,
+      "valid_until_ms": null,
+      "replaces_key_id": null,
+      "authorization_id": "0f073cdb5eddfaa613d3c78aa9e773a9",
+      "issued_at_ms": 1795996800000,
+      "not_after_ms": 1798588800000,
+      "issuer_key_id": "ed25519-5a685f0b1c78e822dc35c88b",
+      "signature": "1J5qzgRcTczWetWo-Vd8FYqSM9bLubb-LCr4EnWpAQ8mABTBjtSoeq2nvHCMHaoE1FnoyjEjyUfyaKtW7S_hDw"
+    }
+  ],
+  "checkpoints": []
+}

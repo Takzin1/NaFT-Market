@@ -1,0 +1,13 @@
+{
+  "schema": "nftm-synthetic-evidence/1",
+  "evidence_id": "EVD-RENEW-R1-M",
+  "type": "meter_reading",
+  "activity_id": "ACT-RENEW-R1",
+  "synthetic": true,
+  "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+  "content": {
+    "net_mwh": "410.5",
+    "auxiliary_mwh": "6.5",
+    "correction_note": "synthetic correction after verification"
+  }
+}
