@@ -350,3 +350,34 @@ test('replaying the journal rebuilds the same credits, findings and registry rec
   assert.equal(hashObject(plain([...r.s.credits])), hashObject(plain([...market.s.credits])));
   ok(r);
 });
+
+// PROJECT VERITAS Gate G: the implementation side of the model check mutant DUPLICATE_EVENT_APPLIED
+// (formal/tla/VeritasRights.tla, MarketFollowsRegistry and HolderOnlyByConfirmedTransfer).
+test('a registry answer delivered again is ignored: the holder moves once, and the same event id with other content is refused', async () => {
+  const env = await environment();
+  const {market, ex, mock, submit, party, toVerified, reconcile, state} = env;
+  const bodies = [];
+  const relay = createCreditRegistryRelay({market, adapters: [mock], ingest: body => { bodies.push(body); return ex(RELAY_ACTOR, 'INGEST_CREDIT_REGISTRY_EVENT', {body}); }});
+  const cid = submit('ACT-RICE-A1');
+  toVerified(cid);
+  party(cid, 'REQUEST_ISSUANCE', {registry_id: MOCK, requested_quantity: '60'});
+  relay.step();
+  reconcile();
+  party(cid, 'REQUEST_TRANSFER', {to_tenant: 'T-FOOD'});
+  assert.equal(relay.step().delivered[0].status, 'APPLIED');
+  assert.equal(state(cid), 'TRANSFERRED');
+  const before = market.s.credits.get(cid), transfer = bodies.at(-1);
+  assert.equal(transfer.type, 'TRANSFER_CONFIRMED');
+  assert.equal(before.holder_tenant, 'T-FOOD');
+  const again = ex(RELAY_ACTOR, 'INGEST_CREDIT_REGISTRY_EVENT', {body: transfer});
+  assert.equal(again.status, 'DUPLICATE_EVENT_IGNORED');
+  const after = market.s.credits.get(cid);
+  assert.equal(after.holder_tenant, 'T-FOOD');
+  assert.equal(after.state, 'TRANSFERRED');
+  assert.equal(after.history.length, before.history.length);
+  assert.equal(after.revision, before.revision);
+  assert.equal(after.registry.reconciled, before.registry.reconciled);
+  assert.equal(codeOf(() => ex(RELAY_ACTOR, 'INGEST_CREDIT_REGISTRY_EVENT', {body: {...transfer, to_tenant: 'T-TRADE'}})), 'EVENT_ID_REUSED_WITH_DIFFERENT_CONTENT');
+  assert.equal(market.s.credits.get(cid).holder_tenant, 'T-FOOD');
+  ok(market);
+});

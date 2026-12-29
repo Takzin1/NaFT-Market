@@ -131,11 +131,12 @@ For the E2E run, install Playwright outside the repository dependencies: `npm in
 
 | Check | Result | Conditions |
 | --- | --- | --- |
-| `npm test` | 379 of 379 pass (312 after the environmental value work, 6 contract tests for the PR #9 buyer package added by PROJECT VERITAS Gate A, 23 rights assurance and fencing tests added by Gate B, 16 trust infrastructure tests added by Gate C, 12 Buyer Verification v3 tests added by Gate D, 6 adaptive re-verification tests added by Gate E, 4 buyer decision scenario tests added by Gate F; see [TEST_REPORT](docs/TEST_REPORT.md)) | Node.js 22.23.5 (local, 2026-12-29); Node.js 20 and 24 in CI |
+| `npm test` | 380 of 380 pass (312 after the environmental value work, 6 contract tests for the PR #9 buyer package added by PROJECT VERITAS Gate A, 23 rights assurance and fencing tests added by Gate B, 16 trust infrastructure tests added by Gate C, 12 Buyer Verification v3 tests added by Gate D, 6 adaptive re-verification tests added by Gate E, 4 buyer decision scenario tests added by Gate F, 1 registry redelivery test added by Gate G; see [TEST_REPORT](docs/TEST_REPORT.md)) | Node.js 22.23.5 (local, 2026-12-29); Node.js 20 and 24 in CI |
 | Python oracle for distribution | 1,503 cases agree with the JavaScript engine | Python 3 `fractions` |
 | Python oracle for P84 | Ground-truth labels and every reported confusion matrix are recounted and agree | Python 3 standard library |
 | `npm run test:e2e` | 16 of 16 P81 steps, 13 of 13 P82 steps, 7 of 7 reviewer-demo checks, 7 of 7 institutional steps, 13 of 13 settlement-center steps, 10 of 10 environmental value steps and 7 of 7 buyer decision steps pass (local, 2026-12-29) | Chromium (Playwright 1.63.0), desktop, 375 px and 390 px widths |
 | `npm run formal`, `formal:all` | 22 and 23 checks, all as expected (local, 2026-12-07) | TLC 1.8.0, OpenJDK 21 |
+| `npm run formal:rights:all`, `formal:keys` (PROJECT VERITAS Gate G) | Not run with the pinned jar: the v1.8.0 release no longer serves a jar with the pinned SHA-256, and the runner refuses the one it serves. With the v1.7.4 jar, whose authenticity is not confirmed, 28 of 28 rights checks and 14 of 14 key checks were as expected (local, 2026-12-29). This is not counted as a formal verification success; see [FORMAL_VERIFICATION_REPORT](docs/veritas/FORMAL_VERIFICATION_REPORT.md) | TLC 1.7.4 (authenticity not confirmed), OpenJDK 21 |
 | GitHub Actions | Tests, E2E, quick research gates and the TLA+ quick tier run on every PR; results are on the PR page | Node 20, 22, 24 |
 
 The E2E also checks text contrast (WCAG AA), the 375 px layout and visible keyboard focus. Firefox, Safari, real phones and screen readers are not tested.
