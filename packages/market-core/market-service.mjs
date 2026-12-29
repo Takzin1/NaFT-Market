@@ -36,6 +36,7 @@ import {institutionalState, institutionalMethods, institutionalCommands, institu
 import {exchangeState, EXCHANGE_COUNTERS, exchangeMethods, EXCHANGE_COMMANDS} from './exchange-service.mjs';
 import {dvpState, DVP_COUNTERS, settlementMethods, DVP_COMMANDS, DVP_COMMAND_NAMES} from './settlement-service.mjs';
 import {rightsState, RIGHTS_COUNTERS, rightsMethods, RIGHTS_COMMANDS, RIGHTS_COMMAND_NAMES, RIGHTS_V5_COMMANDS} from './rights-service.mjs';
+import {trustState, trustMethods, TRUST_COMMANDS, TRUST_V5_COMMANDS} from './trust-service.mjs';
 import {freeTextPersonalData} from '../shared/personal-data.mjs';
 
 // AUDITOR (Phase IV) is read-only: no command lists it, so it can never change state; the API grants it read routes only.
@@ -85,7 +86,9 @@ const QUOTE_SCHEMA = {type: 'object', required: ['asset_id', 'side', 'currency',
  *   - a later part absent from a snapshot decodes as empty, which is exactly what it was.
  * A part that holds data is hashed like every other part. Any other missing part refuses the snapshot.
  */
-const LATER_PARTS = Object.freeze(Object.keys({...exchangeState(), ...institutionalState(), ...dvpState(), ...rightsState()}));
+const LATER_PARTS = Object.freeze(Object.keys({...exchangeState(), ...institutionalState(), ...dvpState(), ...rightsState(), ...trustState()}));
+/** Commands that always run as execution version 5 and do not by themselves make the market fenced. */
+const ALWAYS_V5_COMMANDS = Object.freeze([...RIGHTS_V5_COMMANDS, ...TRUST_V5_COMMANDS]);
 const LATER_COUNTERS = Object.freeze(Object.keys({...EXCHANGE_COUNTERS, ...DVP_COUNTERS, ...RIGHTS_COUNTERS}));
 function hashableState(s) {
   const out = Object.assign({}, s), counters = Object.assign({}, s.counters);
@@ -131,7 +134,7 @@ export class MarketService {
     this.executionVersion = 1;
     this.recovery = {mode: 'EMPTY', snapshot: null, replayed: 0, refused: []};
     const records = journal.read();
-    this.fencingRequired = this.config.fencing === 'REQUIRED' || records.some(r => (r.execution_version ?? 1) >= FENCED_EXECUTION_VERSION && !RIGHTS_V5_COMMANDS.includes(r.command && r.command.type));
+    this.fencingRequired = this.config.fencing === 'REQUIRED' || records.some(r => (r.execution_version ?? 1) >= FENCED_EXECUTION_VERSION && !ALWAYS_V5_COMMANDS.includes(r.command && r.command.type));
     if (records.length) this.recover(records);
     this.lastInstitutionalTime = records.findLast(r => (r.execution_version ?? 1) >= 2)?.at ?? 0;
   }
@@ -162,7 +165,8 @@ export class MarketService {
       ...exchangeState(),
       ...institutionalState(),
       ...dvpState(),
-      ...rightsState()
+      ...rightsState(),
+      ...trustState()
     };
   }
   /**
@@ -229,14 +233,14 @@ export class MarketService {
     if (typeof key !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$/.test(key)) fail('IDEMPOTENCY_KEY_REQUIRED', 400);
     ensure(approvalId === undefined || (typeof approvalId === 'string' && /^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$/.test(approvalId)), 'APPROVAL_ID_INVALID', 400);
     const version = this.replaying ? replayVersion
-      : this.fencingRequired || RIGHTS_V5_COMMANDS.includes(type) ? FENCED_EXECUTION_VERSION
+      : this.fencingRequired || ALWAYS_V5_COMMANDS.includes(type) ? FENCED_EXECUTION_VERSION
       : (this.institutionalEnabled || institutionalCommandNames.includes(type) || DVP_COMMAND_NAMES.includes(type) || RIGHTS_COMMAND_NAMES.includes(type) ? JOURNAL_EXECUTION_VERSION : 1);
     ensure(EXECUTION_VERSIONS.includes(version), 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
     // DvP commands exist only under version 3; a line that claims otherwise was not written by this market.
     if (this.replaying && DVP_COMMAND_NAMES.includes(type)) ensure(version >= 3, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
     // Credit rights commands were added with version 4 (no new execution rule; see docs/adr/0003-credit-rights-execution-version.md).
     if (this.replaying && RIGHTS_COMMAND_NAMES.includes(type)) ensure(version >= 4, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
-    if (this.replaying && RIGHTS_V5_COMMANDS.includes(type)) ensure(version >= FENCED_EXECUTION_VERSION, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
+    if (this.replaying && ALWAYS_V5_COMMANDS.includes(type)) ensure(version >= FENCED_EXECUTION_VERSION, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
     const requestedAt = at === undefined ? this.clock() : at;
     ensure(Number.isSafeInteger(requestedAt) && requestedAt >= 0 && requestedAt <= 8640000000000000, 'COMMAND_TIME_INVALID', 400);
     const now = !this.replaying && version >= 2 ? Math.max(requestedAt, this.lastInstitutionalTime) : requestedAt;
@@ -1114,9 +1118,10 @@ const COMMANDS = {
   ...EXCHANGE_COMMANDS,
   ...institutionalCommands,
   ...DVP_COMMANDS,
-  ...RIGHTS_COMMANDS
+  ...RIGHTS_COMMANDS,
+  ...TRUST_COMMANDS
 };
-Object.assign(MarketService.prototype, distributionMethods, evidenceControlMethods, exchangeMethods, institutionalMethods, settlementMethods, rightsMethods);
+Object.assign(MarketService.prototype, distributionMethods, evidenceControlMethods, exchangeMethods, institutionalMethods, settlementMethods, rightsMethods, trustMethods);
 for (const name of Object.keys(COMMANDS)) ensure(Object.hasOwn(commandSecurity, name), 'COMMAND_SECURITY_CLASSIFICATION_REQUIRED:' + name, 500);
 export const COMMAND_NAMES = Object.freeze(Object.keys(COMMANDS));
 export function commandRoles(name) { return COMMANDS[name].roles.slice(); }

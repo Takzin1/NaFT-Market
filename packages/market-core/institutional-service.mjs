@@ -9,6 +9,7 @@ import {evaluateRisk, policyRecord} from '../participant-trust-engine/policy.mjs
 import {MOCK_PROVIDER_ID} from '../../adapters/verification/mock-providers.mjs';
 import {DVP_EXPOSURE, DVP_REDUCTIONS, DVP_PRIVILEGED, DVP_INFRASTRUCTURE} from './settlement-service.mjs';
 import {RIGHTS_EXPOSURE, RIGHTS_PRIVILEGED, RIGHTS_INFRASTRUCTURE} from './rights-service.mjs';
+import {TRUST_PRIVILEGED} from './trust-service.mjs';
 
 const choice = (...values) => ({type: 'string', enum: values});
 const integer = (minimum = 1, maximum = Number.MAX_SAFE_INTEGER) => ({type: 'integer', minimum, maximum});
@@ -42,7 +43,7 @@ const reductions = [
 const privileged = [
   'PIN_EVIDENCE', 'SET_FX', 'SET_PEG', 'CONFIRM_FX_ANOMALY', 'MINT_SIM_FUNDS', 'HALT_MARKET', 'RESUME_MARKET',
   'SET_SETTLEMENT_FAILURE', 'SET_PAYOUT_FAILURE', 'RESOLVE_HELD_SETTLEMENT', 'DECIDE_REVERIFICATION', 'ACK_ALERT',
-  'REGISTER_SIGNING_KEY', 'RETIRE_SIGNING_KEY', 'REVOKE_SIGNING_KEY', 'SWEEP_EXPIRED_RFQS', ...DVP_PRIVILEGED, ...RIGHTS_PRIVILEGED
+  'REGISTER_SIGNING_KEY', 'RETIRE_SIGNING_KEY', 'REVOKE_SIGNING_KEY', 'SWEEP_EXPIRED_RFQS', ...DVP_PRIVILEGED, ...RIGHTS_PRIVILEGED, ...TRUST_PRIVILEGED
 ];
 const infrastructure = ['RECORD_CHECKPOINT', 'INGEST_IMPACT_EVENT', 'SOURCE_HEARTBEAT', 'INGEST_NODE_DELTA_EVENT', 'INGEST_REGISTRY_EVENT', ...DVP_INFRASTRUCTURE, ...RIGHTS_INFRASTRUCTURE];
 const currencyLimits = schema(Object.fromEntries(SETTLEMENT_CURRENCIES.map(currency => [currency, {type: 'string', pattern: '^[1-9][0-9]{0,30}$'}])));
