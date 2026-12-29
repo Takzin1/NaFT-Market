@@ -35,7 +35,7 @@ import {evidenceControlState, EVIDENCE_CONTROL_COUNTERS, evidenceControlMethods,
 import {institutionalState, institutionalMethods, institutionalCommands, institutionalCommandNames, commandSecurity} from './institutional-service.mjs';
 import {exchangeState, EXCHANGE_COUNTERS, exchangeMethods, EXCHANGE_COMMANDS} from './exchange-service.mjs';
 import {dvpState, DVP_COUNTERS, settlementMethods, DVP_COMMANDS, DVP_COMMAND_NAMES} from './settlement-service.mjs';
-import {rightsState, RIGHTS_COUNTERS, rightsMethods, RIGHTS_COMMANDS, RIGHTS_COMMAND_NAMES} from './rights-service.mjs';
+import {rightsState, RIGHTS_COUNTERS, rightsMethods, RIGHTS_COMMANDS, RIGHTS_COMMAND_NAMES, RIGHTS_V5_COMMANDS} from './rights-service.mjs';
 import {freeTextPersonalData} from '../shared/personal-data.mjs';
 
 // AUDITOR (Phase IV) is read-only: no command lists it, so it can never change state; the API grants it read routes only.
@@ -54,7 +54,18 @@ const MAINTENANCE_ACTOR = Object.freeze({user_id: 'system:maintenance', tenant_i
  *      or DvP command is recorded as version 4.
  */
 const JOURNAL_EXECUTION_VERSION = 4;
-const EXECUTION_VERSIONS = Object.freeze([1, 2, 3, 4]);
+/**
+ * Version 5 (PROJECT VERITAS, docs/adr/0005-fenced-execution-version.md): the fences on human decisions are required
+ * (expected_epoch, expected_revision), a two-person approval is bound to the revision it was proposed on, and a held
+ * settlement is not released while a linked credit is disputed. A market runs version 5 when its config says
+ * fencing: 'REQUIRED' or its journal already has a version 5 line of an existing command; it never goes back to 4.
+ * RECONCILE_CREDIT_REGISTRY_V2 always runs as version 5.
+ */
+const FENCED_EXECUTION_VERSION = 5;
+/** Commands whose fence is optional under version 4 and required under version 5 (tests/integration/fenced-execution.test.mjs scans the schemas). */
+export const V5_REQUIRED_FENCES = Object.freeze({DECIDE_REVERIFICATION: 'expected_epoch', RESOLVE_HELD_SETTLEMENT: 'expected_epoch',
+  UPDATE_CREDIT_EVIDENCE: 'expected_revision', REQUEST_CREDIT_TRANSITION: 'expected_revision', DECIDE_CREDIT_TRANSITION: 'expected_revision'});
+const EXECUTION_VERSIONS = Object.freeze([1, 2, 3, 4, 5]);
 export const MARKET_DEFAULTS = Object.freeze({buyer_fee_bps: 30, seller_fee_bps: 30, quote_ttl_ms: PRICING_DEFAULTS.quote_ttl_ms, field_ref_key: 'nftm-sandbox-field-pseudonymisation', source_max_silence_ms: null,
   // The order book is an add-on: false refuses new BUY limit orders; listings, fixed-price purchase and RFQ continue.
   order_book_enabled: true});
@@ -120,6 +131,7 @@ export class MarketService {
     this.executionVersion = 1;
     this.recovery = {mode: 'EMPTY', snapshot: null, replayed: 0, refused: []};
     const records = journal.read();
+    this.fencingRequired = this.config.fencing === 'REQUIRED' || records.some(r => (r.execution_version ?? 1) >= FENCED_EXECUTION_VERSION && !RIGHTS_V5_COMMANDS.includes(r.command && r.command.type));
     if (records.length) this.recover(records);
     this.lastInstitutionalTime = records.findLast(r => (r.execution_version ?? 1) >= 2)?.at ?? 0;
   }
@@ -217,12 +229,14 @@ export class MarketService {
     if (typeof key !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$/.test(key)) fail('IDEMPOTENCY_KEY_REQUIRED', 400);
     ensure(approvalId === undefined || (typeof approvalId === 'string' && /^SYN-APP-[A-Z0-9][A-Z0-9-]{0,63}$/.test(approvalId)), 'APPROVAL_ID_INVALID', 400);
     const version = this.replaying ? replayVersion
+      : this.fencingRequired || RIGHTS_V5_COMMANDS.includes(type) ? FENCED_EXECUTION_VERSION
       : (this.institutionalEnabled || institutionalCommandNames.includes(type) || DVP_COMMAND_NAMES.includes(type) || RIGHTS_COMMAND_NAMES.includes(type) ? JOURNAL_EXECUTION_VERSION : 1);
     ensure(EXECUTION_VERSIONS.includes(version), 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
     // DvP commands exist only under version 3; a line that claims otherwise was not written by this market.
     if (this.replaying && DVP_COMMAND_NAMES.includes(type)) ensure(version >= 3, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
     // Credit rights commands were added with version 4 (no new execution rule; see docs/adr/0003-credit-rights-execution-version.md).
     if (this.replaying && RIGHTS_COMMAND_NAMES.includes(type)) ensure(version >= 4, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
+    if (this.replaying && RIGHTS_V5_COMMANDS.includes(type)) ensure(version >= FENCED_EXECUTION_VERSION, 'JOURNAL_EXECUTION_VERSION_UNSUPPORTED', 500);
     const requestedAt = at === undefined ? this.clock() : at;
     ensure(Number.isSafeInteger(requestedAt) && requestedAt >= 0 && requestedAt <= 8640000000000000, 'COMMAND_TIME_INVALID', 400);
     const now = !this.replaying && version >= 2 ? Math.max(requestedAt, this.lastInstitutionalTime) : requestedAt;
@@ -297,6 +311,10 @@ export class MarketService {
     } catch (e) { tx.rollback(); throw e; }
   }
   journalActor(actor) { return {user_id: actor.user_id, tenant_id: actor.tenant_id, roles: actor.roles.slice().sort()}; }
+  /** Version 5: a fence that version 4 allowed to be omitted must be present (428 Precondition Required). */
+  requireFence(name, value) { if (this.executionVersion >= FENCED_EXECUTION_VERSION) ensure(value !== undefined, 'FENCE_REQUIRED:' + name, 428); }
+  /** Whether new commands of this market run as version 5 (config fencing: 'REQUIRED', or a version 5 line in the journal). */
+  fencingStatus() { return {required: this.fencingRequired, version: this.fencingRequired ? FENCED_EXECUTION_VERSION : JOURNAL_EXECUTION_VERSION, source: this.config.fencing === 'REQUIRED' ? 'CONFIG' : this.fencingRequired ? 'JOURNAL' : 'NOT_REQUIRED'}; }
   assertActor(actor) {
     ensure(actor && typeof actor.user_id === 'string' && typeof actor.tenant_id === 'string' && Array.isArray(actor.roles) && actor.roles.every(r => ROLES.includes(r)), 'UNAUTHENTICATED', 401);
     if (actor.roles.includes('SYSTEM_CHECKPOINT')) ensure(actor.user_id === CHECKPOINT_ACTOR.user_id && actor.tenant_id === 'SYSTEM' && actor.roles.length === 1, 'UNAUTHENTICATED', 401);
@@ -682,6 +700,7 @@ export class MarketService {
     const r = this.s.reverifications.get(p.request_id);
     ensure(r, 'REVERIFICATION_NOT_FOUND', 404);
     ensure(r.status === 'OPEN', 'REVERIFICATION_ALREADY_CLOSED', 409);
+    this.requireFence('expected_epoch', p.expected_epoch);
     this.assertEpoch(r.asset_id, p.expected_epoch);
     const asset = this.s.assets.get(r.asset_id);
     if (p.decision === 'REQUEST_MORE_EVIDENCE') {
@@ -827,7 +846,7 @@ export class MarketService {
     return [...this.s.settlements.values()].filter(s => s.status === 'ON_HOLD').map(s => {
       const a = this.s.assets.get(s.asset_id), last = s.attempts[s.attempts.length - 1];
       return Object.assign(this.settlementView(s), {quantity: formatScaled(s.quantity, a.quantity_decimals), asset_title: a.title, asset_market_status: a.market_status,
-        hold_reason: last ? last.reason : null, release_allowed: a.market_status === 'LISTABLE'});
+        hold_reason: last ? last.reason : null, release_allowed: a.market_status === 'LISTABLE', current_epoch: this.epochOf(s.asset_id)});
     }).reverse();
   }
   riskAlerts() { return [...this.s.alerts.values()].reverse(); }
@@ -835,7 +854,7 @@ export class MarketService {
     const now = this.clock();
     return [...this.s.reverifications.values()].map(r => {
       const out = Object.assign({}, r);
-      if (r.status === 'OPEN') { const u = this.unmetPreconditions(r, this.s.assets.get(r.asset_id), now); out.unmet_preconditions = u.unmet; out.linkable_successor = u.successor ? u.successor.package_hash : null; }
+      if (r.status === 'OPEN') { const u = this.unmetPreconditions(r, this.s.assets.get(r.asset_id), now); out.unmet_preconditions = u.unmet; out.linkable_successor = u.successor ? u.successor.package_hash : null; out.current_epoch = this.epochOf(r.asset_id); }
       return out;
     }).reverse();
   }
@@ -1065,10 +1084,13 @@ const COMMANDS = {
       const st = this.s.settlements.get(p.settlement_id);
       ensure(st, 'SETTLEMENT_NOT_FOUND', 404);
       ensure(st.status === 'ON_HOLD', 'SETTLEMENT_NOT_ON_HOLD', 409);
+      this.requireFence('expected_epoch', p.expected_epoch);
       this.assertEpoch(st.asset_id, p.expected_epoch);
       if (p.action === 'UNWIND') this.unwindSettlement(tx, st.settlement_id, now, p.reason);
       else {
         ensure(this.s.assets.get(st.asset_id).market_status === 'LISTABLE', 'ASSET_STILL_SUSPENDED', 409);
+        // Version 5: a release is refused while a credit linked to the asset is disputed or invalidated.
+        if (this.executionVersion >= FENCED_EXECUTION_VERSION) ensure(!this.creditBlocksAsset(st.asset_id), 'CREDIT_RIGHTS_NOT_RESTORED', 409);
         // The recorded risk decision re-stamps the settlement with the asset's current eligibility epoch.
         tx.update(this.s.settlements, st.settlement_id, {status: 'FAILED_RETRYABLE', asset_epoch: this.epochOf(st.asset_id), epoch_restamped_by: actor.user_id});
         this.attemptSettlement(tx, st.settlement_id, now);

@@ -8477,6 +8477,56 @@
         }
       }
     },
+    "/api/v1/credits/{id}/assurance": {
+      "get": {
+        "summary": "Ten independent assurance layers (claim, evidence, result, attestation, registry, legal basis, asset, token, retirement, dispute) and three separate claim checks (double issuance, double counting, double transfer). Read-only; no layer or check decides a purchase",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v1_credits_id_assurance",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
     "/api/v1/credits/{id}/methodology-impact": {
       "get": {
         "summary": "Research what-if: the record quantified under every version of its methodology (read-only; the record keeps its version)",
@@ -9498,6 +9548,239 @@
         "x-roles": [
           "RISK_OFFICER",
           "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v2/credit-registry/reconciliations": {
+      "post": {
+        "summary": "Registry comparison v2: the statement carries its sequence number, fetch time and completeness. Stale or out-of-sequence statements are recorded only; partial ones clear nothing; findings are fingerprinted (first detected, continuing, resolved, recurred)",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "post_api_v2_credit_registry_reconciliations",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "registry_id",
+                  "statement"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "registry_id": {
+                    "type": "string",
+                    "enum": [
+                      "NFTM-MOCK-CREDIT-REGISTRY",
+                      "NFTM-MANUAL-REGISTRY"
+                    ]
+                  },
+                  "statement": {
+                    "type": "object",
+                    "required": [
+                      "registry_id",
+                      "source",
+                      "statement_seq",
+                      "as_of_ms",
+                      "fetched_at_ms",
+                      "complete",
+                      "total_entries",
+                      "entries"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "registry_id": {
+                        "type": "string",
+                        "enum": [
+                          "NFTM-MOCK-CREDIT-REGISTRY",
+                          "NFTM-MANUAL-REGISTRY"
+                        ]
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "MOCK_API",
+                          "MANUAL_STATEMENT"
+                        ]
+                      },
+                      "statement_seq": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000000
+                      },
+                      "as_of_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 8640000000000000
+                      },
+                      "fetched_at_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 8640000000000000
+                      },
+                      "complete": {
+                        "type": "boolean"
+                      },
+                      "total_entries": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000
+                      },
+                      "document_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "entries": {
+                        "type": "array",
+                        "maxItems": 10000,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "registry_reference",
+                            "credit_id",
+                            "status",
+                            "holder_tenant",
+                            "quantity"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "registry_reference": {
+                              "type": "string",
+                              "pattern": "^[A-Z0-9][A-Z0-9-]{2,80}$"
+                            },
+                            "credit_id": {
+                              "type": "string",
+                              "pattern": "^[A-Z0-9][A-Z0-9-]{2,40}$"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "ISSUED",
+                                "RETIRED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "holder_tenant": {
+                              "type": "string",
+                              "pattern": "^T-[A-Z0-9-]{1,40}$"
+                            },
+                            "quantity": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]{0,30})(\\.[0-9]{1,6})?$",
+                              "maxLength": 60
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "RISK_OFFICER",
+          "MARKET_ADMIN"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v2/credit-registry/finding-fingerprints": {
+      "get": {
+        "summary": "Finding fingerprints with their episodes; nothing is deleted",
+        "tags": [
+          "Rights"
+        ],
+        "operationId": "get_api_v2_credit_registry_finding_fingerprints",
+        "parameters": [
+          {
+            "name": "registry_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sandboxSession": []
+          }
+        ],
+        "x-roles": [
+          "MARKET_ADMIN",
+          "RISK_OFFICER",
+          "AUDITOR"
         ],
         "responses": {
           "200": {

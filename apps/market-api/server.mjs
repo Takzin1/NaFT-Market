@@ -197,6 +197,7 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
       verify_with: 'node tools/credit-verifier/verify-credit-package.mjs <package.json> --trusted-keys <keys.json>', boundary: CREDIT_PACKAGE_BOUNDARY}),
     'GET /api/v1/credit-package-keys': () => ({keys: {[packageKeyId]: packagePublicKey}, generated: packageSigner ? 'PASSED_IN' : 'IN_MEMORY_AT_START',
       note: 'Put the key in your own trusted-keys file only after confirming it by a separate channel. A key served over the same connection as a package does not prove who signed it.', boundary: CREDIT_PACKAGE_BOUNDARY}),
+    'GET /api/v1/credits/:id/assurance': ctx => market.creditAssurance(ctx.rawParam, ctx.auth.actor),
     'GET /api/v1/credits/:id/methodology-impact': ctx => market.creditMethodologyImpact(ctx.rawParam, ctx.auth.actor),
     'GET /api/v1/credits/:id/valuation': ctx => market.creditValuation(ctx.rawParam, ctx.auth.actor, {currency: ctx.query.get('currency') === 'USD' ? 'USD' : 'JPY'}),
     'GET /api/v1/rights-model': () => ({states: RIGHTS_STATES, terminal_states: TERMINAL_STATES, registry_states: REGISTRY_STATES, transitions: TRANSITIONS, conditions: CONDITIONS,
@@ -219,6 +220,7 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
       return {simulation: result, compare, boundary: SIMULATION_BOUNDARY};
     },
     'GET /api/v1/credit-registry': () => market.creditRegistryOverview(),
+    'GET /api/v2/credit-registry/finding-fingerprints': ctx => market.findingFingerprints({registry_id: ctx.query.get('registry_id') || undefined}),
     'POST /api/v1/admin/credit-registry/mock-step': (ctx, body) => {
       if (body.scenario) mockCreditRegistry.setScenario(body.scenario.request_id, body.scenario.value);
       return {result: creditRelay.step(), registry: 'NFTM-MOCK-CREDIT-REGISTRY'};
