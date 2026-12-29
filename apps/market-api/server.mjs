@@ -16,6 +16,7 @@ import {fileURLToPath} from 'node:url';
 import {ROUTES, buildOpenApi} from './routes.mjs';
 import {USERS, RELAY_ACTOR, loadCarbonActivities} from './sandbox-config.mjs';
 import {simulate, evidenceQualityExperiment, SIMULATION_BOUNDARY} from '../../packages/market-simulation/simulation.mjs';
+import {buildScenarios} from '../../packages/buyer-decision/scenarios.mjs';
 import {RIGHTS_STATES, TERMINAL_STATES, REGISTRY_STATES, TRANSITIONS, CONDITIONS, DISPUTE_CODES, RIGHTS_BOUNDARY} from '../../packages/rights-engine/rights-model.mjs';
 import {MarketError, fail, ensure} from '../../packages/shared/errors.mjs';
 import {sha256Hex, hashObject} from '../../packages/shared/canonical.mjs';
@@ -62,6 +63,7 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
   const packagePublicKey = publicKeyOf(packageKey), packageKeyId = keyIdOf(packagePublicKey);
   let carbonFixtures = null;
   const carbonActivities = () => (carbonFixtures ??= loadCarbonActivities());
+  let buyerScenarios = null;
   const supportProviders = {wallet: createMockWalletProvider(), custody: createRefusingCustodyProvider(), fiat: createMockFiatProvider()};
   const sessions = new Map(), buckets = new Map(), openapi = buildOpenApi();
   const staticFiles = new Map(readdirSync(WEB_DIR).filter(f => MIME[extname(f)]).map(f => ['/' + f, join(WEB_DIR, f)]));
@@ -334,6 +336,8 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
     'GET /api/v1/trust/key-history': () => market.keyHistory(),
     'GET /api/v1/trust/status': () => market.trustStatus(),
     'GET /api/v1/trust/checkpoints': () => market.checkpointStatements(),
+    // Built once on first use from synthetic worlds of their own; the market of this server is not read or changed.
+    'GET /api/v1/research/buyer-decision-scenarios': () => (buyerScenarios ??= buildScenarios().catch(error => { buyerScenarios = null; throw error; })),
     'GET /api/v1/research/continuum-summary': () => ({available: !!research, measured_only: true,
       boundary: 'Measured results of the P84 comparison on synthetic data. Not field efficacy, not production throughput, not used by the market.', summary: research}),
     'GET /api/v1/settlement/rails': () => ({rails: Object.values(RAILS), default_rail_by_currency: DEFAULT_RAIL, error_classes: RAIL_ERROR_CLASSES,

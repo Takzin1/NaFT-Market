@@ -28,7 +28,8 @@ from quantification_oracle import run as quantify  # noqa: E402
 DIMENSIONS = ["integrity", "reproducibility", "provenance", "attestation", "registry", "rights", "freshness"]
 ORDER = ["FAIL", "STALE", "UNKNOWN", "NOT_APPLICABLE", "PASS"]
 DEPENDENT = {"BUNDLED_WITH_ARTIFACT", "SAME_RESPONSE", "UNDECLARED"}
-SUSPECTED = {"DOUBLE_ISSUANCE", "DOUBLE_COUNTING", "DOUBLE_TRANSFER"}
+# Finding and dispute codes the market records for a suspected double claim, and the bare check names.
+SUSPECTED = {n + s for n in ("DOUBLE_ISSUANCE", "DOUBLE_COUNTING", "DOUBLE_TRANSFER") for s in ("", "_SUSPECTED")}
 PACKAGE_SCHEMA = "nftm-credit-verification-package/2"
 SIGNATURE_SCHEMA = "nftm-credit-package-signature/2"
 SECTIONS = ["credit", "methodology", "activity", "evidence", "quantification", "uncertainty", "lineage", "history", "reconciliation", "trades"]
@@ -601,7 +602,8 @@ def formula_edges(s):
             if not isinstance(e, dict):
                 continue
             if "input" in e:
-                want.add(("input:" + e["input"], "in:" + aid + ":" + e["input"]))
+                # monitoring_days is derived from the monitoring period; its node is the monitoring node.
+                want.add(("input:" + e["input"], "mon:" + aid if e["input"] == "monitoring_days" else "in:" + aid + ":" + e["input"]))
             if "param" in e:
                 want.add(("param:" + e["param"], "par:" + mkey + ":" + e["param"]))
             if "ref" in e:

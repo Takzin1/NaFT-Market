@@ -189,6 +189,9 @@ test('record states: RETIRED is never purchasable, ISSUED is not listed, a corre
   r = verifyCreditPackageV3(w3.pkg(c3), w3.context(c3));
   assert.equal(r.dimensions.freshness.status, 'STALE');
   assert.deepEqual(codes(r, 'freshness'), ['NEWER_METHODOLOGY_VERSION_KNOWN']);
+  // The rice formulas read the derived input monitoring_days, whose lineage node is the monitoring node (Gate F fix).
+  assert.equal(r.dimensions.integrity.status, 'PASS');
+  assert.equal(r.added_checks.find(c => c.check === 'LINEAGE_FORMULA_EDGES').status, 'PASS');
   assert.equal(r.dimensions.registry.status, 'NOT_APPLICABLE');
 });
 

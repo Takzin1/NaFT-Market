@@ -228,3 +228,4 @@ ol.trace { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 ol.trace > li.trace-step { position: relative; box-shadow: none; }
 ol.trace > li.trace-step + li.trace-step::before { content: "↓"; position: absolute; top: -12px; left: 18px; color: var(--ink-2); font-size: 12px; line-height: 1; }
 ol.trace h3 { margin: 0 0 8px; font-size: 14px; }
+ul.plain { list-style: none; padding-left: 0; margin: 0; }

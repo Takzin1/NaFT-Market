@@ -39,7 +39,10 @@ export const DEFAULT_POLICY = Object.freeze({max_package_age_ms: 7 * 86400000, m
 const DEPENDENT = ['BUNDLED_WITH_ARTIFACT', 'SAME_RESPONSE', 'UNDECLARED'];
 const LISTABLE = ['ISSUED', 'LISTED', 'TRANSFERRED'];
 const NEVER_PURCHASABLE = ['RETIRED', 'INVALIDATED'];
-const SUSPECTED = ['DOUBLE_ISSUANCE', 'DOUBLE_COUNTING', 'DOUBLE_TRANSFER'];
+// A suspected double claim, as the market records it: a reconciliation finding (DOUBLE_ISSUANCE_SUSPECTED) or the code of
+// a dispute (DOUBLE_ISSUANCE_SUSPECTED, DOUBLE_COUNTING_SUSPECTED, DOUBLE_TRANSFER_SUSPECTED). The bare check names count too.
+const SUSPECTED = new Map(['DOUBLE_ISSUANCE', 'DOUBLE_COUNTING', 'DOUBLE_TRANSFER'].flatMap(n => [[n, n], [n + '_SUSPECTED', n]]));
+const suspectedOf = code => typeof code === 'string' ? SUSPECTED.get(code) : undefined;
 export const BOUNDARY = 'Version 3 adds checks against material the buyer obtained separately. A PASS in any dimension, or market eligibility PASS, is not a purchase '
   + 'decision, a certification, a registry holding or a legal right: a person decides. A hash match shows byte equality with what the buyer holds, not that '
   + 'a document is original or true. Times are claimed by the signer: no trusted external timestamp was checked. All assets and documents are synthetic.';
@@ -114,7 +117,8 @@ function formulaEdges(s) {
   for (const [name, f] of Object.entries(pack.formulas)) {
     const from = 'calc:' + aid + ':' + name, want = new Set(['gate>gate:' + aid]);
     const walk = e => { if (!e || typeof e !== 'object') return;
-      if ('input' in e) want.add('input:' + e.input + '>in:' + aid + ':' + e.input);
+      // monitoring_days is derived from the monitoring period, not declared: its node is the monitoring node.
+      if ('input' in e) want.add('input:' + e.input + '>' + (e.input === 'monitoring_days' ? 'mon:' + aid : 'in:' + aid + ':' + e.input));
       if ('param' in e) want.add('param:' + e.param + '>par:' + mkey + ':' + e.param);
       if ('ref' in e) want.add('ref:' + e.ref + '>calc:' + aid + ':' + e.ref);
       for (const x of e.args || []) walk(x); };
@@ -338,7 +342,7 @@ export function verifyCreditPackageV3(pkg, ctx = {}) {
   // Rights: the market record's state. A market record never establishes a legal right.
   const state = s.credit?.state ?? null, rcodes = [];
   const open = (Array.isArray(s.reconciliation?.findings) ? s.reconciliation.findings : []).filter(f => f?.status === 'OPEN').map(f => f.code);
-  const suspected = open.filter(code => SUSPECTED.includes(code));
+  const suspected = [...new Set([...open.map(suspectedOf), state === 'DISPUTED' ? suspectedOf(s.credit?.dispute?.code) : undefined].filter(Boolean))];
   if (stopped) dims.rights = dim('UNKNOWN', ['CONTENT_CHECKS_NOT_RUN']);
   else {
     if (!LISTABLE.includes(state)) rcodes.push('STATE:' + state);

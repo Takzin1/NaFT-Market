@@ -207,6 +207,7 @@ export const ROUTES = Object.freeze([
   R('GET', '/api/v1/trust/key-history', {auth: 'user', roles: ['MARKET_ADMIN', 'RISK_OFFICER', 'AUDITOR'], summary: 'Hash-chained key history derived from the audit log; pin the head to detect a rewrite', tag: 'Trust'}),
   R('GET', '/api/v1/trust/status', {auth: 'user', roles: ['MARKET_ADMIN', 'RISK_OFFICER', 'AUDITOR'], summary: 'Trust anchors, authorization policy, keys and time assurance (anchors taken from this response are not independent)', tag: 'Trust'}),
   R('GET', '/api/v1/trust/checkpoints', {auth: 'user', roles: ['MARKET_ADMIN', 'AUDITOR'], summary: 'Unsigned checkpoint statements of the journal, for a signer outside the market', tag: 'Trust'}),
+  R('GET', '/api/v1/research/buyer-decision-scenarios', {auth: 'public', summary: 'Buyer decision support for eight synthetic scenarios (Buyer Verification v3 findings, missing material, questions and actions open to a person; never a decision)', tag: 'Research'}),
   R('GET', '/api/v1/research/continuum-summary', {auth: 'public', summary: 'Research Console: measured A–D comparison results (synthetic data, read-only; the market never acts on them)', tag: 'Research'}),
   R('GET', '/api/v1/admin/invariants', {auth: 'user', roles: ['MARKET_ADMIN', 'RISK_OFFICER'], summary: 'Ledger conservation, supply and audit chain check', tag: 'Admin'}),
   R('GET', '/api/v1/openapi.json', {auth: 'public', summary: 'This API description', tag: 'Meta'}),

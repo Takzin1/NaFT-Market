@@ -2,7 +2,7 @@
 // Environmental value screens in a real browser: the seller registers a synthetic activity and moves it to the registry,
 // the risk officer verifies it in the page (the statement hash is computed in the browser), the operator has the mock registry
 // answer and reconciles, the seller links a market asset, and the detail page traces evidence → methodology → calculation →
-// verification → registry → market. The ten tabs, the methodology registry, the simulator, the rights model, the laboratory
+// verification → registry → market. The eleven tabs, the methodology registry, the simulator, the rights model, the laboratory
 // and the auditor's read-only audit trail are checked against the API.
 import {createRequire} from 'node:module';
 import {randomBytes} from 'node:crypto';
@@ -25,7 +25,7 @@ const app = createMarketApp({market, bundle: fixtures.bundle, internalSecret: ra
 await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
 const base = 'http://127.0.0.1:' + app.server.address().port + '/';
 const apiGet = path => fetch(base + 'api/v1' + path).then(r => r.json());
-const TABS = ['概要', 'クレジット', '証憑', '方法論', '検証', '板の模擬', '保有', '権利の状態', '監査の記録', '研究室'];
+const TABS = ['概要', 'クレジット', '証憑', '方法論', '検証', '板の模擬', '保有', '権利の状態', '監査の記録', '研究室', '買い手の判断材料'];
 const REASON = '合成のサンドボックスでの判断として記録します。';
 let browser, passed = 0;
 const step = text => console.log('  ok', ++passed, text);
@@ -75,7 +75,7 @@ try {
   assert.equal(await page.locator('[data-testid="simulation-compare"] tr[data-quality]').count(), 3);
   await go('carbon/credits');
   assert.match(await page.locator('#view').textContent(), /クレジットの表示には上部の「利用者」から/);
-  step('before login: ten tabs, the demo label, the methodology registry, the 12-state model and the simulator; private tabs ask for a login');
+  step('before login: eleven tabs, the demo label, the methodology registry, the 12-state model and the simulator; private tabs ask for a login');
 
   // 1. The seller registers a synthetic activity, quantifies it and asks for verification.
   await as('u-seller-farm');

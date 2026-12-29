@@ -11661,6 +11661,42 @@
         }
       }
     },
+    "/api/v1/research/buyer-decision-scenarios": {
+      "get": {
+        "summary": "Buyer decision support for eight synthetic scenarios (Buyer Verification v3 findings, missing material, questions and actions open to a person; never a decision)",
+        "tags": [
+          "Research"
+        ],
+        "operationId": "get_api_v1_research_buyer_decision_scenarios",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Role or tenant blocked"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict (state, idempotency or fail-closed rule)"
+          },
+          "422": {
+            "description": "Verification failed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
     "/api/v1/research/continuum-summary": {
       "get": {
         "summary": "Research Console: measured A–D comparison results (synthetic data, read-only; the market never acts on them)",

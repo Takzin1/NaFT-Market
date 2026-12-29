@@ -581,22 +581,29 @@ export const rightsMethods = {
     };
   },
   /**
-   * Registry data of this market as claim-ledger input: one block per confirmed credit (serials are the issued quantity in
-   * millionths), and the confirmed transfers and retirements from the hash-chained history, numbered per registry.
+   * Registry data of this market as claim-ledger input: one block per confirmed credit, and the confirmed transfers and
+   * retirements from the hash-chained history, numbered per registry. The market holds no registry serial numbers, so each
+   * block gets a run of positions of its own (the issued quantity in millionths), one run after another within a
+   * registry. Two credits therefore never share a position: SERIALS_ISSUED_TWICE cannot come from market data, and a
+   * second issuance of the same claim shows as SAME_CLAIM_ISSUED_TWICE. (Gate F fix: every block used to start at 1, so
+   * any two credits of one registry were reported as serials issued twice.)
    */
   claimLedgerInput() {
-    const blocks = [], events = [], seq = new Map();
+    const blocks = [], events = [], seq = new Map(), nextPosition = new Map();
     const credits = [...this.s.credits.values()].filter(c => c.registry && c.state !== 'INVALIDATED').sort((a, b) => a.credit_id < b.credit_id ? -1 : 1);
     for (const c of credits) {
-      const units = parseScaled(c.registry.issued_quantity, 6, 'CREDIT_QUANTITY_INVALID');
-      if (units <= 0n || units > BigInt(Number.MAX_SAFE_INTEGER)) continue;
-      blocks.push({registry_id: c.registry.registry_id, block_id: c.registry.registry_reference, serial_start: 1, serial_end: Number(units), holder: c.registrant_tenant, activity_id: c.activity_id, field_id: null,
+      const units = parseScaled(c.registry.issued_quantity, 6, 'CREDIT_QUANTITY_INVALID'), reg = c.registry.registry_id;
+      const start = nextPosition.get(reg) ?? 1, end = BigInt(start) + units - 1n;
+      if (units <= 0n || end > BigInt(Number.MAX_SAFE_INTEGER)) continue;
+      nextPosition.set(reg, Number(end) + 1);
+      const span = {serial_start: start, serial_end: Number(end)};
+      blocks.push({registry_id: reg, block_id: c.registry.registry_reference, ...span, holder: c.registrant_tenant, activity_id: c.activity_id, field_id: null,
         methodology_id: c.methodology.methodology_id, methodology_version: c.methodology.methodology_version, monitoring: c.monitoring, evidence_root: c.evidence_root, credit_id: c.credit_id});
       let holder = c.registrant_tenant;
       for (const h of c.history) {
         if (h.transition !== 'CONFIRM_TRANSFER' && h.transition !== 'CONFIRM_RETIREMENT') continue;
-        events.push({registry_id: c.registry.registry_id, event_id: c.credit_id + ':' + h.seq, at: h.at, journal_seq: h.journal_seq ?? 0, type: h.transition === 'CONFIRM_TRANSFER' ? 'TRANSFER' : 'RETIREMENT',
-          serial_start: 1, serial_end: Number(units), from: holder, ...(h.transition === 'CONFIRM_TRANSFER' ? {to: h.evidence.to_tenant} : {})});
+        events.push({registry_id: reg, event_id: c.credit_id + ':' + h.seq, at: h.at, journal_seq: h.journal_seq ?? 0, type: h.transition === 'CONFIRM_TRANSFER' ? 'TRANSFER' : 'RETIREMENT',
+          ...span, from: holder, ...(h.transition === 'CONFIRM_TRANSFER' ? {to: h.evidence.to_tenant} : {})});
         if (h.transition === 'CONFIRM_TRANSFER') holder = h.evidence.to_tenant;
       }
     }
