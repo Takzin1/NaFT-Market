@@ -5,7 +5,43 @@
 | 読み手 | 品質の根拠を確かめるエンジニア、審査員 |
 | 目的 | 実行したテストと結果、テストで見つけて直した不具合、確かめていないことを示す |
 | 参照するコード | `tests/`、`scripts/run-tests.mjs`、`.github/workflows/ci.yml` |
-| 検証の範囲 | PROJECT VERITAS の Gate A から Gate G の節は 2026-12-29 の実行結果です。環境価値の基盤の節は 2026-12-22 の実行結果です。Carbon Exchange の Phase II の節は 2026-12-08 の実行結果です。P83、P84 の節は 2026-12-07 の実行結果です。P82 の節は 2026-12-01 の実行結果です。「結果」以降の節は P81 の時点（2026-11-30）の記録で、P81.5 では画面の文言を変えたため、E2E の期待値を更新し、全件を再実行しました |
+| 検証の範囲 | PROJECT VERITAS の Gate A から Gate H の節は 2026-12-29 の実行結果です。環境価値の基盤の節は 2026-12-22 の実行結果です。Carbon Exchange の Phase II の節は 2026-12-08 の実行結果です。P83、P84 の節は 2026-12-07 の実行結果です。P82 の節は 2026-12-01 の実行結果です。「結果」以降の節は P81 の時点（2026-11-30）の記録で、P81.5 では画面の文言を変えたため、E2E の期待値を更新し、全件を再実行しました |
+
+## PROJECT VERITAS の Gate H（2026-12-29）
+
+Gate H のコードとデータのコミット `a56d925` を別の作業ツリーに取り出し、Gate G と同じ環境（Linux、Node.js 22.23.5）で実行しました。この Gate では審査員向けのデモと再現用の合成データ、PoC の量を合成データで測るスクリプト、実行したノートブック、テスト3件を足しました。続くコミットでは文書だけを変えます。全体の結果は [PROJECT_VERITAS_IMPLEMENTATION_REPORT](veritas/PROJECT_VERITAS_IMPLEMENTATION_REPORT.md) にあります。
+
+| 検査 | 結果 |
+| --- | --- |
+| `NFTM_REQUIRE_ORACLE=1 npm test` | 383件のうち383件が成功し、失敗とスキップは0件。Gate G までの380件はテストを変えずに成功し、足したテストは3件 |
+| Node.js 20.20.2 と 24.24.0 での `NFTM_REQUIRE_ORACLE=1 npm test` | どちらも383件のうち383件が成功。配布元の SHASUMS256 と照合した実行ファイルを使った |
+| `npm run test:e2e` | 7本（16、13、7、7、13、10、7の手順）がすべて成功 |
+| `contracts/` の `npm test` | 28件のうち28件が成功 |
+| `npm run bench:quick`、`npm run bench:reverify:quick` | どちらも正しさの検査に合格 |
+| `npm run scenarios:buyer -- --check` | 作り直した JSON と日本語の報告が、コミットしたものと同じ |
+| `npm run demo:veritas:check` | 写したコマンドが11個すべてで保存した報告を返した。作り直した84個のファイルが同じで、11個の `trust-bundle.json` は比べていない |
+| `npm run demo`、`npm run demo:connected` | 成功 |
+| `npm run openapi` | API の経路は変えていない。生成し直しても `docs/openapi.json` に差分はなかった |
+| `npm run formal:rights`（固定した jar） | 実行の前に止まった（終了コード2）。取得した jar の SHA-256 が `660e7b33…` で、固定値の `28db9aef…` と合わない。照合は外していない |
+| 静的解析（ESLint 9.39.5、`@eslint/js` の推奨の規則） | 203個のファイルで、構文の誤りと定義のない名前は0件。指摘47件（空のブロック9件、使わない変数38件）のうち、37件は VERITAS の前からある行、10件は VERITAS が書いた行で、どれもわざと値を捨てる分割代入だった。設定はコミットしていない。結果は `reports/veritas/static-analysis-eslint.json` |
+| Python の6つのファイル（`tests/oracle/` の4つ、`scripts/docs/make-demo-gif.py`、`scripts/research/build-notebooks.py`） | `ast` で構文を読めた |
+| `core/` と `ieee/` | PR #10 の先頭のコミット（`10eab8c`）から差分なし |
+| 秘密鍵、ローカルのパス、認証情報の文字列の検索 | Gate H の差分で0件 |
+
+足した3件のテストは次のとおりです。
+
+| ファイル | 件数 | 確かめること |
+| --- | --- | --- |
+| `tests/integration/veritas-judge-demo.test.mjs` | 1 | 11個の報告の適格性と合成のラベル。どの報告も判断をせず、法的な権利を `NOT_ESTABLISHED`、時刻を `UNVERIFIED` とすること。秘密鍵とローカルのパスがないこと。`--check` が保存したデータで成功し、値を1つ変えた写しでは失敗してそのフォルダを示すこと |
+| `tests/research/veritas-notebook.test.mjs` | 2 | ノートブック07が誤りなく実行され、合成のラベルと期待する出力を持ち、ローカルのパスがないこと。PoC のスクリプトを1回の実行で作り直すと、環境と機械の時間を除いてコミットした報告と同じになること。D が A より遅い行と B の必要のない保留があり、C と D には必要のない保留も見逃しもないこと |
+
+この Gate で見つけて直したことは次のとおりです。
+
+- 審査員向けのデモの `--check` は、市場が乱数で作る承認の ID が `trust-bundle.json` に入るため、このファイルで必ず失敗しました。保存したデータに写したコマンドを実行し直して報告を比べ、`trust-bundle.json` だけをバイトの比較から外しました。理由は `index.json` と README に書きました。
+- PoC のスクリプトが絶対パスの `--out` をリポジトリの下につないでいました。`resolve` で解決するように直しました。
+- ノートブック07の限界の節を書く途中で、記録のない事柄（ベンチマークの実行中に、ほかの作業が同じ機械で動いたこと）を書いていました。コミットの前に、記録のある限界（1,000,000件はどの条件も1回だけ、C は 100,000件まで）に直しました。
+
+このブランチの CI は Draft PR を開くまで動きません（push で動くのは指定した3つのブランチだけ）。顧客や協力者との PoC、信頼できる外部のタイムスタンプ、真正性を確かめた TLC での実行は確かめていません。
 
 ## PROJECT VERITAS の Gate G（2026-12-29）
 

@@ -32,6 +32,17 @@ NaFT の dMRV（証憑・再検証基盤）をバックエンドに、環境価�
 
 `npm start -- --memory --seed institutional` で、あおば食品の取引に1人の承認が必要な合成デモを起動できます。「購入者：あおば食品」で依頼を作り、「あおば食品の承認担当（合成）」で内容を確認します。
 
+## PROJECT VERITAS Phase I
+
+ブランチ `feat/veritas-phase1-integrated-assurance`（PR #10 の先頭 `10eab8c` から作成、未マージ）では、クレジットの権利の記録、署名の鍵の信頼、買い手の検証を、市場のコードを使わずに確かめられるようにしました。データはすべて合成です。検証の道具が返す PASS は購入の判断、認証、登録簿上の保有、法的な権利のどれでもなく、決めるのは人です。
+
+`npm run demo:veritas:check` は `examples/veritas-buyer-packages/` にある合成のパッケージ11個に、リポジトリの外に写した検証のコマンドを実行し直し、保存した報告と同じになるかを確かめます。2026-12-29 の実行では、`npm test` は Node.js 20.20.2、22.23.5、24.24.0 のどれでも383件のうち383件が成功しました。TLA+ のモデルの結果は真正性を確かめていない jar で得たもので、形式検証の成功には数えていません。
+
+- [実装の報告](docs/veritas/PROJECT_VERITAS_IMPLEMENTATION_REPORT.md)（所有者に決めてもらう事項は7章）
+- [権利の記録](docs/veritas/RIGHTS_ASSURANCE_MODEL.md)、[鍵の信頼](docs/veritas/CRYPTOGRAPHIC_TRUST_MODEL.md)、[買い手の検証のバージョン3](docs/veritas/BUYER_VERIFICATION_V3.md)、[脅威と対策](docs/veritas/THREAT_MODEL.md)
+- [形式検証](docs/veritas/FORMAL_VERIFICATION_REPORT.md)、[再検証のベンチマーク](docs/veritas/BENCHMARK_REPORT.md)、[研究の新しさ](docs/veritas/RESEARCH_NOVELTY_MATRIX.md)、[主張と根拠](docs/veritas/CLAIMS_EVIDENCE_MATRIX.md)
+- [顧客との PoC の手順](docs/veritas/CUSTOMER_POC_PROTOCOL.md)、[未踏アドバンスト（SPRING 2027）の研究計画（案）](docs/veritas/MITOU_ADVANCED_SPRING_2027_RESEARCH_PLAN.md)、[実行したノートブック](notebooks/07_VERITAS_Phase_I.ipynb)
+
 ## ライセンス
 
 本リポジトリにはライセンスを付与していない（All rights reserved）。
