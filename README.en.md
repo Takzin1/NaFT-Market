@@ -131,10 +131,10 @@ For the E2E run, install Playwright outside the repository dependencies: `npm in
 
 | Check | Result | Conditions |
 | --- | --- | --- |
-| `npm test` | 312 of 312 pass (251 before the environmental value work, 61 added by it; see [TEST_REPORT](docs/TEST_REPORT.md)) | Node.js 22.23.5 (local, 2026-12-22); Node.js 20 and 24 in CI |
+| `npm test` | 318 of 318 pass (312 after the environmental value work, 6 contract tests for the PR #9 buyer package added by PROJECT VERITAS Gate A; see [TEST_REPORT](docs/TEST_REPORT.md)) | Node.js 22.23.5 (local, 2026-12-29); Node.js 20 and 24 in CI |
 | Python oracle for distribution | 1,503 cases agree with the JavaScript engine | Python 3 `fractions` |
 | Python oracle for P84 | Ground-truth labels and every reported confusion matrix are recounted and agree | Python 3 standard library |
-| `npm run test:e2e` | 16 of 16 P81 steps, 13 of 13 P82 steps, 7 of 7 reviewer-demo checks, 7 of 7 institutional steps, 13 of 13 settlement-center steps and 10 of 10 environmental value steps pass (local, 2026-12-22) | Chromium (Playwright 1.63.0), desktop, 375 px and 390 px widths |
+| `npm run test:e2e` | 16 of 16 P81 steps, 13 of 13 P82 steps, 7 of 7 reviewer-demo checks, 7 of 7 institutional steps, 13 of 13 settlement-center steps and 10 of 10 environmental value steps pass (local, 2026-12-29) | Chromium (Playwright 1.63.0), desktop, 375 px and 390 px widths |
 | `npm run formal`, `formal:all` | 22 and 23 checks, all as expected (local, 2026-12-07) | TLC 1.8.0, OpenJDK 21 |
 | GitHub Actions | Tests, E2E, quick research gates and the TLA+ quick tier run on every PR; results are on the PR page | Node 20, 22, 24 |
 

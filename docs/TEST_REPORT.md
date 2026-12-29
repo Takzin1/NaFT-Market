@@ -5,7 +5,23 @@
 | 読み手 | 品質の根拠を確かめるエンジニア、審査員 |
 | 目的 | 実行したテストと結果、テストで見つけて直した不具合、確かめていないことを示す |
 | 参照するコード | `tests/`、`scripts/run-tests.mjs`、`.github/workflows/ci.yml` |
-| 検証の範囲 | 環境価値の基盤の節は 2026-12-22 の実行結果です。Carbon Exchange の Phase II の節は 2026-12-08 の実行結果です。P83、P84 の節は 2026-12-07 の実行結果です。P82 の節は 2026-12-01 の実行結果です。「結果」以降の節は P81 の時点（2026-11-30）の記録で、P81.5 では画面の文言を変えたため、E2E の期待値を更新し、全件を再実行しました |
+| 検証の範囲 | PROJECT VERITAS の Gate A の節は 2026-12-29 の実行結果です。環境価値の基盤の節は 2026-12-22 の実行結果です。Carbon Exchange の Phase II の節は 2026-12-08 の実行結果です。P83、P84 の節は 2026-12-07 の実行結果です。P82 の節は 2026-12-01 の実行結果です。「結果」以降の節は P81 の時点（2026-11-30）の記録で、P81.5 では画面の文言を変えたため、E2E の期待値を更新し、全件を再実行しました |
+
+## PROJECT VERITAS の Gate A（2026-12-29）
+
+`feat/veritas-phase1-integrated-assurance`（PR #10 の先頭 `10eab8c` から作成）で、Linux、Node.js 22.23.5、Python 3.13.18、OpenJDK 21.0.13.1、Chromium を使って実行しました。この Gate では PR #9 の署名付きの買い手パッケージを読むアダプタと契約のテストを足し、既存のコードは変えていません。統合の前と後の比べ方と PR #9 の系列の結果は [ベースラインのテストの記録](veritas/BASELINE_TEST_REPORT.md) にあります。
+
+| 検査 | 結果 |
+| --- | --- |
+| `NFTM_REQUIRE_ORACLE=1 npm test` | 318件のうち318件が成功し、失敗とスキップは0件。統合の前は312件のうち312件が成功していた。足したテストは `tests/integration/jump-contract.test.mjs` の6件 |
+| `npm run test:e2e` | 6本（16、13、7、7、13、10の手順）がすべて成功 |
+| `contracts/` の `npm test` | 28件のうち28件が成功 |
+| `npm run bench:quick` | 正しさの検査に合格 |
+| `npm run demo`、`npm run demo:connected` | 成功 |
+| `npm run openapi` のあとの `git diff --exit-code docs/openapi.json` | 差分なし |
+| `node scripts/formal/run-tlc.mjs --tier quick --download`（CI と同じ TLA+ の速い検査） | 失敗（終了コード2）。取得した `tla2tools.jar` の SHA-256 が `660e7b33…` で、固定値の `28db9aef…` と合わない。v1.8.0 の配布ファイルが同じ URL のまま置き換わったため。固定値を変えずに作業用のマニフェストで実行した結果は [ベースラインのテストの記録](veritas/BASELINE_TEST_REPORT.md) にあり、成功の代わりにはしない |
+
+足した6件のテストは、PR #9 がコミットしたパッケージの点検、PR #9 の `market-contract.mjs` が前提にする市場の振る舞い、署名を作り直さない改ざん、署名を作り直した偽造（原本の CSV との食い違いで見つかる場合と、別の経路のピンでしか見つからない場合）、適格や認証を名乗るパッケージ、知らない演算子と読めない原本を確かめます。
 
 ## 環境価値の基盤（Phase IV、2026-12-22）
 
