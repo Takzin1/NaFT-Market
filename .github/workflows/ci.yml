@@ -143,3 +143,7 @@ jobs:
         run: node scripts/formal/run-tlc.mjs --download --tier quick --no-write
       - name: DvP settlement model, quick tier (same jar; correct model PASS, every mutant VIOLATED on its target)
         run: node scripts/formal/run-tlc.mjs --manifest formal/tla/dvp-checks.json --download --tier quick --no-write
+      - name: VERITAS rights and keys models, quick tier (same jar and pin; correct model PASS, every mutant, limit and witness VIOLATED on its target)
+        run: |
+          node scripts/formal/run-tlc.mjs --manifest formal/tla/veritas-rights-checks.json --download --tier quick --no-write
+          node scripts/formal/run-tlc.mjs --manifest formal/tla/veritas-keys-checks.json --download --tier quick --no-write

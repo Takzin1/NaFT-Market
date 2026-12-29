@@ -2,11 +2,11 @@
 // evidence inspector, methodology registry, verification dashboard, order-book simulator, portfolio, rights state explorer,
 // audit trail and research laboratory. Read views render API responses as they are; every change goes through a POST route
 // (MarketService.execute). Nothing here computes a quantity, a price or a verdict of its own.
-import {CARBON_JA as T, CREDIT_STATE_JA, CREDIT_TRANSITION_JA, CREDIT_ACTOR_JA, CREDIT_CONDITION_JA, CREDIT_DISPUTE_JA, CARBON_NODE_JA, CARBON_STATUS_JA} from './messages-ja.js';
+import {CARBON_JA as T, CREDIT_STATE_JA, CREDIT_TRANSITION_JA, CREDIT_ACTOR_JA, CREDIT_CONDITION_JA, CREDIT_DISPUTE_JA, CARBON_NODE_JA, CARBON_STATUS_JA, BUYER_DECISION_JA as B} from './messages-ja.js';
 
 const root = '/api/v1';
-const TABS = ['overview', 'credits', 'evidence', 'methodologies', 'verification', 'simulator', 'portfolio', 'rights', 'audit', 'lab'];
-const OPEN_TABS = ['overview', 'methodologies', 'simulator', 'rights'];          // readable without logging in (public routes only)
+const TABS = ['overview', 'credits', 'evidence', 'methodologies', 'verification', 'simulator', 'portfolio', 'rights', 'audit', 'lab', 'decision'];
+const OPEN_TABS = ['overview', 'methodologies', 'simulator', 'rights', 'decision'];          // readable without logging in (public routes only)
 const STAFF_TABS = ['audit'];
 const CREDIT_ID = /^CRL-[0-9]{6}$/;
 const VERIFIER_PATH = 'tools/credit-verifier/verify-credit-package.mjs';
@@ -436,7 +436,42 @@ export function carbonViews({h, api, act, has, needLogin, state, fmtTime, badge,
       h('p', {class: 'muted small'}, c.lineage.note)));
   }
 
-  const pages = {overview, credits, evidence, methodologies, verification, simulator, portfolio, rights, audit, lab};
+  // -------------------------------------------------------------- 11 buyer decision support (public, synthetic scenarios)
+  // Renders the scenario JSON as it is. Nothing here buys, approves or ranks: the decision box always says undecided.
+  const dimBadge = s => badge(ja(B.status, s), s === 'PASS' ? 'ok' : s === 'FAIL' ? 'danger' : s === 'NOT_APPLICABLE' ? 'info' : 'warn');
+  const codeList = list => list.length ? h('ul', {class: 'plain small'}, list.map(c => h('li', null, ja(B.code, c), B.code[c] ? code(c) : null, B.code[c] ? null : mono(c)))) : '—';
+  function decisionItem(i) {
+    const e = i.market_eligibility, sg = i.signals;
+    return h('section', {class: 'card', 'data-testid': 'decision-item', 'data-label': i.label, 'data-eligibility': e.status},
+      h('h3', null, ja(B.label, i.label), code(i.label)),
+      table([B.dimensionTitle, B.result, B.codes], ['integrity', 'reproducibility', 'provenance', 'attestation', 'registry', 'rights', 'freshness'].map(d =>
+        h('tr', {'data-dimension': d, 'data-status': i.dimensions[d].status}, h('td', null, h('span', {title: B.dimensionHelp[d]}, B.dimension[d])), h('td', null, dimBadge(i.dimensions[d].status)), h('td', null, codeList(i.dimensions[d].codes)))), {stack: true}),
+      kv([[B.eligibility, h('span', {'data-testid': 'decision-eligibility'}, dimBadge(e.status), e.never_purchasable ? h('strong', null, ' ', B.neverPurchasable) : null)],
+        [B.market, h('span', null, B.state, ' ', mono(i.market.state), '、', B.assetStatus, ' ', mono(i.market.asset_market_status ?? '—'))],
+        [B.openFindings, i.market.open_findings.length ? i.market.open_findings.map(f => mono(f)) : '—'],
+        [B.trustPath, sg.trust_path ? mono(sg.trust_path.kind + (sg.trust_path.channel ? ' / ' + sg.trust_path.channel : '')) : '—'], [B.keyStatus, mono(sg.key_status ?? '—')],
+        [B.evidenceContent, mono(sg.evidence_content ?? '—')], [B.registryStatement, sg.registry_statement ? h('span', null, dimBadge(sg.registry_statement.status), ' ', sg.registry_statement.problems.map(p => mono(p))) : '—']]),
+      h('p', {class: 'muted small'}, B.eligibilityRule),
+      i.claim_checks ? h('div', null, h('h4', null, B.claimChecks), h('ul', {class: 'plain small'}, i.claim_checks.map(c => h('li', null, mono(c.check), ' ', dimBadge(c.status)))), h('p', {class: 'muted small'}, B.claimScope)) : null,
+      i.missing_material.length ? h('div', {'data-testid': 'decision-missing'}, h('h4', null, B.missing), h('ul', null, i.missing_material.map(m => h('li', null, ja(B.material, m.material), '（', ja(B.from, m.from), '）', code(m.shown_by))))) : null,
+      i.questions_for_a_person.length ? h('div', {'data-testid': 'decision-questions'}, h('h4', null, B.questions), h('ul', null, i.questions_for_a_person.map(q => h('li', {'data-question': q.question}, ja(B.question, q.question), q.code ? code(q.code) : null)))) : null,
+      h('div', {'data-testid': 'decision-actions'}, h('h4', null, B.actions), h('p', {class: 'muted small'}, B.actionsNote), h('ul', null, i.actions_open_to_a_person.map(a => h('li', {'data-action': a}, ja(B.action, a))))),
+      h('div', {class: 'notice info', 'data-testid': 'decision-box', 'data-decision': i.decision.status}, h('strong', null, B.decision), '：', B.undecided));
+  }
+  async function decision(view, id) {
+    const set = await get('/research/buyer-decision-scenarios');
+    const chosen = set.scenarios.find(s => s.scenario_id === id) || set.scenarios[0];
+    view.append(card(B.title, h('p', null, B.lead), h('div', {class: 'notice warn', 'data-testid': 'decision-boundary'}, B.boundary),
+      h('nav', {class: 'row-actions', 'aria-label': B.pick, 'data-testid': 'decision-scenarios'}, set.scenarios.map(s => h('a', {class: 'btn-link', href: '#/carbon/decision/' + enc(s.scenario_id),
+        'aria-current': s === chosen ? 'page' : null, 'data-scenario': s.scenario_id}, ja(B.scenario, s.scenario_id)))),
+      h('div', {class: 'row-actions'}, h('button', {type: 'button', class: 'secondary', 'data-testid': 'decision-download', onclick: () => download('buyer-decision-scenarios.json', set)}, B.download))));
+    view.append(h('section', {class: 'card', 'data-testid': 'decision-scenario', 'data-scenario': chosen.scenario_id}, h('h2', null, ja(B.scenario, chosen.scenario_id), code(chosen.scenario_id)),
+      h('p', null, ja(B.scenarioNote, chosen.scenario_id)), h('h3', null, B.timeline),
+      h('ol', {'data-testid': 'decision-timeline'}, chosen.timeline.map(t => h('li', {'data-step': t.step, 'data-outcome': t.outcome}, ja(B.step, t.step), '：', t.outcome === 'APPLIED' ? B.applied : h('span', null, B.refused, '（', ja(B.code, t.code), '）', code(t.code)))))));
+    for (const i of chosen.items) view.append(decisionItem(i));
+  }
+
+  const pages = {overview, credits, evidence, methodologies, verification, simulator, portfolio, rights, audit, lab, decision};
   async function carbon(view) {
     const [first, arg] = segments();
     const tab = TABS.includes(first) ? first : 'overview';

@@ -1,0 +1,19 @@
+{
+  "obtained_via": {
+    "channel": "REGISTRY_PORTAL"
+  },
+  "statement": {
+    "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+    "source": "MOCK_API",
+    "as_of_ms": 1796000400000,
+    "entries": [
+      {
+        "registry_reference": "MCR-REF-CRR-000001",
+        "credit_id": "CRL-000001",
+        "status": "ISSUED",
+        "holder_tenant": "T-TRADE",
+        "quantity": "60"
+      }
+    ]
+  }
+}

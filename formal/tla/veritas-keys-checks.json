@@ -1,0 +1,185 @@
+{
+  "spec": "VeritasKeys",
+  "results_dir": "formal/results/veritas/keys",
+  "view": null,
+  "tla2tools": {
+    "version": "1.8.0",
+    "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+    "sha256": "28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b"
+  },
+  "configs": {
+    "shipped": {
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "note": "Three keys of one key domain; REGISTER_SIGNING_KEY is available, as shipped."
+    },
+    "certified-only": {
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "FALSE"
+      },
+      "note": "As shipped, without REGISTER_SIGNING_KEY."
+    }
+  },
+  "safety_invariants": [
+    "TypeOK",
+    "CertifiedOnlyWithCertificate",
+    "RotationRetiresReplaced",
+    "NoAcceptanceByRevokedKey",
+    "NoAcceptanceAfterRetirement"
+  ],
+  "other_invariants": [
+    "EveryActiveKeyCertified",
+    "NoBackdatedAcceptance",
+    "NoPassAfterRevocationOnOldHistory",
+    "WitnessNoRetiredKey",
+    "WitnessNoOldSignatureAccepted",
+    "WitnessNoRevokedKeyRefused"
+  ],
+  "safety_properties": [
+    "RevocationIsFinal",
+    "RetirementIsFinal"
+  ],
+  "liveness_properties": [],
+  "checks": [
+    {
+      "name": "safety-shipped",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "safety",
+      "expect": "PASS"
+    },
+    {
+      "name": "safety-certified-only",
+      "tier": "quick",
+      "config": "certified-only",
+      "mode": "safety",
+      "expect": "PASS"
+    },
+    {
+      "name": "certified-only-every-active-key-certified",
+      "tier": "quick",
+      "config": "certified-only",
+      "mode": "target",
+      "target": "EveryActiveKeyCertified",
+      "expect": "PASS",
+      "note": "Without REGISTER_SIGNING_KEY every active key has the anchor's certificate."
+    },
+    {
+      "name": "limit-role-only-registration",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "target",
+      "target": "EveryActiveKeyCertified",
+      "expect": "VIOLATED",
+      "note": "Not a mutant: as shipped, REGISTER_SIGNING_KEY registers a key with a role only, so an active key may have no anchor certificate (an owner item)."
+    },
+    {
+      "name": "limit-backdated-signing-time",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "target",
+      "target": "NoBackdatedAcceptance",
+      "expect": "VIOLATED",
+      "note": "Not a mutant: the signing time is claimed by the signer. A retired key used after its retirement with a time before it is accepted. Only a trusted timestamp would show the real time."
+    },
+    {
+      "name": "limit-old-key-history",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "target",
+      "target": "NoPassAfterRevocationOnOldHistory",
+      "expect": "VIOLATED",
+      "note": "Not a mutant: a buyer with a copy of the key history fetched before a revocation sees the key as active. Only a history fetched after the revocation shows it."
+    },
+    {
+      "name": "witness-retired-key",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "target",
+      "target": "WitnessNoRetiredKey",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: retirement and rotation are reached."
+    },
+    {
+      "name": "witness-old-signature-accepted",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "target",
+      "target": "WitnessNoOldSignatureAccepted",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: a signature made while the key was active is accepted after the key's retirement."
+    },
+    {
+      "name": "witness-revoked-key-refused",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "target",
+      "target": "WitnessNoRevokedKeyRefused",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: a signature by a revoked key is presented and refused."
+    },
+    {
+      "name": "mutant-accept-revoked",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "target",
+      "bugs": [
+        "ACCEPT_REVOKED"
+      ],
+      "target": "NoAcceptanceByRevokedKey",
+      "expect": "VIOLATED",
+      "note": "verifySignature accepts a revoked key."
+    },
+    {
+      "name": "mutant-ignore-retirement-time",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "target",
+      "bugs": [
+        "IGNORE_RETIREMENT_TIME"
+      ],
+      "target": "NoAcceptanceAfterRetirement",
+      "expect": "VIOLATED",
+      "note": "verifySignature accepts a retired key whatever the claimed signing time."
+    },
+    {
+      "name": "mutant-unrevoke",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "target",
+      "bugs": [
+        "UNREVOKE"
+      ],
+      "target": "RevocationIsFinal",
+      "expect": "VIOLATED",
+      "note": "A revoked key id is registered again."
+    },
+    {
+      "name": "mutant-register-without-cert",
+      "tier": "quick",
+      "config": "certified-only",
+      "mode": "target",
+      "bugs": [
+        "REGISTER_WITHOUT_CERT"
+      ],
+      "target": "CertifiedOnlyWithCertificate",
+      "expect": "VIOLATED",
+      "note": "A key is registered as certified without the anchor's certificate."
+    },
+    {
+      "name": "mutant-rotate-keeps-old",
+      "tier": "quick",
+      "config": "shipped",
+      "mode": "target",
+      "bugs": [
+        "ROTATE_KEEPS_OLD"
+      ],
+      "target": "RotationRetiresReplaced",
+      "expect": "VIOLATED",
+      "note": "Rotation adds the new key and leaves the replaced key active."
+    }
+  ]
+}

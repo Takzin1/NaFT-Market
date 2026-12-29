@@ -1,0 +1,942 @@
+{
+  "schema": "nftm-veritas-poc-synthetic-metrics/1",
+  "data_origin": "synthetic",
+  "real_market_validation": false,
+  "jurisdiction": "synthetic",
+  "policy_status": "experimental",
+  "boundary": "Quantities computed on synthetic scenarios and benchmarks. No buyer, seller, registry, verifier or market took part. A quantity marked PLANNED_NOT_MEASURED needs people and is not estimated here. Machine times depend on this machine.",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "visible_cpus": 4,
+    "runs_per_package": 5
+  },
+  "quantities": {
+    "decision_time": {
+      "status": "PLANNED_NOT_MEASURED",
+      "meaning": "Time from receiving a package to a recorded decision by a person on the buyer side. Needs PoC sessions with participants.",
+      "machine_verification_time": {
+        "status": "MEASURED_ON_SYNTHETIC_DATA",
+        "what": "wall time of one run of the copied version 3 command on one stored package, process start included",
+        "not": "not a decision time: reading the report, asking questions and deciding are not in it",
+        "per_package": [
+          {
+            "folder": "01-S1_NORMAL-LISTED_FOREST_CREDIT",
+            "median_ms": 39.87,
+            "max_ms": 42.36
+          },
+          {
+            "folder": "02-S1_NORMAL-SAME_PACKAGE_BEFORE_THE_BUYER_GATHERED_MATERIAL",
+            "median_ms": 40.9,
+            "max_ms": 54.98
+          },
+          {
+            "folder": "03-S2_PARTIAL_HOLD_AFTER_EVIDENCE_CORRECTION-UNAFFECTED_FOREST_CREDIT",
+            "median_ms": 41.2,
+            "max_ms": 43.08
+          },
+          {
+            "folder": "04-S2_PARTIAL_HOLD_AFTER_EVIDENCE_CORRECTION-CORRECTED_RENEWABLE_CREDIT",
+            "median_ms": 39.34,
+            "max_ms": 40.47
+          },
+          {
+            "folder": "05-S3_METHODOLOGY_REVISION-RICE_CREDIT_ON_OLDER_METHODOLOGY_VERSION",
+            "median_ms": 40.36,
+            "max_ms": 41.34
+          },
+          {
+            "folder": "06-S4_REGISTRY_MISMATCH-FOREST_CREDIT_WITH_REGISTRY_QUANTITY_DIFFERENCE",
+            "median_ms": 40.99,
+            "max_ms": 48.64
+          },
+          {
+            "folder": "07-S5_SUSPECTED_DOUBLE_TRANSFER-FOREST_CREDIT_HELD_BY_ANOTHER_PARTY_AT_THE_REGISTRY",
+            "median_ms": 39.26,
+            "max_ms": 42.31
+          },
+          {
+            "folder": "08-S6_KEY_REVOCATION-PACKAGE_SIGNED_BEFORE_REVOCATION",
+            "median_ms": 40.91,
+            "max_ms": 43.91
+          },
+          {
+            "folder": "09-S6_KEY_REVOCATION-PACKAGE_SIGNED_WITH_NEW_KEY",
+            "median_ms": 39.24,
+            "max_ms": 40.58
+          },
+          {
+            "folder": "10-S7_STALE_APPROVAL_RESUME-HELD_FOREST_CREDIT_AFTER_STALE_APPROVAL",
+            "median_ms": 40.77,
+            "max_ms": 41.92
+          },
+          {
+            "folder": "11-S8_RETIRED_RELISTING-RETIRED_FOREST_CREDIT",
+            "median_ms": 38.93,
+            "max_ms": 43.43
+          }
+        ],
+        "median_of_medians_ms": 40.36
+      }
+    },
+    "missing_evidence": {
+      "status": "MEASURED_ON_SYNTHETIC_DATA",
+      "what": "pieces of material the decision support lists as missing, per package",
+      "packages": 11,
+      "packages_with_missing_material": 1,
+      "total": 3,
+      "by_material": {
+        "ORIGINAL_DOCUMENTS": 1,
+        "VERIFICATION_STATEMENT": 1,
+        "REGISTRY_STATEMENT": 1
+      },
+      "before_and_after_gathering": {
+        "scenario_id": "S1_NORMAL",
+        "before": [
+          "ORIGINAL_DOCUMENTS",
+          "VERIFICATION_STATEMENT",
+          "REGISTRY_STATEMENT"
+        ],
+        "after": []
+      },
+      "not": "the scenarios decide which material exists; the share of real packages with missing material is unknown"
+    },
+    "rework": {
+      "status": "MEASURED_ON_SYNTHETIC_DATA",
+      "what": "requests and questions that would send a buyer back to the seller, the registry, the verifier or the market",
+      "packages_with_a_request_for_material": 1,
+      "packages_asking_the_registry": 3,
+      "packages_asking_the_seller_or_market": 5,
+      "questions_for_a_person": 15,
+      "questions_by_dimension": {
+        "provenance": 2,
+        "attestation": 3,
+        "registry": 3,
+        "rights": 6,
+        "freshness": 1
+      },
+      "not": "counts of requests and questions only; the time, cost and number of rounds of real rework are PLANNED_NOT_MEASURED"
+    },
+    "reverification_cost": {
+      "status": "MEASURED_ON_SYNTHETIC_DATA",
+      "what": "items recomputed and median time with input and output, per method, from the Gate E benchmarks (A is the reference)",
+      "rows": [
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "mixed batch, 0.1% of items",
+          "A_recomputed": 1000,
+          "A_ms": 83.1,
+          "B_recomputed": 1,
+          "B_ms": 1,
+          "C_recomputed": 1,
+          "C_ms": 3.1,
+          "D_recomputed": 1,
+          "D_ms": 0.9,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "mixed batch, 1% of items",
+          "A_recomputed": 1000,
+          "A_ms": 79.8,
+          "B_recomputed": 10,
+          "B_ms": 1.7,
+          "C_recomputed": 8,
+          "C_ms": 3,
+          "D_recomputed": 8,
+          "D_ms": 4.1,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "mixed batch, 10% of items",
+          "A_recomputed": 1000,
+          "A_ms": 80.9,
+          "B_recomputed": 100,
+          "B_ms": 10.7,
+          "C_recomputed": 79,
+          "C_ms": 27.7,
+          "D_recomputed": 79,
+          "D_ms": 10.1,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "mixed batch, 50% of items",
+          "A_recomputed": 1000,
+          "A_ms": 82.3,
+          "B_recomputed": 500,
+          "B_ms": 46.2,
+          "C_recomputed": 391,
+          "C_ms": 133.8,
+          "D_recomputed": 391,
+          "D_ms": 45.2,
+          "slower_than_A": [
+            {
+              "method": "C",
+              "total_p50_ms": 133.821,
+              "full_p50_ms": 82.33
+            }
+          ]
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "mixed batch, 100% of items",
+          "A_recomputed": 1000,
+          "A_ms": 79.7,
+          "B_recomputed": 1000,
+          "B_ms": 88.5,
+          "C_recomputed": 799,
+          "C_ms": 275.4,
+          "D_recomputed": 1000,
+          "D_ms": 92.2,
+          "slower_than_A": [
+            {
+              "method": "B",
+              "total_p50_ms": 88.482,
+              "full_p50_ms": 79.731
+            },
+            {
+              "method": "C",
+              "total_p50_ms": 275.401,
+              "full_p50_ms": 79.731
+            },
+            {
+              "method": "D",
+              "total_p50_ms": 92.206,
+              "full_p50_ms": 79.731
+            }
+          ]
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "rice research protocol migration 1 -> 2",
+          "A_recomputed": 1000,
+          "A_ms": 71.4,
+          "B_recomputed": 606,
+          "B_ms": 47.1,
+          "C_recomputed": 606,
+          "C_ms": 228.4,
+          "D_recomputed": 606,
+          "D_ms": 53.5,
+          "slower_than_A": [
+            {
+              "method": "C",
+              "total_p50_ms": 228.353,
+              "full_p50_ms": 71.429
+            }
+          ]
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "mixed batch, 0.1% of items",
+          "A_recomputed": 10000,
+          "A_ms": 881.2,
+          "B_recomputed": 10,
+          "B_ms": 2.6,
+          "C_recomputed": 8,
+          "C_ms": 6.1,
+          "D_recomputed": 8,
+          "D_ms": 2.1,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "mixed batch, 1% of items",
+          "A_recomputed": 10000,
+          "A_ms": 883.9,
+          "B_recomputed": 100,
+          "B_ms": 15.4,
+          "C_recomputed": 79,
+          "C_ms": 49,
+          "D_recomputed": 79,
+          "D_ms": 11.9,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "mixed batch, 10% of items",
+          "A_recomputed": 10000,
+          "A_ms": 897.8,
+          "B_recomputed": 1000,
+          "B_ms": 115.8,
+          "C_recomputed": 798,
+          "C_ms": 336.8,
+          "D_recomputed": 798,
+          "D_ms": 109.1,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "mixed batch, 50% of items",
+          "A_recomputed": 10000,
+          "A_ms": 920.2,
+          "B_recomputed": 5000,
+          "B_ms": 508.8,
+          "C_recomputed": 4017,
+          "C_ms": 1977.2,
+          "D_recomputed": 4017,
+          "D_ms": 488.2,
+          "slower_than_A": [
+            {
+              "method": "C",
+              "total_p50_ms": 1977.204,
+              "full_p50_ms": 920.214
+            }
+          ]
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "mixed batch, 100% of items",
+          "A_recomputed": 10000,
+          "A_ms": 969.8,
+          "B_recomputed": 10000,
+          "B_ms": 1022,
+          "C_recomputed": 7980,
+          "C_ms": 3651.4,
+          "D_recomputed": 10000,
+          "D_ms": 993.8,
+          "slower_than_A": [
+            {
+              "method": "B",
+              "total_p50_ms": 1022.044,
+              "full_p50_ms": 969.784
+            },
+            {
+              "method": "C",
+              "total_p50_ms": 3651.404,
+              "full_p50_ms": 969.784
+            },
+            {
+              "method": "D",
+              "total_p50_ms": 993.788,
+              "full_p50_ms": 969.784
+            }
+          ]
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "rice research protocol migration 1 -> 2",
+          "A_recomputed": 10000,
+          "A_ms": 844.5,
+          "B_recomputed": 6003,
+          "B_ms": 514.9,
+          "C_recomputed": 6003,
+          "C_ms": 3309.1,
+          "D_recomputed": 6003,
+          "D_ms": 584.8,
+          "slower_than_A": [
+            {
+              "method": "C",
+              "total_p50_ms": 3309.087,
+              "full_p50_ms": 844.533
+            }
+          ]
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "mixed batch, 0.1% of items",
+          "A_recomputed": 100000,
+          "A_ms": 14695.6,
+          "B_recomputed": 100,
+          "B_ms": 17,
+          "C_recomputed": 82,
+          "C_ms": 49.9,
+          "D_recomputed": 82,
+          "D_ms": 11.6,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "mixed batch, 1% of items",
+          "A_recomputed": 100000,
+          "A_ms": 13836.4,
+          "B_recomputed": 1000,
+          "B_ms": 163.4,
+          "C_recomputed": 795,
+          "C_ms": 580.8,
+          "D_recomputed": 795,
+          "D_ms": 156.2,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "mixed batch, 10% of items",
+          "A_recomputed": 100000,
+          "A_ms": 14965.2,
+          "B_recomputed": 10000,
+          "B_ms": 1845.2,
+          "C_recomputed": 8062,
+          "C_ms": 5004.9,
+          "D_recomputed": 8062,
+          "D_ms": 1586.8,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "mixed batch, 50% of items",
+          "A_recomputed": 100000,
+          "A_ms": 17628.9,
+          "B_recomputed": 50000,
+          "B_ms": 8704.7,
+          "C_recomputed": 39961.5,
+          "C_ms": 25815,
+          "D_recomputed": 39961.5,
+          "D_ms": 8916.1,
+          "slower_than_A": [
+            {
+              "method": "C",
+              "total_p50_ms": 25814.954,
+              "full_p50_ms": 17628.922
+            }
+          ]
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "mixed batch, 100% of items",
+          "A_recomputed": 100000,
+          "A_ms": 17320.7,
+          "B_recomputed": 100000,
+          "B_ms": 17767.1,
+          "C_recomputed": 79975,
+          "C_ms": 53579.2,
+          "D_recomputed": 100000,
+          "D_ms": 18092.3,
+          "slower_than_A": [
+            {
+              "method": "B",
+              "total_p50_ms": 17767.093,
+              "full_p50_ms": 17320.726
+            },
+            {
+              "method": "C",
+              "total_p50_ms": 53579.187,
+              "full_p50_ms": 17320.726
+            },
+            {
+              "method": "D",
+              "total_p50_ms": 18092.33,
+              "full_p50_ms": 17320.726
+            }
+          ]
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "rice research protocol migration 1 -> 2",
+          "A_recomputed": 100000,
+          "A_ms": 18998.3,
+          "B_recomputed": 59946,
+          "B_ms": 10185.8,
+          "C_recomputed": 59946,
+          "C_ms": 86983.1,
+          "D_recomputed": 59946,
+          "D_ms": 13087.4,
+          "slower_than_A": [
+            {
+              "method": "C",
+              "total_p50_ms": 86983.097,
+              "full_p50_ms": 18998.298
+            }
+          ]
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "mixed batch, 0.1% of items",
+          "A_recomputed": 100000,
+          "A_ms": 10203.4,
+          "B_recomputed": 100,
+          "B_ms": 13.3,
+          "D_recomputed": 82,
+          "D_ms": 18.5,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "mixed batch, 1% of items",
+          "A_recomputed": 100000,
+          "A_ms": 9519.7,
+          "B_recomputed": 1000,
+          "B_ms": 157.9,
+          "D_recomputed": 795,
+          "D_ms": 136.6,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "mixed batch, 10% of items",
+          "A_recomputed": 100000,
+          "A_ms": 9512.7,
+          "B_recomputed": 10000,
+          "B_ms": 1056,
+          "D_recomputed": 8062,
+          "D_ms": 1153.7,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "mixed batch, 50% of items",
+          "A_recomputed": 100000,
+          "A_ms": 9501.1,
+          "B_recomputed": 50000,
+          "B_ms": 5856.2,
+          "D_recomputed": 39961.5,
+          "D_ms": 6630.2,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "mixed batch, 100% of items",
+          "A_recomputed": 100000,
+          "A_ms": 11954.4,
+          "B_recomputed": 100000,
+          "B_ms": 12454.6,
+          "D_recomputed": 100000,
+          "D_ms": 11858.3,
+          "slower_than_A": [
+            {
+              "method": "B",
+              "total_p50_ms": 12454.608,
+              "full_p50_ms": 11954.437
+            }
+          ]
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "rice research protocol migration 1 -> 2",
+          "A_recomputed": 100000,
+          "A_ms": 9948.7,
+          "B_recomputed": 59946,
+          "B_ms": 6158.6,
+          "D_recomputed": 59946,
+          "D_ms": 7444,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 2, without C",
+          "items": 1000000,
+          "change": "mixed batch, 0.1% of items",
+          "A_recomputed": 1000000,
+          "A_ms": 178726.5,
+          "B_recomputed": 1000,
+          "B_ms": 461.1,
+          "D_recomputed": 791,
+          "D_ms": 183.3,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 2, without C",
+          "items": 1000000,
+          "change": "mixed batch, 1% of items",
+          "A_recomputed": 1000000,
+          "A_ms": 183639.2,
+          "B_recomputed": 10000,
+          "B_ms": 2320.9,
+          "D_recomputed": 8007,
+          "D_ms": 2188.4,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 2, without C",
+          "items": 1000000,
+          "change": "mixed batch, 10% of items",
+          "A_recomputed": 1000000,
+          "A_ms": 187021.8,
+          "B_recomputed": 100000,
+          "B_ms": 21213.8,
+          "D_recomputed": 80080,
+          "D_ms": 19911.8,
+          "slower_than_A": []
+        },
+        {
+          "run": "run 2, without C",
+          "items": 1000000,
+          "change": "rice research protocol migration 1 -> 2",
+          "A_recomputed": 1000000,
+          "A_ms": 188524.5,
+          "B_recomputed": 599395,
+          "B_ms": 105562.7,
+          "D_recomputed": 599395,
+          "D_ms": 123045,
+          "slower_than_A": []
+        }
+      ],
+      "not": "synthetic programs and an assumed mix of changes; no network, HTTP or journal time; one machine"
+    },
+    "reproducibility": {
+      "status": "MEASURED_ON_SYNTHETIC_DATA",
+      "two_builds_equal": true,
+      "build_sha256": "bb0b7965545e92cd9a06d8f76afe4d8a975b5d03400e45bfdc3d3330f3ac0496",
+      "equal_to_committed_report": true,
+      "copied_command_gives_stored_report": {
+        "packages": 11,
+        "same": 11
+      },
+      "python_checker": "tests/integration/buyer-decision-scenarios.test.mjs compares the independent Python checker with version 3 on every scenario package",
+      "not": "reproducibility of the material on one machine and one data set; whether two people decide the same is PLANNED_NOT_MEASURED"
+    },
+    "holds_not_needed": {
+      "status": "MEASURED_ON_SYNTHETIC_DATA",
+      "what": "holds a method set that full recomputation (A) does not set, and holds it missed, from the Gate E benchmarks",
+      "rows": [
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "mixed batch, 0.1% of items",
+          "needed_holds_median": 1,
+          "B_holds_not_needed_total": 2,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "mixed batch, 1% of items",
+          "needed_holds_median": 2,
+          "B_holds_not_needed_total": 38,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "mixed batch, 10% of items",
+          "needed_holds_median": 40,
+          "B_holds_not_needed_total": 308,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "mixed batch, 50% of items",
+          "needed_holds_median": 178,
+          "B_holds_not_needed_total": 1605,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "mixed batch, 100% of items",
+          "needed_holds_median": 304,
+          "B_holds_not_needed_total": 3489,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 1000,
+          "change": "rice research protocol migration 1 -> 2",
+          "needed_holds_median": 373,
+          "B_holds_not_needed_total": 233,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "mixed batch, 0.1% of items",
+          "needed_holds_median": 4,
+          "B_holds_not_needed_total": 32,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "mixed batch, 1% of items",
+          "needed_holds_median": 38,
+          "B_holds_not_needed_total": 311,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "mixed batch, 10% of items",
+          "needed_holds_median": 384,
+          "B_holds_not_needed_total": 3075,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "mixed batch, 50% of items",
+          "needed_holds_median": 1835,
+          "B_holds_not_needed_total": 9436,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "mixed batch, 100% of items",
+          "needed_holds_median": 3410,
+          "B_holds_not_needed_total": 19718,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 10000,
+          "change": "rice research protocol migration 1 -> 2",
+          "needed_holds_median": 4398,
+          "B_holds_not_needed_total": 1605,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "mixed batch, 0.1% of items",
+          "needed_holds_median": 38,
+          "B_holds_not_needed_total": 186,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "mixed batch, 1% of items",
+          "needed_holds_median": 385,
+          "B_holds_not_needed_total": 1844,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "mixed batch, 10% of items",
+          "needed_holds_median": 3907.5,
+          "B_holds_not_needed_total": 12185,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "mixed batch, 50% of items",
+          "needed_holds_median": 19171,
+          "B_holds_not_needed_total": 61658,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "mixed batch, 100% of items",
+          "needed_holds_median": 36181.5,
+          "B_holds_not_needed_total": 127637,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 1, all four methods",
+          "items": 100000,
+          "change": "rice research protocol migration 1 -> 2",
+          "needed_holds_median": 48135,
+          "B_holds_not_needed_total": 11811,
+          "C_holds_not_needed_total": 0,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "C_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "mixed batch, 0.1% of items",
+          "needed_holds_median": 38,
+          "B_holds_not_needed_total": 186,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "mixed batch, 1% of items",
+          "needed_holds_median": 385,
+          "B_holds_not_needed_total": 1844,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "mixed batch, 10% of items",
+          "needed_holds_median": 3907.5,
+          "B_holds_not_needed_total": 12185,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "mixed batch, 50% of items",
+          "needed_holds_median": 19171,
+          "B_holds_not_needed_total": 61658,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "mixed batch, 100% of items",
+          "needed_holds_median": 36181.5,
+          "B_holds_not_needed_total": 127637,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 2, without C",
+          "items": 100000,
+          "change": "rice research protocol migration 1 -> 2",
+          "needed_holds_median": 48135,
+          "B_holds_not_needed_total": 11811,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 2, without C",
+          "items": 1000000,
+          "change": "mixed batch, 0.1% of items",
+          "needed_holds_median": 381,
+          "B_holds_not_needed_total": 619,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 2, without C",
+          "items": 1000000,
+          "change": "mixed batch, 1% of items",
+          "needed_holds_median": 3905,
+          "B_holds_not_needed_total": 6095,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 2, without C",
+          "items": 1000000,
+          "change": "mixed batch, 10% of items",
+          "needed_holds_median": 39291,
+          "B_holds_not_needed_total": 60709,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "D_missed_total": 0
+        },
+        {
+          "run": "run 2, without C",
+          "items": 1000000,
+          "change": "rice research protocol migration 1 -> 2",
+          "needed_holds_median": 566091,
+          "B_holds_not_needed_total": 33304,
+          "D_holds_not_needed_total": 0,
+          "B_missed_total": 0,
+          "D_missed_total": 0
+        }
+      ],
+      "partial_hold_scenario": {
+        "scenario_id": "S2_PARTIAL_HOLD_AFTER_EVIDENCE_CORRECTION",
+        "packages": [
+          {
+            "label": "UNAFFECTED_FOREST_CREDIT",
+            "market_status": "LISTABLE",
+            "market_eligibility": "PASS"
+          },
+          {
+            "label": "CORRECTED_RENEWABLE_CREDIT",
+            "market_status": "SUSPENDED",
+            "market_eligibility": "FAIL"
+          }
+        ]
+      },
+      "not": "holds of synthetic items; how often a real market holds without need is PLANNED_NOT_MEASURED"
+    }
+  }
+}

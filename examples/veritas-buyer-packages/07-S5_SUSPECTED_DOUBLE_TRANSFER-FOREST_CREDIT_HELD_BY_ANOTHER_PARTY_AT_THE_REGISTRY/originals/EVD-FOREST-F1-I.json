@@ -1,0 +1,12 @@
+{
+  "schema": "nftm-synthetic-evidence/1",
+  "evidence_id": "EVD-FOREST-F1-I",
+  "type": "inventory_plot",
+  "activity_id": "ACT-FOREST-F1",
+  "synthetic": true,
+  "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+  "content": {
+    "increment_tdm_per_ha": "4.0",
+    "plots": 6
+  }
+}

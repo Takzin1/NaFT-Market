@@ -1,0 +1,1694 @@
+{
+  "schema": "nftm-credit-verification-package/2",
+  "manifest": {
+    "schema": "nftm-credit-verification-package/2",
+    "credit_id": "CRL-000001",
+    "created_at": "2026-11-30T00:00:00.000Z",
+    "as_of_journal_seq": 98,
+    "generator": "naft-market",
+    "sections": [
+      {
+        "name": "credit",
+        "sha256": "544272fca024f692cb26dad8d14a7622eb90fa55937741b1602996f10fe455b0",
+        "bytes": 1855
+      },
+      {
+        "name": "methodology",
+        "sha256": "edd87f33d6a9d002d0bb950e1fd4a4e7c284706f6e1a92a7fd2d3f695a276aa4",
+        "bytes": 4588
+      },
+      {
+        "name": "activity",
+        "sha256": "0caf3ec5f3d15076c33023e3c6fd72f081ac811ddd1920c03880e50be6a87285",
+        "bytes": 254
+      },
+      {
+        "name": "evidence",
+        "sha256": "ec2bd8c4b15450212270b7bde039a955559f8279673c7f43a29067813923500b",
+        "bytes": 2382
+      },
+      {
+        "name": "quantification",
+        "sha256": "535e4c79143f599f9d5f26c4b8cb311b1c39d00f143add66aa6ca5ef9baa0127",
+        "bytes": 4008
+      },
+      {
+        "name": "uncertainty",
+        "sha256": "522e0fa4f36837057bfb30354a96815c66c4ffcb97155fc201a774c7acb6cd0d",
+        "bytes": 251
+      },
+      {
+        "name": "lineage",
+        "sha256": "b7a9a7749ecbea874bd33866146a40f94747528b9e625d0609b350cfad9ad3cd",
+        "bytes": 13476
+      },
+      {
+        "name": "history",
+        "sha256": "f59884aaf652cf4d138ad1cd776398794d5b930c0ded2341153cb4b10ec7e37d",
+        "bytes": 4591
+      },
+      {
+        "name": "reconciliation",
+        "sha256": "0a06ed0553c0da12ae3ef4a06ebf4869fcb1fa765c834b99a7a91882a3c98b77",
+        "bytes": 403
+      },
+      {
+        "name": "trades",
+        "sha256": "49d989bcf029e506d475960ea6f2825f070dfe9f50dfae1be0e4035cc0e84b2f",
+        "bytes": 126
+      }
+    ],
+    "package_id": "CVP-998A8636B9277FF9F3EE"
+  },
+  "sections": {
+    "credit": {
+      "credit_id": "CRL-000001",
+      "state": "ISSUED",
+      "revision": 6,
+      "activity_id": "ACT-RICE-A1",
+      "methodology": {
+        "methodology_id": "NFTM-RES-RICE-WM",
+        "methodology_version": "1"
+      },
+      "evidence_root": "7a29125d314796a9d44490201b823ec80794777c5f46e1acf5a35daf140dfb07",
+      "registrant_tenant": "T-FARM",
+      "holder_tenant": "T-FARM",
+      "registry": {
+        "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+        "registry_reference": "MCR-REF-CRR-000001",
+        "issued_quantity": "2.5",
+        "requested_quantity": "2.5",
+        "confirmed_by": "REGISTRY_EVENT:MCR-EVT-CRR-000001",
+        "document_sha256": null,
+        "confirmed_at": "2026-11-30T00:00:00.000Z",
+        "reconciled": true,
+        "reconciled_by": "CRC-000001",
+        "reconciled_at": "2026-11-30T00:00:00.000Z"
+      },
+      "pending_registry_request": null,
+      "verification": {
+        "statement_sha256": "ee1f51f03b71eb1a45208f524dcee2a623efa6ae798e8594a65482d427c9e8c8",
+        "attested_result_hash": "79e1ae9519505502d5e0ba2593ab7971c0e263666d68103e89888aac0fb27e71",
+        "verified_by": "u-risk",
+        "verifier_tenant": "T-OPS",
+        "at": "2026-11-30T00:00:00.000Z"
+      },
+      "quantification": {
+        "result_hash": "79e1ae9519505502d5e0ba2593ab7971c0e263666d68103e89888aac0fb27e71",
+        "status": "COMPUTED",
+        "pack_hash": "de7578b06f5e35553035c1fc1a00b84ac2657a0d38f044405feffa3d426790f5",
+        "quantity_exact": "513/200",
+        "quantity": "2.565",
+        "unit": "tCO2e",
+        "kind": "RESEARCH_ESTIMATE",
+        "range": {
+          "low": "2.565",
+          "high": "3.848",
+          "basis": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "evidence_root": "7a29125d314796a9d44490201b823ec80794777c5f46e1acf5a35daf140dfb07",
+        "by": "u-seller-farm",
+        "at": "2026-11-30T00:00:00.000Z"
+      },
+      "asset_link": null,
+      "dispute": null,
+      "review_flags": [],
+      "legal_rights_basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS",
+      "boundary": "Internal research record of a synthetic credit. A state here is not a registry entry, a certification or a legal right; holding market units or a sandbox token never moves the holder, only a registry confirmation does. INVALIDATED invalidates this internal record only."
+    },
+    "methodology": {
+      "pack": {
+        "schema": "nftm-methodology-pack/1",
+        "methodology_id": "NFTM-RES-RICE-WM",
+        "methodology_version": "1",
+        "title": "Research protocol: rice paddy water management (methane), synthetic parameters",
+        "category": "RICE_METHANE",
+        "provenance": "RESEARCH_ASSUMPTION",
+        "status": "EXECUTABLE",
+        "source_reference": {
+          "kind": "RESEARCH_PROTOCOL",
+          "title": "NFTM rice water management protocol",
+          "url": "urn:nftm:research-protocol:nftm-rice-water-management-protocol",
+          "document_sha256": null,
+          "checked_on": null,
+          "note": "Research protocol of this repository. Its parameters are labelled assumptions; it is not a published methodology."
+        },
+        "supersedes": null,
+        "version_note": "First research version.",
+        "applicable_conditions": [
+          {
+            "id": "area_positive",
+            "input": "area_ha",
+            "op": "gt",
+            "value": "0",
+            "description": "The field has a positive area."
+          },
+          {
+            "id": "project_practice",
+            "input": "water_management",
+            "op": "in",
+            "values": [
+              "AWD",
+              "MIDSEASON_EXTENSION"
+            ],
+            "description": "The project practice drains the field during the season."
+          },
+          {
+            "id": "baseline_flooded",
+            "input": "baseline_regime",
+            "op": "eq",
+            "value": "CONTINUOUS_FLOODING",
+            "description": "The baseline regime is continuous flooding."
+          }
+        ],
+        "monitoring_period": {
+          "min_days": 30,
+          "max_days": 200
+        },
+        "inputs": {
+          "area_ha": {
+            "kind": "decimal",
+            "unit": "ha",
+            "required": true,
+            "evidence": [
+              "field_record"
+            ],
+            "min": "0"
+          },
+          "water_management": {
+            "kind": "enum",
+            "unit": "code",
+            "required": true,
+            "evidence": [
+              "water_log"
+            ],
+            "values": [
+              "AWD",
+              "MIDSEASON_EXTENSION",
+              "CONTINUOUS_FLOODING"
+            ]
+          },
+          "baseline_regime": {
+            "kind": "enum",
+            "unit": "code",
+            "required": true,
+            "evidence": [
+              "baseline_record"
+            ],
+            "values": [
+              "CONTINUOUS_FLOODING",
+              "INTERMITTENT"
+            ]
+          }
+        },
+        "evidence_requirements": [
+          {
+            "type": "field_record",
+            "required": true,
+            "description": "Field area record of the synthetic field."
+          },
+          {
+            "type": "water_log",
+            "required": true,
+            "description": "Water management log for the monitoring period."
+          },
+          {
+            "type": "baseline_record",
+            "required": true,
+            "description": "Record of the baseline water regime."
+          }
+        ],
+        "parameters": {
+          "ef_baseline": {
+            "value": "1.0",
+            "unit": "kgCH4/ha/day",
+            "role": "EMISSION_FACTOR",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          },
+          "sf_project": {
+            "value": "0.5",
+            "unit": "1",
+            "role": "SCALING_FACTOR",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          },
+          "gwp_ch4": {
+            "value": "30",
+            "unit": "tCO2e/tCH4",
+            "role": "GWP",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          },
+          "kg_per_t": {
+            "value": "1000",
+            "unit": "kg/t",
+            "role": "CONVERSION",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Unit conversion (kilograms per tonne)."
+          },
+          "leakage_rate": {
+            "value": "0.05",
+            "unit": "1",
+            "role": "RATE",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          },
+          "u_rel": {
+            "value": "0.2",
+            "unit": "1",
+            "role": "UNCERTAINTY",
+            "status": "RESEARCH_ASSUMPTION",
+            "source": "Placeholder chosen for engineering tests of the NaFT Market research protocol. Not taken from IPCC, J-Credit or any measurement; not an estimate of any real field."
+          }
+        },
+        "formulas": {
+          "baseline_ch4_t": {
+            "op": "div",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "input": "area_ha"
+                  },
+                  {
+                    "input": "monitoring_days"
+                  },
+                  {
+                    "param": "ef_baseline"
+                  }
+                ]
+              },
+              {
+                "param": "kg_per_t"
+              }
+            ]
+          },
+          "baseline_emissions": {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "baseline_ch4_t"
+              },
+              {
+                "param": "gwp_ch4"
+              }
+            ]
+          },
+          "project_emissions": {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "baseline_emissions"
+              },
+              {
+                "param": "sf_project"
+              }
+            ]
+          },
+          "leakage": {
+            "op": "mul",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "ref": "baseline_emissions"
+                  },
+                  {
+                    "ref": "project_emissions"
+                  }
+                ]
+              },
+              {
+                "param": "leakage_rate"
+              }
+            ]
+          },
+          "gross_reductions": {
+            "op": "max0",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "sub",
+                    "args": [
+                      {
+                        "ref": "baseline_emissions"
+                      },
+                      {
+                        "ref": "project_emissions"
+                      }
+                    ]
+                  },
+                  {
+                    "ref": "leakage"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "uncertainty": {
+          "relative_half_width_param": "u_rel",
+          "treatment": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "output": {
+          "unit": "tCO2e",
+          "decimals": 3,
+          "rounding": "FLOOR"
+        }
+      },
+      "pack_hash": "de7578b06f5e35553035c1fc1a00b84ac2657a0d38f044405feffa3d426790f5",
+      "known_versions": [
+        {
+          "methodology_version": "1",
+          "pack_hash": "de7578b06f5e35553035c1fc1a00b84ac2657a0d38f044405feffa3d426790f5",
+          "status": "EXECUTABLE",
+          "supersedes": null
+        },
+        {
+          "methodology_version": "2",
+          "pack_hash": "a94bc4a28b5b364326b94d9ea40a0286c15a28f8a1548ddc036b8ee5b2deaef5",
+          "status": "EXECUTABLE",
+          "supersedes": "1"
+        }
+      ]
+    },
+    "activity": {
+      "activity_id": "ACT-RICE-A1",
+      "methodology": {
+        "methodology_id": "NFTM-RES-RICE-WM",
+        "methodology_version": "1"
+      },
+      "inputs": {
+        "area_ha": "2.5",
+        "water_management": "AWD",
+        "baseline_regime": "CONTINUOUS_FLOODING"
+      },
+      "monitoring": {
+        "start": "2026-06-01",
+        "end": "2026-08-29"
+      }
+    },
+    "evidence": {
+      "documents": [
+        {
+          "schema": "nftm-synthetic-evidence/1",
+          "evidence_id": "EVD-RICE-A1-B",
+          "type": "baseline_record",
+          "activity_id": "ACT-RICE-A1",
+          "synthetic": true,
+          "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+          "content": {
+            "regime": "CONTINUOUS_FLOODING",
+            "years": 2
+          }
+        },
+        {
+          "schema": "nftm-synthetic-evidence/1",
+          "evidence_id": "EVD-RICE-A1-F",
+          "type": "field_record",
+          "activity_id": "ACT-RICE-A1",
+          "synthetic": true,
+          "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+          "content": {
+            "area_ha": "2.5"
+          }
+        },
+        {
+          "schema": "nftm-synthetic-evidence/1",
+          "evidence_id": "EVD-RICE-A1-W",
+          "type": "water_log",
+          "activity_id": "ACT-RICE-A1",
+          "synthetic": true,
+          "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+          "content": {
+            "practice": "AWD",
+            "drainage_days": 12,
+            "entries": 12
+          }
+        }
+      ],
+      "leaves": [
+        {
+          "evidence_id": "EVD-RICE-A1-B",
+          "type": "baseline_record",
+          "sha256": "edc42fe8a671bb04ae56861610c90dedc1485b9ae08877fc0696f2b5d64572e0"
+        },
+        {
+          "evidence_id": "EVD-RICE-A1-F",
+          "type": "field_record",
+          "sha256": "dcc7cce0fe5966e05e91257b6e16a81bc55b60e2af5f7a6487019828fc5149c6"
+        },
+        {
+          "evidence_id": "EVD-RICE-A1-W",
+          "type": "water_log",
+          "sha256": "7b25d1bc0b9923925e186aaa6ac51192ec0a3c8cec1dd8d5b6c439a0eddd100b"
+        }
+      ],
+      "evidence_root": "7a29125d314796a9d44490201b823ec80794777c5f46e1acf5a35daf140dfb07",
+      "tree": "RFC6962_SHA256_LEAVES_SORTED_BY_EVIDENCE_ID",
+      "proofs": [
+        {
+          "evidence_id": "EVD-RICE-A1-B",
+          "index": 0,
+          "size": 3,
+          "path": [
+            "cfa9cc7f2f549c3f0a1560d101dedb54f75285bebaf245262118669e328f1b68",
+            "1ab53b6c49d0bd1e7172ab19d53891afc8152598048b53449856145ee90bac29"
+          ]
+        },
+        {
+          "evidence_id": "EVD-RICE-A1-F",
+          "index": 1,
+          "size": 3,
+          "path": [
+            "8d06b74c9f0f86bc1f59357f01fd5eebfccbe50af52126e65dbbf83e7bfcd564",
+            "1ab53b6c49d0bd1e7172ab19d53891afc8152598048b53449856145ee90bac29"
+          ]
+        },
+        {
+          "evidence_id": "EVD-RICE-A1-W",
+          "index": 2,
+          "size": 3,
+          "path": [
+            "711348e6fc59eb36ca0250efc9528655badc7236f8dd4890d4b70348ec8f50ba"
+          ]
+        }
+      ],
+      "versions": [
+        {
+          "evidence_id": "EVD-RICE-A1-B",
+          "versions": [
+            {
+              "sha256": "edc42fe8a671bb04ae56861610c90dedc1485b9ae08877fc0696f2b5d64572e0",
+              "at": "2026-11-30T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "evidence_id": "EVD-RICE-A1-F",
+          "versions": [
+            {
+              "sha256": "dcc7cce0fe5966e05e91257b6e16a81bc55b60e2af5f7a6487019828fc5149c6",
+              "at": "2026-11-30T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "evidence_id": "EVD-RICE-A1-W",
+          "versions": [
+            {
+              "sha256": "7b25d1bc0b9923925e186aaa6ac51192ec0a3c8cec1dd8d5b6c439a0eddd100b",
+              "at": "2026-11-30T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    },
+    "quantification": {
+      "result": {
+        "schema": "nftm-quantification-result/1",
+        "calculation_version": "nftm-quantification/1",
+        "kind": "RESEARCH_ESTIMATE",
+        "boundary": "Research estimate computed from declared inputs under a declared methodology version. Not a credit, not a certification, not a registry entry and never a market quantity.",
+        "activity_id": "ACT-RICE-A1",
+        "methodology": {
+          "methodology_id": "NFTM-RES-RICE-WM",
+          "methodology_version": "1",
+          "pack_hash": "de7578b06f5e35553035c1fc1a00b84ac2657a0d38f044405feffa3d426790f5",
+          "provenance": "RESEARCH_ASSUMPTION"
+        },
+        "inputs_hash": "0cb32a678a0412cae06d9bf407b6ebe1ab0b0716d8ec31f9e0bc8890f7d61587",
+        "monitoring": {
+          "start": "2026-06-01",
+          "end": "2026-08-29",
+          "days": 90
+        },
+        "evidence_root": "7a29125d314796a9d44490201b823ec80794777c5f46e1acf5a35daf140dfb07",
+        "evidence_count": 3,
+        "status": "COMPUTED",
+        "reasons": [],
+        "conditions": [
+          {
+            "id": "area_positive",
+            "input": "area_ha",
+            "op": "gt",
+            "result": "PASS"
+          },
+          {
+            "id": "project_practice",
+            "input": "water_management",
+            "op": "in",
+            "result": "PASS"
+          },
+          {
+            "id": "baseline_flooded",
+            "input": "baseline_regime",
+            "op": "eq",
+            "result": "PASS"
+          }
+        ],
+        "components": {
+          "baseline_emissions": {
+            "exact": "27/4",
+            "display": "6.750"
+          },
+          "project_emissions": {
+            "exact": "27/8",
+            "display": "3.375"
+          },
+          "leakage": {
+            "exact": "27/160",
+            "display": "0.168"
+          },
+          "gross_reductions": {
+            "exact": "513/160",
+            "display": "3.206"
+          },
+          "uncertainty_deduction": {
+            "exact": "513/800",
+            "display": "0.642",
+            "relative_half_width": "0.2"
+          }
+        },
+        "range": {
+          "low": "2.565",
+          "high": "3.848",
+          "basis": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "quantity": {
+          "value": "2.565",
+          "exact": "513/200",
+          "unit": "tCO2e",
+          "decimals": 3,
+          "rounding": "FLOOR",
+          "kind": "RESEARCH_ESTIMATE"
+        },
+        "trace": [
+          {
+            "formula": "baseline_ch4_t",
+            "expression_hash": "092109bfededccd6c4c0cfe3b0d8e8cfb47566a9ca65de7e58888f34455b0145",
+            "value": "9/40",
+            "reads": {
+              "inputs": [
+                "area_ha",
+                "monitoring_days"
+              ],
+              "params": [
+                "ef_baseline",
+                "kg_per_t"
+              ],
+              "refs": []
+            }
+          },
+          {
+            "formula": "baseline_emissions",
+            "expression_hash": "8c45988b04df0a6933d5ab320042484d3531255f0b75b5d678716f1d926323ba",
+            "value": "27/4",
+            "reads": {
+              "inputs": [],
+              "params": [
+                "gwp_ch4"
+              ],
+              "refs": [
+                "baseline_ch4_t"
+              ]
+            }
+          },
+          {
+            "formula": "project_emissions",
+            "expression_hash": "8c99fb32fb5ffdf4c0fc40dfa831ce2bd56fb629098bfcbe0af93b6617f3a846",
+            "value": "27/8",
+            "reads": {
+              "inputs": [],
+              "params": [
+                "sf_project"
+              ],
+              "refs": [
+                "baseline_emissions"
+              ]
+            }
+          },
+          {
+            "formula": "leakage",
+            "expression_hash": "6de84d261bb6c3831c2cd66b5f4ddf6b5a22f712cf6190bc8a338b9e84ff9ace",
+            "value": "27/160",
+            "reads": {
+              "inputs": [],
+              "params": [
+                "leakage_rate"
+              ],
+              "refs": [
+                "baseline_emissions",
+                "project_emissions"
+              ]
+            }
+          },
+          {
+            "formula": "gross_reductions",
+            "expression_hash": "43f1607e004fd354689b7702575ce54c490e7bdf3a5f210193a64f0f846d4022",
+            "value": "513/160",
+            "reads": {
+              "inputs": [],
+              "params": [],
+              "refs": [
+                "baseline_emissions",
+                "leakage",
+                "project_emissions"
+              ]
+            }
+          }
+        ],
+        "dependencies": {
+          "inputs": {
+            "area_ha": {
+              "evidence": [
+                "EVD-RICE-A1-F"
+              ]
+            },
+            "baseline_regime": {
+              "evidence": [
+                "EVD-RICE-A1-B"
+              ]
+            },
+            "water_management": {
+              "evidence": [
+                "EVD-RICE-A1-W"
+              ]
+            }
+          },
+          "parameters": [
+            "ef_baseline",
+            "gwp_ch4",
+            "kg_per_t",
+            "leakage_rate",
+            "sf_project",
+            "u_rel"
+          ],
+          "formulas": {
+            "baseline_ch4_t": {
+              "inputs": [
+                "area_ha",
+                "monitoring_days"
+              ],
+              "params": [
+                "ef_baseline",
+                "kg_per_t"
+              ],
+              "refs": []
+            },
+            "baseline_emissions": {
+              "inputs": [],
+              "params": [
+                "gwp_ch4"
+              ],
+              "refs": [
+                "baseline_ch4_t"
+              ]
+            },
+            "gross_reductions": {
+              "inputs": [],
+              "params": [],
+              "refs": [
+                "baseline_emissions",
+                "leakage",
+                "project_emissions"
+              ]
+            },
+            "leakage": {
+              "inputs": [],
+              "params": [
+                "leakage_rate"
+              ],
+              "refs": [
+                "baseline_emissions",
+                "project_emissions"
+              ]
+            },
+            "project_emissions": {
+              "inputs": [],
+              "params": [
+                "sf_project"
+              ],
+              "refs": [
+                "baseline_emissions"
+              ]
+            }
+          }
+        },
+        "result_hash": "79e1ae9519505502d5e0ba2593ab7971c0e263666d68103e89888aac0fb27e71"
+      },
+      "recorded": {
+        "result_hash": "79e1ae9519505502d5e0ba2593ab7971c0e263666d68103e89888aac0fb27e71",
+        "status": "COMPUTED",
+        "pack_hash": "de7578b06f5e35553035c1fc1a00b84ac2657a0d38f044405feffa3d426790f5",
+        "quantity_exact": "513/200",
+        "quantity": "2.565",
+        "unit": "tCO2e",
+        "kind": "RESEARCH_ESTIMATE",
+        "range": {
+          "low": "2.565",
+          "high": "3.848",
+          "basis": "CONSERVATIVE_LOWER_BOUND"
+        },
+        "evidence_root": "7a29125d314796a9d44490201b823ec80794777c5f46e1acf5a35daf140dfb07",
+        "by": "u-seller-farm",
+        "at": "2026-11-30T00:00:00.000Z"
+      },
+      "recorded_matches_current": true
+    },
+    "uncertainty": {
+      "range": {
+        "low": "2.565",
+        "high": "3.848",
+        "basis": "CONSERVATIVE_LOWER_BOUND"
+      },
+      "relative_half_width": "0.2",
+      "deduction": {
+        "exact": "513/800",
+        "display": "0.642",
+        "relative_half_width": "0.2"
+      },
+      "treatment": "CONSERVATIVE_LOWER_BOUND",
+      "quantity_is_lower_bound": true
+    },
+    "lineage": {
+      "schema": "nftm-carbon-dag/1",
+      "root": "crd:CRD-000001",
+      "nodes": [
+        {
+          "id": "act:ACT-RICE-A1",
+          "type": "ACTIVITY_RECORD",
+          "key": "6b642f118dc6103d0bae17c2b8f09fa45d94b4ed911c995205dc32dc2e5909f6",
+          "value_hash": "af856deff3c88881af0f6f8a29147e1b4967ec04e99d19fed14bf35a36b0f009"
+        },
+        {
+          "id": "calc:ACT-RICE-A1:baseline_ch4_t",
+          "type": "CALCULATION",
+          "key": "128587b5d79dc2648603bba759dadc4c82f6680b5b241129832b5f3e255e8620",
+          "value_hash": "calc|r9/40"
+        },
+        {
+          "id": "calc:ACT-RICE-A1:baseline_emissions",
+          "type": "CALCULATION",
+          "key": "3083884dbb983d2f7d5c53b132e6e34999b918daf75b1102cb4e4e20d0f15c81",
+          "value_hash": "calc|r27/4"
+        },
+        {
+          "id": "calc:ACT-RICE-A1:gross_reductions",
+          "type": "CALCULATION",
+          "key": "ea1a6867c0c96d3d48d269132927e89ffe2f942754a879caa044d020bacb00ac",
+          "value_hash": "calc|r513/160"
+        },
+        {
+          "id": "calc:ACT-RICE-A1:leakage",
+          "type": "CALCULATION",
+          "key": "4a7ea12d1c8b2d5f06189d45df9cfefe08472d8105a8334bf406bb986b2211e1",
+          "value_hash": "calc|r27/160"
+        },
+        {
+          "id": "calc:ACT-RICE-A1:project_emissions",
+          "type": "CALCULATION",
+          "key": "017c3da5a2159031b7f367e03db7ed7624a6c34a843a81dfed07163177263bc0",
+          "value_hash": "calc|r27/8"
+        },
+        {
+          "id": "cond:ACT-RICE-A1:area_positive",
+          "type": "CONDITION",
+          "key": "b0f1e252f0afb93fab93d3073b14438570ffa7ce746f74e00ff8433e46b13efa",
+          "value_hash": "cond|PASS"
+        },
+        {
+          "id": "cond:ACT-RICE-A1:baseline_flooded",
+          "type": "CONDITION",
+          "key": "9c5363f2a9529fcac9c3713bcd1896baed912f93bbef2afb811354b461552073",
+          "value_hash": "cond|PASS"
+        },
+        {
+          "id": "cond:ACT-RICE-A1:project_practice",
+          "type": "CONDITION",
+          "key": "ca829175d073daf0835110949751b8f4be42f1dc9685451364baedaf2dec42f4",
+          "value_hash": "cond|PASS"
+        },
+        {
+          "id": "crd:CRD-000001",
+          "type": "CREDIT",
+          "key": "e7e1ac334cb409f7c52ee5ba1fcf83db326132a4e61fb99ed9ceac179c4d2958",
+          "value_hash": "5f01e3b8b9d5be2142fc2c4c74789a8d2d64d006b5a04269263e045d1d30edb9"
+        },
+        {
+          "id": "early:ACT-RICE-A1",
+          "type": "CHECK",
+          "key": "ff48c67e8b583eef8aaea1f00cef3f6dd1cddd2faafa0eda7513747a89d03198",
+          "value_hash": "early|COMPUTED|"
+        },
+        {
+          "id": "ev:EVD-RICE-A1-B",
+          "type": "RAW_EVIDENCE",
+          "key": "75fd2c86f6cc341f4738f3a8319f0d6134de92409e5f102fbbb0baa2506e790b",
+          "value_hash": "ev|PRESENT|baseline_record|edc42fe8a671bb04ae56861610c90dedc1485b9ae08877fc0696f2b5d64572e0"
+        },
+        {
+          "id": "ev:EVD-RICE-A1-F",
+          "type": "RAW_EVIDENCE",
+          "key": "001ab65a3d882524550dceec0ab1cf989cc19e8685e5ea4e734bc5cdd9a03331",
+          "value_hash": "ev|PRESENT|field_record|dcc7cce0fe5966e05e91257b6e16a81bc55b60e2af5f7a6487019828fc5149c6"
+        },
+        {
+          "id": "ev:EVD-RICE-A1-W",
+          "type": "RAW_EVIDENCE",
+          "key": "7f43e092694fda2cadfe2ad5357a83dc32275983ede0bb79d94240279ea041e8",
+          "value_hash": "ev|PRESENT|water_log|7b25d1bc0b9923925e186aaa6ac51192ec0a3c8cec1dd8d5b6c439a0eddd100b"
+        },
+        {
+          "id": "evt:ACT-RICE-A1",
+          "type": "CHECK",
+          "key": "ae594733764217240bb34ee07a7cc17d076c29ba0caa7e759dfe3f5936e3f92d",
+          "value_hash": "evt|"
+        },
+        {
+          "id": "gate:ACT-RICE-A1",
+          "type": "CHECK",
+          "key": "c830c23bfa96551214009d9cd40a1521b8338f728b8b198e944d84eb484a5421",
+          "value_hash": "gate|COMPUTED|"
+        },
+        {
+          "id": "in:ACT-RICE-A1:area_ha",
+          "type": "INPUT",
+          "key": "4e8ca6f7ce3d112ceea3e9bcde09c64c6ceb7e408a5dc67c01c960706715d5a3",
+          "value_hash": "in|OK|r5/2"
+        },
+        {
+          "id": "in:ACT-RICE-A1:baseline_regime",
+          "type": "INPUT",
+          "key": "d9076dfd0ca28477c8fc33a2f2d1b3eb1985a4251a0b5c27a5547713ecdc3f67",
+          "value_hash": "in|OK|string:CONTINUOUS_FLOODING"
+        },
+        {
+          "id": "in:ACT-RICE-A1:water_management",
+          "type": "INPUT",
+          "key": "eaa413173c3550713df3100c823becc593d94a251d3068ac55541c86bc9d312f",
+          "value_hash": "in|OK|string:AWD"
+        },
+        {
+          "id": "mon:ACT-RICE-A1",
+          "type": "CHECK",
+          "key": "a5b083f8fd3783e28e8e63442addb680c598ea0258cd9e6be609240cc689936b",
+          "value_hash": "mon|OK|90"
+        },
+        {
+          "id": "mth:NFTM-RES-RICE-WM@1",
+          "type": "METHODOLOGY",
+          "key": "cf54cd1eb1f30524b7751f060c8c6e8b15e503ba5a4b122753753d447d507d20",
+          "value_hash": "5c7a085f95c6587879409c1c4c645069502a19e72415511ec2081133370e86cc"
+        },
+        {
+          "id": "par:NFTM-RES-RICE-WM@1:ef_baseline",
+          "type": "EMISSION_FACTOR",
+          "key": "fa4cdeca7af4372d2795666a77b858e8f689f0d3c304db220ba75a3282abf606",
+          "value_hash": "par|r1"
+        },
+        {
+          "id": "par:NFTM-RES-RICE-WM@1:gwp_ch4",
+          "type": "PARAMETER",
+          "key": "c076c4dee9bb2661d35ee02c0f0b6e7d4941df5f6043a91637cc711ae28329e6",
+          "value_hash": "par|r30"
+        },
+        {
+          "id": "par:NFTM-RES-RICE-WM@1:kg_per_t",
+          "type": "PARAMETER",
+          "key": "7d6c4df4e145b27abe469365b6eda69ff3a6d889cc8f3293f7e48d819de9c6cc",
+          "value_hash": "par|r1000"
+        },
+        {
+          "id": "par:NFTM-RES-RICE-WM@1:leakage_rate",
+          "type": "PARAMETER",
+          "key": "b80854db414e17aab4424b275ce302e71a76e912b20c0fa01c7c542176ab43d7",
+          "value_hash": "par|r1/20"
+        },
+        {
+          "id": "par:NFTM-RES-RICE-WM@1:sf_project",
+          "type": "PARAMETER",
+          "key": "a37e9176b7f8d233129a32e402c8e42f76a927c99a0169961b41899bddc01b31",
+          "value_hash": "par|r1/2"
+        },
+        {
+          "id": "par:NFTM-RES-RICE-WM@1:u_rel",
+          "type": "PARAMETER",
+          "key": "3cdba47508096978547e11570857ea03e2d10d1f9507cf0c9837d12148503522",
+          "value_hash": "par|r1/5"
+        },
+        {
+          "id": "res:ACT-RICE-A1",
+          "type": "CALCULATION_RESULT",
+          "key": "776fe39adb9c85a7dbf420142b2553f9a57396d2142c9e99e079540da4691639",
+          "value_hash": "79e1ae9519505502d5e0ba2593ab7971c0e263666d68103e89888aac0fb27e71"
+        },
+        {
+          "id": "ver:VER-000001",
+          "type": "VERIFICATION_RESULT",
+          "key": "104e3040325ca758d562bf88a9e9225189dfae7489d9fbf01081de37be54767a",
+          "value_hash": "c0820d59b05a553abfbbbec16a563ec622c203b9b7c11552cce3ca4b12e3979d"
+        }
+      ],
+      "edges": [
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:baseline_ch4_t",
+          "to": "gate:ACT-RICE-A1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:baseline_ch4_t",
+          "to": "in:ACT-RICE-A1:area_ha",
+          "slot": "input:area_ha"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:baseline_ch4_t",
+          "to": "mon:ACT-RICE-A1",
+          "slot": "input:monitoring_days"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:baseline_ch4_t",
+          "to": "par:NFTM-RES-RICE-WM@1:ef_baseline",
+          "slot": "param:ef_baseline"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:baseline_ch4_t",
+          "to": "par:NFTM-RES-RICE-WM@1:kg_per_t",
+          "slot": "param:kg_per_t"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-RICE-A1:baseline_emissions",
+          "to": "calc:ACT-RICE-A1:baseline_ch4_t",
+          "slot": "ref:baseline_ch4_t"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:baseline_emissions",
+          "to": "gate:ACT-RICE-A1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:baseline_emissions",
+          "to": "par:NFTM-RES-RICE-WM@1:gwp_ch4",
+          "slot": "param:gwp_ch4"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-RICE-A1:gross_reductions",
+          "to": "calc:ACT-RICE-A1:baseline_emissions",
+          "slot": "ref:baseline_emissions"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-RICE-A1:gross_reductions",
+          "to": "calc:ACT-RICE-A1:leakage",
+          "slot": "ref:leakage"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-RICE-A1:gross_reductions",
+          "to": "calc:ACT-RICE-A1:project_emissions",
+          "slot": "ref:project_emissions"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:gross_reductions",
+          "to": "gate:ACT-RICE-A1",
+          "slot": "gate"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-RICE-A1:leakage",
+          "to": "calc:ACT-RICE-A1:baseline_emissions",
+          "slot": "ref:baseline_emissions"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-RICE-A1:leakage",
+          "to": "calc:ACT-RICE-A1:project_emissions",
+          "slot": "ref:project_emissions"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:leakage",
+          "to": "gate:ACT-RICE-A1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:leakage",
+          "to": "par:NFTM-RES-RICE-WM@1:leakage_rate",
+          "slot": "param:leakage_rate"
+        },
+        {
+          "type": "derived_from",
+          "from": "calc:ACT-RICE-A1:project_emissions",
+          "to": "calc:ACT-RICE-A1:baseline_emissions",
+          "slot": "ref:baseline_emissions"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:project_emissions",
+          "to": "gate:ACT-RICE-A1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "calc:ACT-RICE-A1:project_emissions",
+          "to": "par:NFTM-RES-RICE-WM@1:sf_project",
+          "slot": "param:sf_project"
+        },
+        {
+          "type": "depends_on",
+          "from": "cond:ACT-RICE-A1:area_positive",
+          "to": "early:ACT-RICE-A1",
+          "slot": "early"
+        },
+        {
+          "type": "depends_on",
+          "from": "cond:ACT-RICE-A1:area_positive",
+          "to": "in:ACT-RICE-A1:area_ha",
+          "slot": "input:area_ha"
+        },
+        {
+          "type": "depends_on",
+          "from": "cond:ACT-RICE-A1:baseline_flooded",
+          "to": "early:ACT-RICE-A1",
+          "slot": "early"
+        },
+        {
+          "type": "depends_on",
+          "from": "cond:ACT-RICE-A1:baseline_flooded",
+          "to": "in:ACT-RICE-A1:baseline_regime",
+          "slot": "input:baseline_regime"
+        },
+        {
+          "type": "depends_on",
+          "from": "cond:ACT-RICE-A1:project_practice",
+          "to": "early:ACT-RICE-A1",
+          "slot": "early"
+        },
+        {
+          "type": "depends_on",
+          "from": "cond:ACT-RICE-A1:project_practice",
+          "to": "in:ACT-RICE-A1:water_management",
+          "slot": "input:water_management"
+        },
+        {
+          "type": "references",
+          "from": "crd:CRD-000001",
+          "to": "res:ACT-RICE-A1",
+          "slot": "result"
+        },
+        {
+          "type": "references",
+          "from": "crd:CRD-000001",
+          "to": "ver:VER-000001",
+          "slot": "verification"
+        },
+        {
+          "type": "derived_from",
+          "from": "early:ACT-RICE-A1",
+          "to": "act:ACT-RICE-A1",
+          "slot": "record"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-RICE-A1",
+          "to": "evt:ACT-RICE-A1",
+          "slot": "evidence_types"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-RICE-A1",
+          "to": "in:ACT-RICE-A1:area_ha",
+          "slot": "input:area_ha"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-RICE-A1",
+          "to": "in:ACT-RICE-A1:baseline_regime",
+          "slot": "input:baseline_regime"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-RICE-A1",
+          "to": "in:ACT-RICE-A1:water_management",
+          "slot": "input:water_management"
+        },
+        {
+          "type": "depends_on",
+          "from": "early:ACT-RICE-A1",
+          "to": "mon:ACT-RICE-A1",
+          "slot": "monitoring"
+        },
+        {
+          "type": "derived_from",
+          "from": "evt:ACT-RICE-A1",
+          "to": "ev:EVD-RICE-A1-B",
+          "slot": "evidence:EVD-RICE-A1-B"
+        },
+        {
+          "type": "derived_from",
+          "from": "evt:ACT-RICE-A1",
+          "to": "ev:EVD-RICE-A1-F",
+          "slot": "evidence:EVD-RICE-A1-F"
+        },
+        {
+          "type": "derived_from",
+          "from": "evt:ACT-RICE-A1",
+          "to": "ev:EVD-RICE-A1-W",
+          "slot": "evidence:EVD-RICE-A1-W"
+        },
+        {
+          "type": "depends_on",
+          "from": "gate:ACT-RICE-A1",
+          "to": "cond:ACT-RICE-A1:area_positive",
+          "slot": "condition:area_positive"
+        },
+        {
+          "type": "depends_on",
+          "from": "gate:ACT-RICE-A1",
+          "to": "cond:ACT-RICE-A1:baseline_flooded",
+          "slot": "condition:baseline_flooded"
+        },
+        {
+          "type": "depends_on",
+          "from": "gate:ACT-RICE-A1",
+          "to": "cond:ACT-RICE-A1:project_practice",
+          "slot": "condition:project_practice"
+        },
+        {
+          "type": "depends_on",
+          "from": "gate:ACT-RICE-A1",
+          "to": "early:ACT-RICE-A1",
+          "slot": "early"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RICE-A1:area_ha",
+          "to": "act:ACT-RICE-A1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RICE-A1:area_ha",
+          "to": "ev:EVD-RICE-A1-F",
+          "slot": "evidence:EVD-RICE-A1-F"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RICE-A1:baseline_regime",
+          "to": "act:ACT-RICE-A1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RICE-A1:baseline_regime",
+          "to": "ev:EVD-RICE-A1-B",
+          "slot": "evidence:EVD-RICE-A1-B"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RICE-A1:water_management",
+          "to": "act:ACT-RICE-A1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "in:ACT-RICE-A1:water_management",
+          "to": "ev:EVD-RICE-A1-W",
+          "slot": "evidence:EVD-RICE-A1-W"
+        },
+        {
+          "type": "derived_from",
+          "from": "mon:ACT-RICE-A1",
+          "to": "act:ACT-RICE-A1",
+          "slot": "record"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-RICE-WM@1:ef_baseline",
+          "to": "mth:NFTM-RES-RICE-WM@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-RICE-WM@1:gwp_ch4",
+          "to": "mth:NFTM-RES-RICE-WM@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-RICE-WM@1:kg_per_t",
+          "to": "mth:NFTM-RES-RICE-WM@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-RICE-WM@1:leakage_rate",
+          "to": "mth:NFTM-RES-RICE-WM@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-RICE-WM@1:sf_project",
+          "to": "mth:NFTM-RES-RICE-WM@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "references",
+          "from": "par:NFTM-RES-RICE-WM@1:u_rel",
+          "to": "mth:NFTM-RES-RICE-WM@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RICE-A1",
+          "to": "act:ACT-RICE-A1",
+          "slot": "record"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RICE-A1",
+          "to": "calc:ACT-RICE-A1:baseline_ch4_t",
+          "slot": "formula:baseline_ch4_t"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RICE-A1",
+          "to": "calc:ACT-RICE-A1:baseline_emissions",
+          "slot": "formula:baseline_emissions"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RICE-A1",
+          "to": "calc:ACT-RICE-A1:gross_reductions",
+          "slot": "formula:gross_reductions"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RICE-A1",
+          "to": "calc:ACT-RICE-A1:leakage",
+          "slot": "formula:leakage"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RICE-A1",
+          "to": "calc:ACT-RICE-A1:project_emissions",
+          "slot": "formula:project_emissions"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RICE-A1",
+          "to": "cond:ACT-RICE-A1:area_positive",
+          "slot": "condition:area_positive"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RICE-A1",
+          "to": "cond:ACT-RICE-A1:baseline_flooded",
+          "slot": "condition:baseline_flooded"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RICE-A1",
+          "to": "cond:ACT-RICE-A1:project_practice",
+          "slot": "condition:project_practice"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RICE-A1",
+          "to": "early:ACT-RICE-A1",
+          "slot": "early"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RICE-A1",
+          "to": "ev:EVD-RICE-A1-B",
+          "slot": "evidence:EVD-RICE-A1-B"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RICE-A1",
+          "to": "ev:EVD-RICE-A1-F",
+          "slot": "evidence:EVD-RICE-A1-F"
+        },
+        {
+          "type": "derived_from",
+          "from": "res:ACT-RICE-A1",
+          "to": "ev:EVD-RICE-A1-W",
+          "slot": "evidence:EVD-RICE-A1-W"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RICE-A1",
+          "to": "gate:ACT-RICE-A1",
+          "slot": "gate"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RICE-A1",
+          "to": "in:ACT-RICE-A1:area_ha",
+          "slot": "input:area_ha"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RICE-A1",
+          "to": "in:ACT-RICE-A1:baseline_regime",
+          "slot": "input:baseline_regime"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RICE-A1",
+          "to": "in:ACT-RICE-A1:water_management",
+          "slot": "input:water_management"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RICE-A1",
+          "to": "mon:ACT-RICE-A1",
+          "slot": "monitoring"
+        },
+        {
+          "type": "references",
+          "from": "res:ACT-RICE-A1",
+          "to": "mth:NFTM-RES-RICE-WM@1",
+          "slot": "methodology"
+        },
+        {
+          "type": "depends_on",
+          "from": "res:ACT-RICE-A1",
+          "to": "par:NFTM-RES-RICE-WM@1:u_rel",
+          "slot": "param:u_rel"
+        },
+        {
+          "type": "verified_by",
+          "from": "res:ACT-RICE-A1",
+          "to": "ver:VER-000001",
+          "slot": "result"
+        }
+      ],
+      "note": "Lineage of this record in the evidence DAG (node ids are local to this view: VER-/CRD- stand for this record's verification and credit)."
+    },
+    "history": {
+      "entries": [
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 1,
+          "credit_id": "CRL-000001",
+          "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "transition": "SUBMIT",
+          "from": null,
+          "to": "EVIDENCE_SUBMITTED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [],
+          "evidence": {
+            "evidence_root": "7a29125d314796a9d44490201b823ec80794777c5f46e1acf5a35daf140dfb07",
+            "documents": 3
+          },
+          "reason": null,
+          "journal_seq": 92,
+          "entry_hash": "0f64c05b9275baf0a8e756b4260bf2d1185128da017450b076f90cb0270a7ff7"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 2,
+          "credit_id": "CRL-000001",
+          "prev_hash": "0f64c05b9275baf0a8e756b4260bf2d1185128da017450b076f90cb0270a7ff7",
+          "transition": "QUANTIFY",
+          "from": "EVIDENCE_SUBMITTED",
+          "to": "QUANTIFIED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "METHODOLOGY_EXECUTABLE",
+              "ok": true
+            },
+            {
+              "id": "QUANTIFICATION_COMPUTED",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "result_hash": "79e1ae9519505502d5e0ba2593ab7971c0e263666d68103e89888aac0fb27e71",
+            "status": "COMPUTED",
+            "pack_hash": "de7578b06f5e35553035c1fc1a00b84ac2657a0d38f044405feffa3d426790f5"
+          },
+          "reason": null,
+          "journal_seq": 93,
+          "entry_hash": "3d4edf1f0df649e54f3a814114c33c9ce8fbdfd9cfe3b7678805c0e92d2b4e85"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 3,
+          "credit_id": "CRL-000001",
+          "prev_hash": "3d4edf1f0df649e54f3a814114c33c9ce8fbdfd9cfe3b7678805c0e92d2b4e85",
+          "transition": "REQUEST_VERIFICATION",
+          "from": "QUANTIFIED",
+          "to": "VERIFICATION_PENDING",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "QUANTIFICATION_CURRENT",
+              "ok": true
+            }
+          ],
+          "evidence": {},
+          "reason": null,
+          "journal_seq": 94,
+          "entry_hash": "2b8b3ffd247bb5ca71df766b7a876a46db03fef72165b4f7d1f7a69cc7147071"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 4,
+          "credit_id": "CRL-000001",
+          "prev_hash": "2b8b3ffd247bb5ca71df766b7a876a46db03fef72165b4f7d1f7a69cc7147071",
+          "transition": "VERIFY",
+          "from": "VERIFICATION_PENDING",
+          "to": "VERIFIED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-risk",
+            "tenant_id": "T-OPS",
+            "roles": [
+              "RISK_OFFICER"
+            ]
+          },
+          "approvers": [
+            "u-risk"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "QUANTIFICATION_CURRENT",
+              "ok": true
+            },
+            {
+              "id": "ATTESTED_RESULT_MATCHES",
+              "ok": true
+            },
+            {
+              "id": "VERIFIER_INDEPENDENT",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "statement_sha256": "ee1f51f03b71eb1a45208f524dcee2a623efa6ae798e8594a65482d427c9e8c8",
+            "attested_result_hash": "79e1ae9519505502d5e0ba2593ab7971c0e263666d68103e89888aac0fb27e71"
+          },
+          "reason": "Synthetic sandbox decision recorded for a buyer decision scenario.",
+          "journal_seq": 95,
+          "entry_hash": "d980a5c08579b6bc69ac8f8f4402c9f1ea00df5e9a614e82a975cd2824a49214"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 5,
+          "credit_id": "CRL-000001",
+          "prev_hash": "d980a5c08579b6bc69ac8f8f4402c9f1ea00df5e9a614e82a975cd2824a49214",
+          "transition": "REQUEST_ISSUANCE",
+          "from": "VERIFIED",
+          "to": "ISSUANCE_PENDING",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "u-seller-farm",
+            "tenant_id": "T-FARM",
+            "roles": [
+              "SELLER",
+              "TRADER"
+            ]
+          },
+          "approvers": [
+            "u-seller-farm"
+          ],
+          "conditions": [
+            {
+              "id": "EVIDENCE_INTACT",
+              "ok": true
+            },
+            {
+              "id": "VERIFICATION_CURRENT",
+              "ok": true
+            },
+            {
+              "id": "NO_DOUBLE_ISSUANCE",
+              "ok": true
+            },
+            {
+              "id": "NO_DOUBLE_COUNTING",
+              "ok": true
+            },
+            {
+              "id": "REGISTRY_CONFIGURED",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+            "requested_quantity": "2.5"
+          },
+          "reason": null,
+          "journal_seq": 96,
+          "entry_hash": "f630b433cbd47e975d234c8aac36398e91ca42f176cdd6857b782fdd1921479d"
+        },
+        {
+          "schema": "nftm-credit-rights-transition/1",
+          "seq": 6,
+          "credit_id": "CRL-000001",
+          "prev_hash": "f630b433cbd47e975d234c8aac36398e91ca42f176cdd6857b782fdd1921479d",
+          "transition": "CONFIRM_ISSUANCE",
+          "from": "ISSUANCE_PENDING",
+          "to": "ISSUED",
+          "at": "2026-11-30T00:00:00.000Z",
+          "actor": {
+            "user_id": "internal:naft-relay",
+            "tenant_id": "INTERNAL",
+            "roles": [
+              "INTERNAL_EVENT_SOURCE"
+            ]
+          },
+          "approvers": [
+            "internal:naft-relay"
+          ],
+          "conditions": [
+            {
+              "id": "REGISTRY_MATCHES_REQUEST",
+              "ok": true
+            },
+            {
+              "id": "REGISTRY_REFERENCE_UNIQUE",
+              "ok": true
+            },
+            {
+              "id": "QUANTITY_AS_REQUESTED",
+              "ok": true
+            }
+          ],
+          "evidence": {
+            "registry_reference": "MCR-REF-CRR-000001",
+            "issued_quantity": "2.5",
+            "to_tenant": null,
+            "registry_reason": null,
+            "source": "REGISTRY_EVENT:MCR-EVT-CRR-000001"
+          },
+          "reason": null,
+          "journal_seq": 97,
+          "entry_hash": "c0e95297ab362972766f0a2b56f82333cf69738cc9989c8493603984ccc0fd3e"
+        }
+      ],
+      "head": "c0e95297ab362972766f0a2b56f82333cf69738cc9989c8493603984ccc0fd3e"
+    },
+    "reconciliation": {
+      "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+      "reconciled": true,
+      "reconciled_by": "CRC-000001",
+      "reconciled_at": "2026-11-30T00:00:00.000Z",
+      "runs": [
+        {
+          "reconciliation_id": "CRC-000001",
+          "source": "MOCK_API",
+          "statement_hash": "c52cfeea1f514a2269c95a544df4a11e7919c673e84df4da9114902a9a2fba26",
+          "as_of": "2026-11-30T00:00:00.000Z",
+          "run_at": "2026-11-30T00:00:00.000Z",
+          "matched": 1,
+          "findings_for_credit": []
+        }
+      ],
+      "findings": []
+    },
+    "trades": {
+      "asset_id": null,
+      "quantity_decimals": null,
+      "price_kind": "MARKET_TRADE_SANDBOX",
+      "settlement": "MOCK_SETTLEMENT_UNITS",
+      "items": []
+    }
+  },
+  "boundary": "A PASS shows that the package bytes were signed by a key you trust, that the evidence documents hash to the recorded root, that an independent recomputation of the declared methodology on the declared inputs gives the recorded result, and that the record history, lineage and registry reconciliation are internally consistent. It does not show that any observation is true, that the methodology is scientifically valid, that anyone holds a right on a registry, or that the credit is certified. The documents and assets are synthetic.",
+  "signature": {
+    "schema": "nftm-credit-package-signature/2",
+    "package_id": "CVP-998A8636B9277FF9F3EE",
+    "manifest_hash": "23a48c53b9ed6dba4838716ab38c61cbe2e9d4c58e6add94be23b8cbfe6612ce",
+    "key_id": "ed25519-4235bd36412dd9ac1d7c7241",
+    "signed_at_ms": 1795996800000,
+    "alg": "Ed25519",
+    "public_key": "LfUUat3Hlx-NOvTI5RDOWXZJpQYsTtfAZtskZM81zf8",
+    "signature": "U24K0WVR2teEjLDpxLY585IN197PeKGFJZOfNW6d1qgtxst_B8khWHhD145yubpqumS6SIVLez_OotXGGL2nAw"
+  }
+}

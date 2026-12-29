@@ -1,0 +1,363 @@
+{
+  "schema": "nftm-formal-results/1",
+  "spec": "formal/tla/VeritasKeys.tla",
+  "spec_sha256": "b2835bc33386ebff17b6e317023c6ab41beb4434e524ccb401a8369fbdf35cbf",
+  "tla2tools": {
+    "version": "1.7.4",
+    "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+    "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+    "authenticity": "NOT_CONFIRMED: fetched over HTTPS from the official GitHub release; the jar has no signature and no independent checksum was found. Its manifest names X-Git-Revision 5a47802, the commit of the v1.7.4 tag. A run with this jar is not counted as a formal verification success (docs/veritas/FORMAL_VERIFICATION_REPORT.md).",
+    "pinned_by": "temporary manifest for a local run (PROJECT VERITAS Gate G); the committed manifest keeps the pin of formal/tla/checks.json"
+  },
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "node": "v22.23.5",
+  "boundary": "Each PASS covers every reachable state of one finite configuration of the model. It is not a proof for other sizes or for the implementation.",
+  "results": [
+    {
+      "name": "safety-shipped",
+      "tier": "quick",
+      "mode": "safety",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [],
+      "target": null,
+      "property_no": null,
+      "expected": "PASS",
+      "outcome": "PASS",
+      "violated": null,
+      "matches_expectation": true,
+      "states_generated": 21651453,
+      "distinct_states": 2147528,
+      "depth": 18,
+      "counterexample_states": null,
+      "wall_ms": 53302,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "safety-certified-only",
+      "tier": "quick",
+      "mode": "safety",
+      "config": "certified-only",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "FALSE"
+      },
+      "bugs": [],
+      "target": null,
+      "property_no": null,
+      "expected": "PASS",
+      "outcome": "PASS",
+      "violated": null,
+      "matches_expectation": true,
+      "states_generated": 1542405,
+      "distinct_states": 156344,
+      "depth": 18,
+      "counterexample_states": null,
+      "wall_ms": 5345,
+      "workers": "1",
+      "note": null
+    },
+    {
+      "name": "certified-only-every-active-key-certified",
+      "tier": "quick",
+      "mode": "target",
+      "config": "certified-only",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "FALSE"
+      },
+      "bugs": [],
+      "target": "EveryActiveKeyCertified",
+      "property_no": null,
+      "expected": "PASS",
+      "outcome": "PASS",
+      "violated": null,
+      "matches_expectation": true,
+      "states_generated": 1542405,
+      "distinct_states": 156344,
+      "depth": 18,
+      "counterexample_states": null,
+      "wall_ms": 5216,
+      "workers": "1",
+      "note": "Without REGISTER_SIGNING_KEY every active key has the anchor's certificate."
+    },
+    {
+      "name": "limit-role-only-registration",
+      "tier": "quick",
+      "mode": "target",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [],
+      "target": "EveryActiveKeyCertified",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "EveryActiveKeyCertified",
+      "matches_expectation": true,
+      "states_generated": 3,
+      "distinct_states": 3,
+      "depth": 2,
+      "counterexample_states": 2,
+      "wall_ms": 861,
+      "workers": "1",
+      "note": "Not a mutant: as shipped, REGISTER_SIGNING_KEY registers a key with a role only, so an active key may have no anchor certificate (an owner item)."
+    },
+    {
+      "name": "limit-backdated-signing-time",
+      "tier": "quick",
+      "mode": "target",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [],
+      "target": "NoBackdatedAcceptance",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "NoBackdatedAcceptance",
+      "matches_expectation": true,
+      "states_generated": 108,
+      "distinct_states": 77,
+      "depth": 4,
+      "counterexample_states": 4,
+      "wall_ms": 828,
+      "workers": "1",
+      "note": "Not a mutant: the signing time is claimed by the signer. A retired key used after its retirement with a time before it is accepted. Only a trusted timestamp would show the real time."
+    },
+    {
+      "name": "limit-old-key-history",
+      "tier": "quick",
+      "mode": "target",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [],
+      "target": "NoPassAfterRevocationOnOldHistory",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "NoPassAfterRevocationOnOldHistory",
+      "matches_expectation": true,
+      "states_generated": 772,
+      "distinct_states": 478,
+      "depth": 5,
+      "counterexample_states": 5,
+      "wall_ms": 880,
+      "workers": "1",
+      "note": "Not a mutant: a buyer with a copy of the key history fetched before a revocation sees the key as active. Only a history fetched after the revocation shows it."
+    },
+    {
+      "name": "witness-retired-key",
+      "tier": "quick",
+      "mode": "target",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [],
+      "target": "WitnessNoRetiredKey",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "WitnessNoRetiredKey",
+      "matches_expectation": true,
+      "states_generated": 16,
+      "distinct_states": 14,
+      "depth": 3,
+      "counterexample_states": 3,
+      "wall_ms": 840,
+      "workers": "1",
+      "note": "Reachability witness: retirement and rotation are reached."
+    },
+    {
+      "name": "witness-old-signature-accepted",
+      "tier": "quick",
+      "mode": "target",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [],
+      "target": "WitnessNoOldSignatureAccepted",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "WitnessNoOldSignatureAccepted",
+      "matches_expectation": true,
+      "states_generated": 710,
+      "distinct_states": 441,
+      "depth": 5,
+      "counterexample_states": 5,
+      "wall_ms": 878,
+      "workers": "1",
+      "note": "Reachability witness: a signature made while the key was active is accepted after the key's retirement."
+    },
+    {
+      "name": "witness-revoked-key-refused",
+      "tier": "quick",
+      "mode": "target",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [],
+      "target": "WitnessNoRevokedKeyRefused",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "WitnessNoRevokedKeyRefused",
+      "matches_expectation": true,
+      "states_generated": 114,
+      "distinct_states": 83,
+      "depth": 4,
+      "counterexample_states": 4,
+      "wall_ms": 772,
+      "workers": "1",
+      "note": "Reachability witness: a signature by a revoked key is presented and refused."
+    },
+    {
+      "name": "mutant-accept-revoked",
+      "tier": "quick",
+      "mode": "target",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [
+        "ACCEPT_REVOKED"
+      ],
+      "target": "NoAcceptanceByRevokedKey",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "NoAcceptanceByRevokedKey",
+      "matches_expectation": true,
+      "states_generated": 114,
+      "distinct_states": 83,
+      "depth": 4,
+      "counterexample_states": 4,
+      "wall_ms": 854,
+      "workers": "1",
+      "note": "verifySignature accepts a revoked key."
+    },
+    {
+      "name": "mutant-ignore-retirement-time",
+      "tier": "quick",
+      "mode": "target",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [
+        "IGNORE_RETIREMENT_TIME"
+      ],
+      "target": "NoAcceptanceAfterRetirement",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "NoAcceptanceAfterRetirement",
+      "matches_expectation": true,
+      "states_generated": 107,
+      "distinct_states": 76,
+      "depth": 4,
+      "counterexample_states": 4,
+      "wall_ms": 825,
+      "workers": "1",
+      "note": "verifySignature accepts a retired key whatever the claimed signing time."
+    },
+    {
+      "name": "mutant-unrevoke",
+      "tier": "quick",
+      "mode": "target",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [
+        "UNREVOKE"
+      ],
+      "target": "RevocationIsFinal",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "RevocationIsFinal",
+      "matches_expectation": true,
+      "states_generated": 308,
+      "distinct_states": 193,
+      "depth": 5,
+      "counterexample_states": 5,
+      "wall_ms": 850,
+      "workers": "1",
+      "note": "A revoked key id is registered again."
+    },
+    {
+      "name": "mutant-register-without-cert",
+      "tier": "quick",
+      "mode": "target",
+      "config": "certified-only",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "FALSE"
+      },
+      "bugs": [
+        "REGISTER_WITHOUT_CERT"
+      ],
+      "target": "CertifiedOnlyWithCertificate",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "CertifiedOnlyWithCertificate",
+      "matches_expectation": true,
+      "states_generated": 3,
+      "distinct_states": 3,
+      "depth": 2,
+      "counterexample_states": 2,
+      "wall_ms": 820,
+      "workers": "1",
+      "note": "A key is registered as certified without the anchor's certificate."
+    },
+    {
+      "name": "mutant-rotate-keeps-old",
+      "tier": "quick",
+      "mode": "target",
+      "config": "shipped",
+      "constants": {
+        "Keys": "{k1, k2, k3}",
+        "RoleOnly": "TRUE"
+      },
+      "bugs": [
+        "ROTATE_KEEPS_OLD"
+      ],
+      "target": "RotationRetiresReplaced",
+      "property_no": null,
+      "expected": "VIOLATED",
+      "outcome": "VIOLATED",
+      "violated": "RotationRetiresReplaced",
+      "matches_expectation": true,
+      "states_generated": 84,
+      "distinct_states": 63,
+      "depth": 4,
+      "counterexample_states": 4,
+      "wall_ms": 843,
+      "workers": "1",
+      "note": "Rotation adds the new key and leaves the replaced key active."
+    }
+  ]
+}

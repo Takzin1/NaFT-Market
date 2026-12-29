@@ -36,6 +36,10 @@ import {valuate, VALUATION_BOUNDARY} from '../valuation-engine/valuation.mjs';
 import {TRANSITIONS, RIGHTS_STATES, RIGHTS_BOUNDARY, RIGHTS_SCHEMA, REGISTRY_STATES, DISPUTE_CODES, PARTY_TRANSITIONS, OPERATOR_TRANSITIONS, REGISTRY_TRANSITIONS, CONDITIONS,
   historyEntry, verifyHistory, detectRightsConflicts, targetState, allowedFrom, checkConditions} from '../rights-engine/rights-model.mjs';
 import {registryConfig, REGISTRY_IDS, EVENT_TRANSITION, EVENT_REQUEST_KIND, REGISTRY_EVENT_TYPES, REGISTRY_ENTRY_STATUSES} from '../../adapters/credit-registry/interfaces.mjs';
+import {assuranceLayers} from '../rights-engine/assurance-layers.mjs';
+import {checkClaimLedger} from '../rights-engine/claim-ledger.mjs';
+import {assessStatement, compareStatement, fingerprintOf, advanceFingerprints, EFFECTS, DEFAULT_MAX_STATEMENT_AGE_MS, RECONCILIATION_V2_SCHEMA} from '../rights-engine/reconciliation-v2.mjs';
+import {parseScaled} from '../shared/money.mjs';
 
 const iso = ms => new Date(ms).toISOString();
 const EVD = /^EVD-[A-Z0-9-]{1,60}$/, NAME = /^[a-z][a-z0-9_]{0,63}$/, DOC_KEY = /^[a-z][a-z0-9_]{0,40}$/, DOC_TEXT = /^[A-Za-z0-9_.:\- ]{0,80}$/;
@@ -48,7 +52,9 @@ let defaultRegistry = null;
 export function defaultMethodologyRegistry() { return defaultRegistry ||= loadMethodologyRegistry(); }
 
 export function rightsState() {
-  return {credits: new Map(), creditEvidence: new Map(), creditRegistryRequests: new Map(), creditRegistryEvents: new Map(), creditReconciliations: new Map(), creditFindings: new Map()};
+  return {credits: new Map(), creditEvidence: new Map(), creditRegistryRequests: new Map(), creditRegistryEvents: new Map(), creditReconciliations: new Map(), creditFindings: new Map(),
+    // Version 5 (PROJECT VERITAS): finding fingerprints and the last accepted statement of each registry.
+    creditFindingFingerprints: new Map(), creditStatementCursors: new Map()};
 }
 export const RIGHTS_COUNTERS = Object.freeze({credit: 0, credit_registry_request: 0, credit_reconciliation: 0, credit_finding: 0});
 
@@ -222,6 +228,7 @@ export const rightsMethods = {
   updateCreditEvidence(tx, actor, p, now) {
     const r = this.creditOr404(p.credit_id);
     ensure(r.registrant_tenant === actor.tenant_id, 'CREDIT_NOT_FOUND', 404);
+    this.requireFence('expected_revision', p.expected_revision);
     this.assertRevision(r, p.expected_revision);
     const d = p.document, slot = this.s.creditEvidence.get(d && d.evidence_id);
     ensure(slot && slot.credit_id === r.credit_id, 'CREDIT_EVIDENCE_NOT_IN_CREDIT', 404);
@@ -249,6 +256,7 @@ export const rightsMethods = {
     ensure(actor.roles.includes(t.by === 'REGISTRANT' ? 'SELLER' : 'TRADER') || actor.roles.includes('SELLER'), 'CREDIT_TRANSITION_ROLE_BLOCKED', 403);
     // The command is classified ISSUE; holder transitions also need the participant permission of what they do.
     if (HOLDER_PERMISSION[p.transition]) this.assertParticipant(actor, HOLDER_PERMISSION[p.transition], now);
+    this.requireFence('expected_revision', p.expected_revision);
     this.assertRevision(r, p.expected_revision);
     const ev = structuredClone(p.evidence || {}), patch = {};
     let request = null;
@@ -289,6 +297,7 @@ export const rightsMethods = {
     const r = this.creditOr404(p.credit_id), t = TRANSITIONS[p.transition];
     const manualRegistry = REGISTRY_TRANSITIONS.includes(p.transition);
     ensure(OPERATOR_TRANSITIONS.includes(p.transition) || manualRegistry, 'CREDIT_TRANSITION_NOT_A_STAFF_TRANSITION', 400);
+    this.requireFence('expected_revision', p.expected_revision);
     this.assertRevision(r, p.expected_revision);
     const roles = manualRegistry ? ['MARKET_ADMIN', 'RISK_OFFICER'] : t.roles;
     ensure(roles.some(x => actor.roles.includes(x)), 'CREDIT_TRANSITION_ROLE_BLOCKED', 403);
@@ -306,9 +315,14 @@ export const rightsMethods = {
       // Two-person rule: the first call proposes, a different staff member approves the same transition and
       // evidence. A different proposal replaces the pending one; the approval always matches the latest proposal.
       const pd = r.pending_decision, binding = hashObject({transition: p.transition, evidence: ev});
-      if (!pd || pd.binding !== binding) {
+      // Version 5: a proposal is bound to the revision it was made on. If the record changed since, a second staff
+      // member cannot approve it (CREDIT_APPROVAL_STALE); the proposer proposes again on the current record.
+      const fenced = this.executionVersion >= 5, stale = Boolean(fenced && pd && pd.binding === binding && pd.revision !== r.revision);
+      if (stale && pd.proposed_by !== actor.user_id) fail('CREDIT_APPROVAL_STALE', 409, ['proposed on revision ' + (pd.revision ?? 'unknown'), 'current ' + r.revision]);
+      if (!pd || pd.binding !== binding || stale) {
         ensure(allowedFrom(p.transition, r), 'CREDIT_TRANSITION_NOT_ALLOWED_FROM:' + r.state, 409);
-        tx.update(this.s.credits, r.credit_id, {pending_decision: {transition: p.transition, binding, evidence: ev, reason: p.reason, proposed_by: actor.user_id, proposed_at: iso(now), replaces: pd ? pd.transition : null}, revision: r.revision + 1});
+        tx.update(this.s.credits, r.credit_id, {pending_decision: {transition: p.transition, binding, evidence: ev, reason: p.reason, proposed_by: actor.user_id, proposed_at: iso(now), replaces: pd ? pd.transition : null,
+          ...(fenced ? {revision: r.revision + 1, replaced_stale: stale} : {})}, revision: r.revision + 1});
         return {subject: r.credit_id, status: 'PROPOSED', transition: p.transition, replaced: pd ? pd.transition : null, awaiting: 'A second staff member approves the same transition and evidence.',
           credit: this.creditView(this.s.credits.get(r.credit_id), actor), audit_summary: {credit_id: r.credit_id, transition: p.transition, proposed: true}};
       }
@@ -390,9 +404,9 @@ export const rightsMethods = {
     else tx.put(this.s.creditRegistryEvents, b.event_id, {event_id: b.event_id, registry_id: b.registry_id, type: b.type, credit_id: b.credit_id, request_id: b.request_id, body_hash: bodyHash, received_at: iso(now), applied});
     return {...outcome, subject: b.event_id, event_id: b.event_id};
   },
-  openFinding(tx, {credit_id, registry_id, code, detail, disputing, now, reconciliation_id = null}) {
+  openFinding(tx, {credit_id, registry_id, code, detail, disputing, now, reconciliation_id = null, extra = {}}) {
     const id = makeId('credit_finding_id', this.next(tx, 'credit_finding'));
-    const f = {finding_id: id, credit_id, registry_id, code, detail, disputing, status: 'OPEN', reconciliation_id, created_at: iso(now)};
+    const f = {finding_id: id, credit_id, registry_id, code, detail, disputing, status: 'OPEN', reconciliation_id, created_at: iso(now), ...extra};
     tx.put(this.s.creditFindings, id, f);
     return f;
   },
@@ -465,6 +479,149 @@ export const rightsMethods = {
     tx.put(this.s.creditReconciliations, id, run);
     if (findings.length) this.alert(tx, now, {kind: 'CREDIT_REGISTRY_RECONCILIATION', severity: disputed.length ? 'HIGH' : 'MEDIUM', reconciliation_id: id, findings: findings.length, message: 'Registry statement differs from internal records. Trading on disputed credits stopped; a person decides.'});
     return {subject: id, reconciliation: run, audit_summary: {reconciliation_id: id, findings: findings.length, matched: matched.length}};
+  },
+
+  /**
+   * Version 2 of the registry comparison (RECONCILE_CREDIT_REGISTRY_V2). The statement carries the registry's sequence
+   * number, the fetch time and whether it is complete. A stale or out-of-sequence statement is recorded only; a partial
+   * one may raise findings and holds but clears nothing. Findings are fingerprinted: a difference seen again continues
+   * its finding, one that is gone from a complete, fresh statement is resolved, one that comes back recurs.
+   */
+  reconcileCreditRegistryV2(tx, actor, p, now) {
+    const cfg = registryConfig(p.registry_id), st = p.statement;
+    ensure(st.registry_id === p.registry_id, 'CREDIT_STATEMENT_REGISTRY_MISMATCH', 400);
+    ensure(cfg.mode === 'MOCK_API' ? st.source === 'MOCK_API' : st.source === 'MANUAL_STATEMENT' && /^[0-9a-f]{64}$/.test(st.document_sha256 || ''), 'CREDIT_STATEMENT_SOURCE_INVALID', 400);
+    for (const e of st.entries) ensure(REGISTRY_ENTRY_STATUSES.includes(e.status), 'CREDIT_STATEMENT_ENTRY_INVALID', 400);
+    const cursor = this.s.creditStatementCursors.get(p.registry_id) || null;
+    const quality = assessStatement(st, cursor, {nowMs: now, maxAgeMs: this.config.registry_statement_max_age_ms ?? DEFAULT_MAX_STATEMENT_AGE_MS});
+    ensure(!quality.duplicate, 'CREDIT_STATEMENT_ALREADY_RECONCILED', 409);
+    const id = makeId('credit_reconciliation_id', this.next(tx, 'credit_reconciliation'));
+    const cmpd = compareStatement([...this.s.credits.values()], st, {registry_id: p.registry_id, complete: quality.complete});
+    const observed = cmpd.results.flatMap(x => x.diffs.map(d => ({...d, credit_id: x.credit_id})))
+      .concat(cmpd.unexpected).map(d => ({...d, registry_id: p.registry_id, fingerprint: fingerprintOf({registry_id: p.registry_id, credit_id: d.credit_id, code: d.code, subject: d.subject})}));
+    const existing = [...this.s.creditFindingFingerprints.values()].filter(f => f.registry_id === p.registry_id);
+    const {records, transitions} = advanceFingerprints(existing, observed, {effect: quality.effect, run_id: id, at: iso(now)});
+    const findings = [], disputed = new Set(), matched = [];
+    if (quality.effect !== EFFECTS.RECORDED_ONLY) {
+      const byFp = new Map(records.map(r => [r.fingerprint, r]));
+      for (const t of transitions) {
+        const rec = byFp.get(t.fingerprint);
+        if (t.transition === 'FIRST_DETECTED' || t.transition === 'RECURRED') {
+          const o = observed.find(x => x.fingerprint === t.fingerprint);
+          const cur = o.credit_id ? this.s.credits.get(o.credit_id) : null;
+          const open = Boolean(cur && cur.state !== 'DISPUTED' && !['RETIRED', 'INVALIDATED'].includes(cur.state));
+          const f = this.openFinding(tx, {credit_id: o.credit_id, registry_id: p.registry_id, code: o.code, detail: o.detail, disputing: o.disputing && Boolean(cur) && (open || cur.state === 'DISPUTED'), now, reconciliation_id: id,
+            extra: {fingerprint: t.fingerprint, episode: rec.episodes.length}});
+          rec.finding_ids = rec.finding_ids.concat([f.finding_id]);
+          findings.push(f);
+        } else if (t.transition === 'RESOLVED') {
+          for (const fid of rec.finding_ids) if ((this.s.creditFindings.get(fid) || {}).status === 'OPEN')
+            tx.update(this.s.creditFindings, fid, {status: 'RESOLVED_BY_RECONCILIATION', resolved_by: id, resolved_at: iso(now)});
+        }
+      }
+      for (const rec of records) tx.put(this.s.creditFindingFingerprints, rec.fingerprint, rec);
+      // Holds: a disputing difference in a covered entry disputes the credit (also from a partial statement).
+      for (const x of cmpd.results) {
+        const d = x.diffs.filter(y => y.disputing), cur = this.s.credits.get(x.credit_id);
+        if (d.length && cur.state !== 'DISPUTED' && !['RETIRED', 'INVALIDATED'].includes(cur.state)) {
+          this.disputeCredit(tx, cur, {actor, code: 'REGISTRY_MISMATCH', note: d.map(y => y.code).join(','), now, system: true});
+          disputed.add(x.credit_id);
+        } else if (d.length && cur.registry && cur.registry.reconciled) tx.update(this.s.credits, cur.credit_id, {registry: {...cur.registry, reconciled: false}});
+        // Only a complete, fresh, in-sequence statement marks a credit reconciled or clears event findings.
+        if (!d.length && quality.effect === EFFECTS.FULL) {
+          matched.push(x.credit_id);
+          for (const f of [...this.s.creditFindings.values()].filter(y => y.credit_id === x.credit_id && y.status === 'OPEN' && !y.fingerprint))
+            tx.update(this.s.creditFindings, f.finding_id, {status: 'RESOLVED_BY_RECONCILIATION', resolved_by: id, resolved_at: iso(now)});
+          const c2 = this.s.credits.get(x.credit_id);
+          if (c2.registry && !c2.registry.reconciled) tx.update(this.s.credits, c2.credit_id, {registry: {...c2.registry, reconciled: true, reconciled_by: id, reconciled_at: iso(now)}});
+        }
+      }
+      for (const u of cmpd.unexpected) {
+        const known = u.credit_id ? this.s.credits.get(u.credit_id) : null;
+        if (u.disputing && known && known.state !== 'DISPUTED') { this.disputeCredit(tx, known, {actor, code: 'DOUBLE_ISSUANCE_SUSPECTED', note: 'Registry lists another entry ' + u.subject + ' for this credit.', now, system: true}); disputed.add(known.credit_id); }
+      }
+      tx.put(this.s.creditStatementCursors, p.registry_id, {registry_id: p.registry_id, statement_seq: st.statement_seq, as_of_ms: st.as_of_ms, statement_hash: quality.statement_hash, run_id: id});
+    }
+    const run = {reconciliation_id: id, schema: RECONCILIATION_V2_SCHEMA, registry_id: p.registry_id, source: st.source, document_sha256: st.document_sha256 || null, statement_hash: quality.statement_hash,
+      statement_seq: st.statement_seq, as_of: iso(st.as_of_ms), fetched_at: iso(st.fetched_at_ms), run_at: iso(now), run_by: actor.user_id, quality, effect: quality.effect,
+      entries: st.entries.length, total_entries: st.total_entries, credits_checked: cmpd.credits_checked, covered: cmpd.covered.length, matched: matched.length,
+      observed: observed.map(o => ({fingerprint: o.fingerprint, credit_id: o.credit_id, code: o.code, disputing: o.disputing})), transitions,
+      findings: findings.map(f => ({finding_id: f.finding_id, credit_id: f.credit_id, code: f.code, disputing: f.disputing})), disputed: [...disputed]};
+    tx.put(this.s.creditReconciliations, id, run);
+    if (quality.effect === EFFECTS.RECORDED_ONLY) this.alert(tx, now, {kind: 'CREDIT_REGISTRY_STATEMENT_NOT_APPLIED', severity: quality.conflict ? 'HIGH' : 'MEDIUM', reconciliation_id: id, reasons: quality.reasons,
+      message: 'Registry statement recorded only (' + quality.reasons.join(',') + '). Findings and holds are unchanged.'});
+    else if (findings.length || disputed.size) this.alert(tx, now, {kind: 'CREDIT_REGISTRY_RECONCILIATION', severity: disputed.size ? 'HIGH' : 'MEDIUM', reconciliation_id: id, findings: findings.length,
+      message: 'Registry statement differs from internal records. Trading on disputed credits stopped; a person decides.'});
+    return {subject: id, reconciliation: run, audit_summary: {reconciliation_id: id, effect: quality.effect, transitions: transitions.length, disputed: disputed.size}};
+  },
+  findingFingerprints({registry_id} = {}) {
+    return [...this.s.creditFindingFingerprints.values()].filter(f => !registry_id || f.registry_id === registry_id);
+  },
+
+  /** Facts per assurance layer for one record. Each layer gets only its own facts (packages/rights-engine/assurance-layers.mjs). */
+  creditAssuranceFacts(r) {
+    const q = this.currentQuantification(r), asset = r.asset_link ? this.s.assets.get(r.asset_link.asset_id) : null;
+    const versions = r.evidence.map(e => this.s.creditEvidence.get(e.evidence_id).versions.at(-1));
+    const intact = r.evidence.every((e, i) => hashObject(versions[i].doc) === e.sha256 && versions[i].sha256 === e.sha256);
+    const active = Boolean(r.asset_link && r.asset_link.active), pend = r.pending_registry_request;
+    return {
+      RESEARCH_CLAIM: {activity_id: r.activity_id, methodology: r.methodology, monitoring: r.monitoring},
+      EVIDENCE_PACKAGE: {hashes_match: intact, changed_after_verification: Boolean(r.verification && versions.some(v => v.at > r.verification.at)), evidence_root: r.evidence_root, documents: r.evidence.length},
+      QUANTIFICATION_RESULT: {recorded_hash: r.quantification ? r.quantification.result_hash : null, current_hash: q.result_hash, current_status: q.status},
+      VERIFICATION_ATTESTATION: {attested_hash: r.verification ? r.verification.attested_result_hash : null, current_hash: q.status === 'COMPUTED' ? q.result_hash : null},
+      REGISTRY_RECORD: {confirmed: Boolean(r.registry), reconciled: Boolean(r.registry && r.registry.reconciled), requested: Boolean(pend && pend.kind === 'ISSUANCE'), retired: Boolean(r.registry && r.registry.retired_at),
+        open_findings: this.openFindings(r.credit_id).length, registry_id: r.registry ? r.registry.registry_id : pend ? pend.registry_id : null,
+        registry_reference: r.registry ? r.registry.registry_reference : null, registry_holder: r.registry ? r.holder_tenant : null},
+      LEGAL_RIGHTS_BASIS: {},
+      MARKET_ASSET: {asset_id: r.asset_link ? r.asset_link.asset_id : null, active, market_status: asset ? asset.market_status : null},
+      // Only the number of accounts: the names of other tenants' accounts are not shown to the registrant or the holder.
+      TOKEN_REPRESENTATION: {asset_active: active && Boolean(asset), accounts_outside_holder: active && asset ? this.unitsOutsideHolder(asset, r.holder_tenant).length : 0},
+      RETIREMENT_RECORD: {retired: Boolean(r.registry && r.registry.retired_at), retirement_requested: Boolean(pend && pend.kind === 'RETIREMENT'), retired_at: r.registry ? r.registry.retired_at ?? null : null},
+      DISPUTE_RECORD: {open: r.state === 'DISPUTED', invalidated: r.state === 'INVALIDATED', resolved: Boolean(r.dispute && r.dispute.resolved_at), code: r.dispute ? r.dispute.code : null, system: r.dispute ? r.dispute.system : null}
+    };
+  },
+  /**
+   * Registry data of this market as claim-ledger input: one block per confirmed credit, and the confirmed transfers and
+   * retirements from the hash-chained history, numbered per registry. The market holds no registry serial numbers, so each
+   * block gets a run of positions of its own (the issued quantity in millionths), one run after another within a
+   * registry. Two credits therefore never share a position: SERIALS_ISSUED_TWICE cannot come from market data, and a
+   * second issuance of the same claim shows as SAME_CLAIM_ISSUED_TWICE. (Gate F fix: every block used to start at 1, so
+   * any two credits of one registry were reported as serials issued twice.)
+   */
+  claimLedgerInput() {
+    const blocks = [], events = [], seq = new Map(), nextPosition = new Map();
+    const credits = [...this.s.credits.values()].filter(c => c.registry && c.state !== 'INVALIDATED').sort((a, b) => a.credit_id < b.credit_id ? -1 : 1);
+    for (const c of credits) {
+      const units = parseScaled(c.registry.issued_quantity, 6, 'CREDIT_QUANTITY_INVALID'), reg = c.registry.registry_id;
+      const start = nextPosition.get(reg) ?? 1, end = BigInt(start) + units - 1n;
+      if (units <= 0n || end > BigInt(Number.MAX_SAFE_INTEGER)) continue;
+      nextPosition.set(reg, Number(end) + 1);
+      const span = {serial_start: start, serial_end: Number(end)};
+      blocks.push({registry_id: reg, block_id: c.registry.registry_reference, ...span, holder: c.registrant_tenant, activity_id: c.activity_id, field_id: null,
+        methodology_id: c.methodology.methodology_id, methodology_version: c.methodology.methodology_version, monitoring: c.monitoring, evidence_root: c.evidence_root, credit_id: c.credit_id});
+      let holder = c.registrant_tenant;
+      for (const h of c.history) {
+        if (h.transition !== 'CONFIRM_TRANSFER' && h.transition !== 'CONFIRM_RETIREMENT') continue;
+        events.push({registry_id: reg, event_id: c.credit_id + ':' + h.seq, at: h.at, journal_seq: h.journal_seq ?? 0, type: h.transition === 'CONFIRM_TRANSFER' ? 'TRANSFER' : 'RETIREMENT',
+          ...span, from: holder, ...(h.transition === 'CONFIRM_TRANSFER' ? {to: h.evidence.to_tenant} : {})});
+        if (h.transition === 'CONFIRM_TRANSFER') holder = h.evidence.to_tenant;
+      }
+    }
+    events.sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : a.journal_seq - b.journal_seq);
+    for (const e of events) { const n = (seq.get(e.registry_id) || 0) + 1; seq.set(e.registry_id, n); e.seq = n; delete e.journal_seq; }
+    return {blocks, events};
+  },
+  /** The ten assurance layers and the three claim checks of one record, read-only. No layer or check decides a purchase. */
+  creditAssurance(id, actor) {
+    const r = this.creditOr404(id);
+    if (!actor || !this.canSeeCredit(r, actor)) fail('CREDIT_NOT_FOUND', 404);
+    const layers = assuranceLayers(r.credit_id, this.creditAssuranceFacts(r));
+    const ledger = checkClaimLedger(this.claimLedgerInput()), block = r.registry ? r.registry.registry_reference : null;
+    const mine = f => block !== null && (f.block_id === block || f.other_block_id === block);
+    return {...layers, revision: r.revision, state: r.state,
+      claim_checks: ledger.checks.map(c => ({check: c.check, status: block === null ? 'NOT_APPLICABLE' : c.findings.some(f => mine(f) && f.verdict === 'FAIL') ? 'FAIL' : c.findings.some(f => mine(f)) ? 'UNKNOWN' : 'PASS',
+        findings: c.findings.filter(mine)})),
+      claim_check_boundary: ledger.boundary};
   },
 
   // ------------------------------------------------------------------ views
@@ -647,7 +804,9 @@ const reason = {type: 'string', minLength: 10, maxLength: 1000};
 const revision = {type: 'integer', minimum: 0, maximum: 1e9};
 
 export const RIGHTS_EXPOSURE = Object.freeze({SUBMIT_CREDIT_EVIDENCE: 'ISSUE', UPDATE_CREDIT_EVIDENCE: 'ISSUE', REQUEST_CREDIT_TRANSITION: 'ISSUE'});
-export const RIGHTS_PRIVILEGED = Object.freeze(['DECIDE_CREDIT_TRANSITION', 'RECONCILE_CREDIT_REGISTRY']);
+export const RIGHTS_PRIVILEGED = Object.freeze(['DECIDE_CREDIT_TRANSITION', 'RECONCILE_CREDIT_REGISTRY', 'RECONCILE_CREDIT_REGISTRY_V2']);
+/** Commands that exist only under execution version 5 (docs/adr/0005-fenced-execution-version.md). */
+export const RIGHTS_V5_COMMANDS = Object.freeze(['RECONCILE_CREDIT_REGISTRY_V2']);
 export const RIGHTS_INFRASTRUCTURE = Object.freeze(['INGEST_CREDIT_REGISTRY_EVENT']);
 export const RIGHTS_COMMANDS = {
   SUBMIT_CREDIT_EVIDENCE: {roles: ['SELLER'], schema: {type: 'object', required: ['activity', 'documents'], additionalProperties: false, properties: {
@@ -677,6 +836,15 @@ export const RIGHTS_COMMANDS = {
       document_sha256: S.hex64, entries: {type: 'array', maxItems: 10000, items: {type: 'object', required: ['registry_reference', 'credit_id', 'status', 'holder_tenant', 'quantity'], additionalProperties: false, properties: {
         registry_reference: {type: 'string', pattern: '^[A-Z0-9][A-Z0-9-]{2,80}$'}, credit_id: {type: 'string', pattern: '^[A-Z0-9][A-Z0-9-]{2,40}$'}, status: {type: 'string', enum: REGISTRY_ENTRY_STATUSES},
         holder_tenant: {type: 'string', pattern: '^T-[A-Z0-9-]{1,40}$'}, quantity: S.decimal(6)}}}}}}},
-    run(tx, actor, p, now) { return this.reconcileCreditRegistry(tx, actor, p, now); }}
+    run(tx, actor, p, now) { return this.reconcileCreditRegistry(tx, actor, p, now); }},
+  RECONCILE_CREDIT_REGISTRY_V2: {roles: ['RISK_OFFICER', 'MARKET_ADMIN'], schema: {type: 'object', required: ['registry_id', 'statement'], additionalProperties: false, properties: {
+    registry_id: {type: 'string', enum: REGISTRY_IDS}, statement: {type: 'object', required: ['registry_id', 'source', 'statement_seq', 'as_of_ms', 'fetched_at_ms', 'complete', 'total_entries', 'entries'], additionalProperties: false, properties: {
+      registry_id: {type: 'string', enum: REGISTRY_IDS}, source: {type: 'string', enum: ['MOCK_API', 'MANUAL_STATEMENT']}, statement_seq: {type: 'integer', minimum: 1, maximum: 1e12},
+      as_of_ms: {type: 'integer', minimum: 0, maximum: 8640000000000000}, fetched_at_ms: {type: 'integer', minimum: 0, maximum: 8640000000000000},
+      complete: {type: 'boolean'}, total_entries: {type: 'integer', minimum: 0, maximum: 10000}, document_sha256: S.hex64,
+      entries: {type: 'array', maxItems: 10000, items: {type: 'object', required: ['registry_reference', 'credit_id', 'status', 'holder_tenant', 'quantity'], additionalProperties: false, properties: {
+        registry_reference: {type: 'string', pattern: '^[A-Z0-9][A-Z0-9-]{2,80}$'}, credit_id: {type: 'string', pattern: '^[A-Z0-9][A-Z0-9-]{2,40}$'}, status: {type: 'string', enum: REGISTRY_ENTRY_STATUSES},
+        holder_tenant: {type: 'string', pattern: '^T-[A-Z0-9-]{1,40}$'}, quantity: S.decimal(6)}}}}}}},
+    run(tx, actor, p, now) { return this.reconcileCreditRegistryV2(tx, actor, p, now); }}
 };
 export const RIGHTS_COMMAND_NAMES = Object.freeze(Object.keys(RIGHTS_COMMANDS));

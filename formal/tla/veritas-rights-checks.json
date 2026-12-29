@@ -1,0 +1,370 @@
+{
+  "spec": "VeritasRights",
+  "results_dir": "formal/results/veritas/rights",
+  "view": "StateView",
+  "tla2tools": {
+    "version": "1.8.0",
+    "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+    "sha256": "28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b"
+  },
+  "configs": {
+    "base": {
+      "constants": {
+        "Tenants": "{t1, t2}",
+        "Staff": "{s1, s2}",
+        "Registrant": "t1",
+        "Q": 2,
+        "Price": 1,
+        "InitCash": 1
+      },
+      "note": "One credit, two tenants (the registrant and a buyer or receiver), two staff members, two units, one unit of funds each."
+    },
+    "three": {
+      "constants": {
+        "Tenants": "{t1, t2, t3}",
+        "Staff": "{s1, s2}",
+        "Registrant": "t1",
+        "Q": 2,
+        "Price": 1,
+        "InitCash": 1
+      },
+      "note": "As base with a third tenant, so that a transfer can go to either of two receivers and units can be with two buyers."
+    }
+  },
+  "safety_invariants": [
+    "TypeOK",
+    "FundsConserved",
+    "UnitsConserved",
+    "DisputedNotTradable",
+    "TradableOnlyWhenListed",
+    "NoTradeOnRevokedEvidence",
+    "KnownDifferenceNeverTraded",
+    "RetiredIsClosed",
+    "MarketFollowsRegistry",
+    "TwoPerson",
+    "ReplayMatches"
+  ],
+  "other_invariants": [
+    "RegistryAgreesWhileTradable",
+    "WitnessNoRetirement",
+    "WitnessNoInvalidation",
+    "WitnessNoBuyerUnits",
+    "WitnessNoListingAfterTransfer",
+    "WitnessNoTradingAfterDecision",
+    "WitnessNoStaleReview",
+    "WitnessNoKnownDifference",
+    "WitnessNoRefusedAnswer"
+  ],
+  "safety_properties": [
+    "RetiredIsFinal",
+    "InvalidatedIsFinal",
+    "HolderOnlyByConfirmedTransfer",
+    "ApprovalOnUnchangedRecord",
+    "ResumeOnCurrentEpoch",
+    "UnknownIsNotFailure",
+    "IncompleteClearsNothing"
+  ],
+  "liveness_properties": [],
+  "checks": [
+    {
+      "name": "safety-base",
+      "tier": "quick",
+      "config": "base",
+      "mode": "safety",
+      "expect": "PASS"
+    },
+    {
+      "name": "limit-outside-change",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "target": "RegistryAgreesWhileTradable",
+      "expect": "VIOLATED",
+      "note": "Not a mutant: the registry entry can change outside the market (another holder or quantity) while units trade. The market sees it only in the next statement that covers the entry; from then on the asset is held (KnownDifferenceNeverTraded)."
+    },
+    {
+      "name": "witness-retirement",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "target": "WitnessNoRetirement",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: the state is reached, so the safety PASS covers it."
+    },
+    {
+      "name": "witness-invalidation",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "target": "WitnessNoInvalidation",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: the state is reached, so the safety PASS covers it."
+    },
+    {
+      "name": "witness-buyer-units",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "target": "WitnessNoBuyerUnits",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: the state is reached, so the safety PASS covers it."
+    },
+    {
+      "name": "witness-listing-after-transfer",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "target": "WitnessNoListingAfterTransfer",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: the state is reached, so the safety PASS covers it."
+    },
+    {
+      "name": "witness-trading-after-decision",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "target": "WitnessNoTradingAfterDecision",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: the state is reached, so the safety PASS covers it."
+    },
+    {
+      "name": "witness-stale-review",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "target": "WitnessNoStaleReview",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: the state is reached, so the safety PASS covers it."
+    },
+    {
+      "name": "witness-known-difference",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "target": "WitnessNoKnownDifference",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: the state is reached, so the safety PASS covers it."
+    },
+    {
+      "name": "witness-refused-answer",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "target": "WitnessNoRefusedAnswer",
+      "expect": "VIOLATED",
+      "note": "Reachability witness: the state is reached, so the safety PASS covers it."
+    },
+    {
+      "name": "mutant-list-unreconciled",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "LIST_UNRECONCILED"
+      ],
+      "target": "TradableOnlyWhenListed",
+      "expect": "VIOLATED",
+      "note": "LIST without REGISTRY_RECONCILED and NO_OPEN_FINDING."
+    },
+    {
+      "name": "mutant-relist-retired",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "RELIST_RETIRED"
+      ],
+      "target": "RetiredIsFinal",
+      "expect": "VIOLATED",
+      "note": "LIST allowed from RETIRED: the record leaves RETIRED and its units trade again."
+    },
+    {
+      "name": "mutant-retire-while-listed",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "RETIRE_WHILE_LISTED"
+      ],
+      "target": "RetiredIsClosed",
+      "expect": "VIOLATED",
+      "note": "Retirement requested and confirmed while units of the linked asset are outside the holder."
+    },
+    {
+      "name": "mutant-dispute-keeps-trading",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "DISPUTE_KEEPS_TRADING"
+      ],
+      "target": "DisputedNotTradable",
+      "expect": "VIOLATED",
+      "note": "disputeCredit without suspending the linked asset."
+    },
+    {
+      "name": "mutant-duplicate-event-applied",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "DUPLICATE_EVENT_APPLIED"
+      ],
+      "target": "MarketFollowsRegistry",
+      "expect": "VIOLATED",
+      "note": "A registry answer delivered again is applied again (no DUPLICATE_EVENT_IGNORED): a transfer the registry made once moves the holder twice."
+    },
+    {
+      "name": "mutant-duplicate-event-applied-action",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "DUPLICATE_EVENT_APPLIED"
+      ],
+      "target": "HolderOnlyByConfirmedTransfer",
+      "expect": "VIOLATED",
+      "note": "As above, against the action property."
+    },
+    {
+      "name": "mutant-no-funds-check",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "NO_FUNDS_CHECK"
+      ],
+      "target": "FundsConserved",
+      "expect": "VIOLATED",
+      "note": "A trade without the buyer's funds check."
+    },
+    {
+      "name": "mutant-mint-on-trade",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "MINT_ON_TRADE"
+      ],
+      "target": "UnitsConserved",
+      "expect": "VIOLATED",
+      "note": "A trade credits the buyer more units than it debits the seller."
+    },
+    {
+      "name": "mutant-resume-on-revoked",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "RESUME_ON_REVOKED"
+      ],
+      "target": "NoTradeOnRevokedEvidence",
+      "expect": "VIOLATED",
+      "note": "DECIDE_REVERIFICATION resumes without a verified successor package."
+    },
+    {
+      "name": "mutant-resume-ignores-dispute",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "RESUME_IGNORES_DISPUTE"
+      ],
+      "target": "DisputedNotTradable",
+      "expect": "VIOLATED",
+      "note": "maybeResume resumes the asset of a disputed record."
+    },
+    {
+      "name": "mutant-no-epoch-fence",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "NO_EPOCH_FENCE"
+      ],
+      "target": "ResumeOnCurrentEpoch",
+      "expect": "VIOLATED",
+      "note": "DECIDE_REVERIFICATION without expected_epoch: a decision prepared before an epoch change applies."
+    },
+    {
+      "name": "mutant-self-approval",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "SELF_APPROVAL"
+      ],
+      "target": "TwoPerson",
+      "expect": "VIOLATED",
+      "note": "The proposer approves the own proposal."
+    },
+    {
+      "name": "mutant-stale-approval",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "STALE_APPROVAL"
+      ],
+      "target": "ApprovalOnUnchangedRecord",
+      "expect": "VIOLATED",
+      "note": "Execution version 4: the approval is not bound to the revision it was proposed on."
+    },
+    {
+      "name": "mutant-stale-applies",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "STALE_APPLIES"
+      ],
+      "target": "KnownDifferenceNeverTraded",
+      "expect": "VIOLATED",
+      "note": "A stale statement, older than the outside change, is applied as complete and clears the finding."
+    },
+    {
+      "name": "mutant-unknown-as-match",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "UNKNOWN_AS_MATCH"
+      ],
+      "target": "KnownDifferenceNeverTraded",
+      "expect": "VIOLATED",
+      "note": "An entry a partial statement does not cover is read as a match."
+    },
+    {
+      "name": "mutant-unknown-as-fail",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "UNKNOWN_AS_FAIL"
+      ],
+      "target": "UnknownIsNotFailure",
+      "expect": "VIOLATED",
+      "note": "An entry a partial statement does not cover is read as a difference: the record is disputed without evidence of one."
+    },
+    {
+      "name": "mutant-unrecorded-input",
+      "tier": "quick",
+      "config": "base",
+      "mode": "target",
+      "bugs": [
+        "UNRECORDED_INPUT"
+      ],
+      "target": "ReplayMatches",
+      "expect": "VIOLATED",
+      "note": "The journal leaves out the registry's answer (accepted or rejected); replay reads every answer as accepted."
+    },
+    {
+      "name": "safety-three-tenants",
+      "tier": "deep",
+      "workers": "auto",
+      "config": "three",
+      "mode": "safety",
+      "expect": "PASS"
+    }
+  ]
+}

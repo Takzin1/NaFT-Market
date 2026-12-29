@@ -1,0 +1,12 @@
+{
+  "schema": "nftm-synthetic-evidence/1",
+  "evidence_id": "EVD-RICE-A1-B",
+  "type": "baseline_record",
+  "activity_id": "ACT-RICE-A1",
+  "synthetic": true,
+  "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+  "content": {
+    "regime": "CONTINUOUS_FLOODING",
+    "years": 2
+  }
+}

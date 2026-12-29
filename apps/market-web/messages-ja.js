@@ -31,6 +31,9 @@ export const CODE_JA = {
   QUOTE_MISMATCH: '見積と注文の内容（資産、売買、通貨、数量）が一致しません。見積を取り直してください',
   QUOTE_STALE_EPOCH: '見積のあとで、この資産の証憑が変わりました（エポックが進みました）。古い見積では注文できません。見積を取り直してください',
   STALE_EVIDENCE_EPOCH: '確認した後で、この資産の証憑が変わりました。画面を開き直して、最新の状態で判断してください',
+  FENCE_REQUIRED: '判断のもとにした状態の番号（エポックかリビジョン）が付いていません。この市場では判断にこの番号が必要です。画面を開き直してから判断してください',
+  CREDIT_APPROVAL_STALE: '提案のあとで、このクレジットの記録が変わりました。古い提案は承認できません。提案した人が最新の記録で提案し直してください',
+  CREDIT_RIGHTS_NOT_RESTORED: '資産に結びついたクレジットが係争中か無効です。権利の記録が戻るまで、保留した決済は解除できません',
   REVERIFICATION_PRECONDITIONS_UNMET: '再開の条件をまだ満たしていません。未充足の条件を確認してください',
   DOUBLE_COUNTING_BLOCKED: '同じ研究Claimに基づく有効な資産が既にあります。二重計上を防ぐため登録できません',
   EVIDENCE_ALREADY_IMPORTED: 'この証憑パッケージは取り込み済みです',
@@ -318,7 +321,7 @@ export const CARBON_JA = {
   lead: '合成のクレジットについて、証憑から方法論、計算、検証、登録簿、市場の単位までを順にたどって確認します。',
   demo: 'デモ用の表示です。活動、証憑、方法論の係数は合成データまたは研究用の仮定で、登録簿は模擬です。この画面のクレジットは認証済みではなく、J-クレジットとして発行したものでもありません。',
   views: '環境価値の画面',
-  tabs: {overview: '概要', credits: 'クレジット', evidence: '証憑', methodologies: '方法論', verification: '検証', simulator: '板の模擬', portfolio: '保有', rights: '権利の状態', audit: '監査の記録', lab: '研究室'},
+  tabs: {overview: '概要', credits: 'クレジット', evidence: '証憑', methodologies: '方法論', verification: '検証', simulator: '板の模擬', portfolio: '保有', rights: '権利の状態', audit: '監査の記録', lab: '研究室', decision: '買い手の判断材料'},
   roleTitle: 'この利用者にできること', roleNone: '環境価値に関わる役割がありません。公開の概要、方法論、権利の状態の一覧、板の模擬を閲覧できます。',
   roles: {
     SELLER: ['登録者', '合成の活動の登録、算定、検証の依頼、発行の依頼、市場の資産への紐付けができます。'],
@@ -440,4 +443,110 @@ export const CARBON_STATUS_JA = {
   CURRENT: '現在の結果と一致', VERIFICATION_STALE: '検証のあとに結果が変わった', INTACT: '異常なし', MISMATCH: '不一致', FLAGGED: '確認の印あり', CONSISTENT: '整合',
   ESTIMATE_BELOW_DECLARED: '研究上の推計が申告の数量を下回る', DECLARED_ABOVE_RESEARCH_ESTIMATE: '申告の数量が研究上の推計を上回る',
   PASS: '満たす', FAIL: '満たさない', MOCK_API: '模擬の API', MANUAL_CONFIRMATION: '人による確認', CONFIRMED: '確認済み', OPEN: '確認待ち', REJECTED: '拒否'
+};
+// PROJECT VERITAS Gate F: buyer decision support for the eight synthetic scenarios. Codes and API fields stay as they are.
+export const BUYER_DECISION_JA = {
+  title: '買い手の判断材料',
+  lead: '合成の8つの場面で、買い手が市場の外から集めた資料と署名付きのパッケージを照らし合わせた結果を示します。購入するかどうかは人が決めます。この画面は決めません。',
+  boundary: '研究用の合成データです。実在のクレジット、登録簿、検証機関、買い手は関わっていません。1つの観点が合格でも、購入できるかどうかは決まりません。市場の記録やトークンは、法的な権利や登録簿上の保有を示しません。時刻は署名者の申告で、信頼できる外部のタイムスタンプでは確かめていません。',
+  scenarios: '場面', items: '確認したパッケージ', pick: '場面を選ぶ', loading: '場面を組み立てています', download: 'JSON を保存', count: '件',
+  scenario: {
+    S1_NORMAL: '通常の場合',
+    S2_PARTIAL_HOLD_AFTER_EVIDENCE_CORRECTION: '証憑の訂正のあとに一部だけ止まる',
+    S3_METHODOLOGY_REVISION: '方法論の改訂',
+    S4_REGISTRY_MISMATCH: '登録簿との不一致',
+    S5_SUSPECTED_DOUBLE_TRANSFER: '二重移転の疑い',
+    S6_KEY_REVOCATION: '署名鍵の失効',
+    S7_STALE_APPROVAL_RESUME: '古い承認による再開',
+    S8_RETIRED_RELISTING: '償却済みの再出品'
+  },
+  scenarioNote: {
+    S1_NORMAL: '出品中の森林のクレジットです。買い手は、登録簿の明細、証憑の原本、検証の報告書を、市場の API とは別の経路で集めました。資料を集める前の状態でも、同じパッケージを確かめます。',
+    S2_PARTIAL_HOLD_AFTER_EVIDENCE_CORRECTION: '出品中のクレジットが2つあります。検証のあとで片方の証憑を訂正したため、そのクレジットと資産だけが止まり、もう片方は取引を続けます。',
+    S3_METHODOLOGY_REVISION: '発行済みで出品前の水田のクレジットです。方法論に新しいバージョンがあるため、パッケージは不合格ではなく古い扱いになります。',
+    S4_REGISTRY_MISMATCH: '登録簿の側で数量が60から59に変わりました。市場が照合して差異を見つけ、クレジットを止めます。',
+    S5_SUSPECTED_DOUBLE_TRANSFER: '市場で単位を売っている間に、登録簿ではすべての数量が別の保有者のものになりました。検証担当が二重移転の疑いを記録します。',
+    S6_KEY_REVOCATION: 'パッケージの署名鍵が漏れた疑いがあるため、その鍵を失効させました。失効の前に署名したパッケージは不合格になり、新しく認証した鍵で署名し直したパッケージは合格します。',
+    S7_STALE_APPROVAL_RESUME: '止まっているクレジットの復帰を提案したあと、2人目が承認する前に記録が変わりました。市場は古い承認を拒否します。',
+    S8_RETIRED_RELISTING: '登録簿で償却したクレジットをもう一度出品しようとしました。市場は拒否し、この記録はいつまでも購入できません。'
+  },
+  label: {
+    LISTED_FOREST_CREDIT: '出品中の森林のクレジット',
+    SAME_PACKAGE_BEFORE_THE_BUYER_GATHERED_MATERIAL: '同じパッケージを、買い手が資料を集める前に確かめた場合',
+    UNAFFECTED_FOREST_CREDIT: '訂正の影響を受けない森林のクレジット',
+    CORRECTED_RENEWABLE_CREDIT: '証憑を訂正した再生可能エネルギーのクレジット',
+    RICE_CREDIT_ON_OLDER_METHODOLOGY_VERSION: '古いバージョンの方法論で算定した水田のクレジット',
+    FOREST_CREDIT_WITH_REGISTRY_QUANTITY_DIFFERENCE: '登録簿と数量が合わない森林のクレジット',
+    FOREST_CREDIT_HELD_BY_ANOTHER_PARTY_AT_THE_REGISTRY: '登録簿では別の保有者になっている森林のクレジット',
+    PACKAGE_SIGNED_BEFORE_REVOCATION: '失効の前に署名したパッケージ',
+    PACKAGE_SIGNED_WITH_NEW_KEY: '新しい鍵で署名し直したパッケージ',
+    HELD_FOREST_CREDIT_AFTER_STALE_APPROVAL: '古い承認を拒否されたあとの森林のクレジット',
+    RETIRED_FOREST_CREDIT: '償却済みの森林のクレジット'
+  },
+  dimensionTitle: '観点', result: '結果', codes: '理由のコード',
+  dimension: {integrity: '完全性', reproducibility: '再現性', provenance: '来歴', attestation: '検証の記録', registry: '登録簿', rights: '権利の状態', freshness: '新しさ'},
+  dimensionHelp: {
+    integrity: '信頼する鍵で署名され、パッケージの中身が互いに矛盾しないか',
+    reproducibility: '記録された方法論、入力、証憑から、記録された結果を計算し直せるか',
+    provenance: '署名鍵がどの経路で届いたか、鍵の履歴でどう扱われているか、買い手の持つ原本と一致するか',
+    attestation: '検証の記録が現在の結果を対象にしているか、買い手の持つ報告書とハッシュが一致するか',
+    registry: '市場の照合と、買い手が登録簿から得た明細が一致するか',
+    rights: '市場の記録の状態。法的な権利は示しません',
+    freshness: '署名者が申告した時刻と方針の期限、方法論の新しいバージョンがあるかどうか'
+  },
+  status: {PASS: '合格', FAIL: '不合格', UNKNOWN: '不明', STALE: '古い', NOT_APPLICABLE: '対象外', REVIEW: '人の確認'},
+  eligibility: '市場での購入適格性',
+  eligibilityRule: 'すべての観点が合格で、出品中の場合にだけ合格になります。償却済みと無効の記録は、いつでも購入できません。',
+  neverPurchasable: '購入できない記録',
+  review: '人が確認する理由', missing: 'まだ集めていない資料', questions: '人が答える問い', actions: '人が選べる対応', actionsNote: '並び順は推奨の順位ではありません',
+  decision: '最終判断', undecided: '未決定です。購入するかどうかは買い手の担当者が決めます。この画面は判断を記録しません。',
+  timeline: '市場で起きたこと', applied: '受け付けた', refused: '拒否した',
+  market: '市場の記録', state: 'クレジットの状態', assetStatus: '資産の取引の状態', openFindings: '未解決の照合の差異',
+  claimChecks: '二重の主張の検査（対象は市場の記録だけ）', claimScope: '市場の外で起きた移転は、この検査には入りません。',
+  signals: '経路と鍵', trustPath: '鍵の届いた経路', keyStatus: '鍵の履歴での扱い', evidenceContent: '原本との比較', registryStatement: '登録簿の明細',
+  material: {
+    REGISTRY_STATEMENT: '登録簿の明細', REGISTRY_STATEMENT_FROM_AN_INDEPENDENT_CHANNEL: '市場とは別の経路で得た登録簿の明細', NEWER_REGISTRY_STATEMENT: '新しい日付の登録簿の明細',
+    VERIFICATION_STATEMENT: '検証の報告書', ORIGINAL_DOCUMENTS: '証憑の原本', INDEPENDENT_TRUST_ANCHOR: '市場とは別の経路で得た信頼の起点',
+    KEY_HISTORY: '署名鍵の履歴', NEWER_PACKAGE: '新しいパッケージ'
+  },
+  from: {REGISTRY: '登録簿から', VERIFIER: '検証機関から', REGISTRANT: '登録者から直接', OPERATOR_OUT_OF_BAND: '運営者から別の経路で', MARKET_TRUST_BUNDLE: '市場の信頼情報から', MARKET: '市場から'},
+  question: {
+    DISPUTE_OPEN: 'このクレジットはなぜ紛争中で、誰がどの記録で解消しますか。',
+    RECORD_RETIRED: '償却済みの記録です。購入の対象から外す記録を残しますか。',
+    RECORD_INVALIDATED: '無効になった記録です。購入の対象から外す記録を残しますか。',
+    RECORD_NOT_LISTED: '出品されていません。出品を待つか、別の取引の方法で確かめますか。',
+    REVERIFICATION_PENDING: '検証の記録が現在の結果を対象にしていません。再検証の結果を待ちますか。',
+    METHODOLOGY_VERSION: '方法論に新しいバージョンがあります。古いバージョンでの算定を受け入れるか、新しいバージョンでの算定を待ちますか。',
+    REGISTRY_QUANTITY: '登録簿と市場で数量が違います。どちらの数量が正しいかを登録簿に確かめましたか。',
+    REGISTRY_HOLDER: '登録簿と市場で保有者が違います。登録簿での移転の記録を確かめましたか。',
+    REGISTRY_RETIRED: '登録簿では償却済みです。市場の記録がなぜ償却を反映していないかを確かめましたか。',
+    DOUBLE_TRANSFER: '二重移転の疑いがあります。同じ単位が別の相手にも移っていないかを、登録簿と売り手に確かめましたか。',
+    DOUBLE_ISSUANCE: '二重発行の疑いがあります。同じ活動が別の登録簿の項目でも発行されていないかを確かめましたか。',
+    DOUBLE_COUNTING: '二重計上の疑いがあります。同じ削減量が別の主張にも使われていないかを確かめましたか。',
+    KEY_REVOKED: '署名鍵は失効しています。新しい鍵で署名したパッケージを受け取りましたか。',
+    KEY_RETIRED: '引退した鍵で、引退のあとに署名されています。新しい鍵で署名したパッケージを受け取りましたか。',
+    KEY_RETIRED_CLAIMED_TIME: '引退した鍵で署名され、署名の時刻は署名者の申告だけです。その時刻を受け入れますか。',
+    DECLARED_ABOVE_ESTIMATE: '申告の数量が研究上の推計を上回っています。差の理由を登録者に確かめましたか。',
+    ORIGINAL_DIFFERS: '手元の原本がパッケージの証憑と一致しません。どちらが最新のバージョンかを登録者に確かめましたか。',
+    STATEMENT_DIFFERS: '手元の検証の報告書が記録のハッシュと一致しません。検証機関に確かめましたか。',
+    MATERIAL_MISSING: '確かめる資料が足りません。その資料を取り寄せますか。',
+    DIMENSION_NOT_PASS: 'この観点は合格していません。理由のコードを見て、誰に確かめるかを決めましたか。'
+  },
+  action: {
+    PROCEED_TO_BUYER_APPROVAL: '買い手の社内の承認手続きに回す', REQUEST_MISSING_MATERIAL: '足りない資料を取り寄せる', ASK_THE_REGISTRY: '登録簿に問い合わせる',
+    ASK_THE_SELLER_OR_MARKET: '売り手または市場に問い合わせる', WAIT_FOR_REVERIFICATION: '再検証を待つ', RECORD_NOT_PURCHASABLE: '購入できない記録として残す', RECORD_DECLINE: '見送ったことを記録する'
+  },
+  step: {
+    LIST_AND_TRADE: '出品して、買い手が5単位を買う', CORRECT_EVIDENCE_AFTER_VERIFICATION: '検証のあとに証憑を訂正する', ISSUE: '発行して照合する',
+    RECONCILE_CREDIT_REGISTRY: '登録簿と照合する', DISPUTE_DOUBLE_TRANSFER_SUSPECTED: '二重移転の疑いで紛争を記録する', REVOKE_SIGNING_KEY: '署名鍵を失効させる',
+    REGISTER_CERTIFIED_SIGNING_KEY: '新しく認証した署名鍵を登録する', REFRESH_VERIFICATION: '検証をやり直す', PROPOSE_RESTORE: '1人目が復帰を提案する',
+    CORRECT_EVIDENCE_AGAIN: 'もう一度証憑を訂正する', APPROVE_RESTORE: '2人目が復帰を承認する', REQUEST_RETIREMENT: '償却を依頼する', LIST_AFTER_RETIREMENT: '償却のあとに出品する'
+  },
+  code: {
+    EVIDENCE_INCLUDED_COPIES_ONLY: 'パッケージに入った写ししかない', VERIFICATION_STATEMENT_NOT_SUPPLIED: '検証の報告書がない', REGISTRY_STATEMENT_NOT_SUPPLIED: '登録簿の明細がない',
+    VERIFIED_RESULT_IS_NOT_CURRENT: '検証した結果が現在の結果と違う', 'STATE:DISPUTED': '紛争中', 'STATE:RETIRED': '償却済み', NEWER_METHODOLOGY_VERSION_KNOWN: '新しい方法論のバージョンがある',
+    V2_RECONCILIATION_FAIL: '市場の照合に差異がある', REGISTRY_QUANTITY_DIFFERS: '登録簿と数量が違う', REGISTRY_HOLDER_DIFFERS: '登録簿と保有者が違う',
+    SUSPECTED_DOUBLE_TRANSFER: '二重移転の疑い', SUSPECTED_DOUBLE_ISSUANCE: '二重発行の疑い', SUSPECTED_DOUBLE_COUNTING: '二重計上の疑い', KEY_REVOKED: '署名鍵が失効している',
+    CREDIT_APPROVAL_STALE: '提案のあとに記録が変わったため、承認できない', 'CREDIT_TRANSITION_NOT_ALLOWED_FROM:RETIRED': '償却済みからは出品できない'
+  }
 };

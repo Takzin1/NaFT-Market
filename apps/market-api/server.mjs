@@ -16,6 +16,7 @@ import {fileURLToPath} from 'node:url';
 import {ROUTES, buildOpenApi} from './routes.mjs';
 import {USERS, RELAY_ACTOR, loadCarbonActivities} from './sandbox-config.mjs';
 import {simulate, evidenceQualityExperiment, SIMULATION_BOUNDARY} from '../../packages/market-simulation/simulation.mjs';
+import {buildScenarios} from '../../packages/buyer-decision/scenarios.mjs';
 import {RIGHTS_STATES, TERMINAL_STATES, REGISTRY_STATES, TRANSITIONS, CONDITIONS, DISPUTE_CODES, RIGHTS_BOUNDARY} from '../../packages/rights-engine/rights-model.mjs';
 import {MarketError, fail, ensure} from '../../packages/shared/errors.mjs';
 import {sha256Hex, hashObject} from '../../packages/shared/canonical.mjs';
@@ -62,6 +63,7 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
   const packagePublicKey = publicKeyOf(packageKey), packageKeyId = keyIdOf(packagePublicKey);
   let carbonFixtures = null;
   const carbonActivities = () => (carbonFixtures ??= loadCarbonActivities());
+  let buyerScenarios = null;
   const supportProviders = {wallet: createMockWalletProvider(), custody: createRefusingCustodyProvider(), fiat: createMockFiatProvider()};
   const sessions = new Map(), buckets = new Map(), openapi = buildOpenApi();
   const staticFiles = new Map(readdirSync(WEB_DIR).filter(f => MIME[extname(f)]).map(f => ['/' + f, join(WEB_DIR, f)]));
@@ -197,6 +199,7 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
       verify_with: 'node tools/credit-verifier/verify-credit-package.mjs <package.json> --trusted-keys <keys.json>', boundary: CREDIT_PACKAGE_BOUNDARY}),
     'GET /api/v1/credit-package-keys': () => ({keys: {[packageKeyId]: packagePublicKey}, generated: packageSigner ? 'PASSED_IN' : 'IN_MEMORY_AT_START',
       note: 'Put the key in your own trusted-keys file only after confirming it by a separate channel. A key served over the same connection as a package does not prove who signed it.', boundary: CREDIT_PACKAGE_BOUNDARY}),
+    'GET /api/v1/credits/:id/assurance': ctx => market.creditAssurance(ctx.rawParam, ctx.auth.actor),
     'GET /api/v1/credits/:id/methodology-impact': ctx => market.creditMethodologyImpact(ctx.rawParam, ctx.auth.actor),
     'GET /api/v1/credits/:id/valuation': ctx => market.creditValuation(ctx.rawParam, ctx.auth.actor, {currency: ctx.query.get('currency') === 'USD' ? 'USD' : 'JPY'}),
     'GET /api/v1/rights-model': () => ({states: RIGHTS_STATES, terminal_states: TERMINAL_STATES, registry_states: REGISTRY_STATES, transitions: TRANSITIONS, conditions: CONDITIONS,
@@ -219,6 +222,7 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
       return {simulation: result, compare, boundary: SIMULATION_BOUNDARY};
     },
     'GET /api/v1/credit-registry': () => market.creditRegistryOverview(),
+    'GET /api/v2/credit-registry/finding-fingerprints': ctx => market.findingFingerprints({registry_id: ctx.query.get('registry_id') || undefined}),
     'POST /api/v1/admin/credit-registry/mock-step': (ctx, body) => {
       if (body.scenario) mockCreditRegistry.setScenario(body.scenario.request_id, body.scenario.value);
       return {result: creditRelay.step(), registry: 'NFTM-MOCK-CREDIT-REGISTRY'};
@@ -329,6 +333,11 @@ export function createMarketApp({market, bundle, nodeDelta = null, research = nu
         node_level: s.event.analysis.claims.map(r => ({claim_id: r.claim_id, classification: r.classification})), claim_level: s.claim_level.rows, ground_truth: s.ground_truth.labels})) : []}),
     'POST /api/v1/admin/naft/relay-node-delta': (ctx, body) => ({result: relayNodeDelta(body.scenario_id, ctx.auth.actor.user_id)}),
     'GET /api/v1/admin/signing-keys': () => ({keys: market.signingKeys(), boundary: SIGNATURE_BOUNDARY}),
+    'GET /api/v1/trust/key-history': () => market.keyHistory(),
+    'GET /api/v1/trust/status': () => market.trustStatus(),
+    'GET /api/v1/trust/checkpoints': () => market.checkpointStatements(),
+    // Built once on first use from synthetic worlds of their own; the market of this server is not read or changed.
+    'GET /api/v1/research/buyer-decision-scenarios': () => (buyerScenarios ??= buildScenarios().catch(error => { buyerScenarios = null; throw error; })),
     'GET /api/v1/research/continuum-summary': () => ({available: !!research, measured_only: true,
       boundary: 'Measured results of the P84 comparison on synthetic data. Not field efficacy, not production throughput, not used by the market.', summary: research}),
     'GET /api/v1/settlement/rails': () => ({rails: Object.values(RAILS), default_rail_by_currency: DEFAULT_RAIL, error_classes: RAIL_ERROR_CLASSES,

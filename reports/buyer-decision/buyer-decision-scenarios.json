@@ -1,0 +1,1747 @@
+{
+  "schema": "nftm-buyer-decision-scenarios/1",
+  "data_origin": "synthetic",
+  "real_market_validation": false,
+  "jurisdiction": "synthetic",
+  "policy_status": "experimental",
+  "time_basis": "SIMULATED_CLOCK",
+  "verifier": "nftm-credit-verifier/3",
+  "boundary": "Research decision support on synthetic data. It lists findings, missing material, questions and the actions open to a person; it does not decide a purchase, legal eligibility or certification, and it names no recommended action. A market record or a token is not a legal right or a registry holding. Times are claimed by the signer: no trusted external timestamp was checked.",
+  "scenario_count": 8,
+  "scenarios": [
+    {
+      "scenario_id": "S1_NORMAL",
+      "description": "A listed forest credit with every piece of material gathered outside the market API.",
+      "data_origin": "synthetic",
+      "timeline": [
+        {
+          "step": "LIST_AND_TRADE",
+          "outcome": "APPLIED"
+        }
+      ],
+      "items": [
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "LISTED_FOREST_CREDIT",
+          "credit_id": "CRL-000001",
+          "package_id": "CVP-245AA2EF10F7E31C1F3E",
+          "report_sha256": "0fc104621305419ac2a378b2743c250e135d404d74b9b5494fde6899cc7dab67",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "PASS",
+              "codes": []
+            },
+            "attestation": {
+              "status": "PASS",
+              "codes": []
+            },
+            "registry": {
+              "status": "PASS",
+              "codes": []
+            },
+            "rights": {
+              "status": "PASS",
+              "codes": []
+            },
+            "freshness": {
+              "status": "PASS",
+              "codes": []
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "provenance",
+            "attestation",
+            "registry",
+            "rights",
+            "freshness"
+          ],
+          "not_pass": [],
+          "market_eligibility": {
+            "status": "PASS",
+            "never_purchasable": false,
+            "blocking": [],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": false,
+          "human_review_reasons": [],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-459ba310e1227b9cce09275d"
+            },
+            "key_status": "ACCEPTED",
+            "evidence_content": "ORIGINALS_MATCH",
+            "registry_statement": {
+              "status": "PASS",
+              "problems": [],
+              "channel": "REGISTRY_PORTAL"
+            }
+          },
+          "market": {
+            "state": "LISTED",
+            "revision": 7,
+            "holder_tenant": "T-FARM",
+            "dispute_code": null,
+            "registry_issued_quantity": "60",
+            "asset_id": "AST-000004",
+            "asset_market_status": "LISTABLE",
+            "open_findings": []
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [],
+          "questions_for_a_person": [],
+          "actions_open_to_a_person": [
+            "PROCEED_TO_BUYER_APPROVAL",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T00:00:00.000Z",
+            "signed_at_ms": 1795996800000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1795996860000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        },
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "SAME_PACKAGE_BEFORE_THE_BUYER_GATHERED_MATERIAL",
+          "credit_id": "CRL-000001",
+          "package_id": "CVP-245AA2EF10F7E31C1F3E",
+          "report_sha256": "8886580ac648e378dd690d6b428e97a38ea1fe1f7b98d849d26fff4fcc5332f7",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "UNKNOWN",
+              "codes": [
+                "EVIDENCE_INCLUDED_COPIES_ONLY"
+              ]
+            },
+            "attestation": {
+              "status": "UNKNOWN",
+              "codes": [
+                "VERIFICATION_STATEMENT_NOT_SUPPLIED"
+              ]
+            },
+            "registry": {
+              "status": "UNKNOWN",
+              "codes": [
+                "REGISTRY_STATEMENT_NOT_SUPPLIED"
+              ]
+            },
+            "rights": {
+              "status": "PASS",
+              "codes": []
+            },
+            "freshness": {
+              "status": "PASS",
+              "codes": []
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "rights",
+            "freshness"
+          ],
+          "not_pass": [
+            "provenance",
+            "attestation",
+            "registry"
+          ],
+          "market_eligibility": {
+            "status": "UNKNOWN",
+            "never_purchasable": false,
+            "blocking": [
+              "provenance:UNKNOWN",
+              "attestation:UNKNOWN",
+              "registry:UNKNOWN"
+            ],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": true,
+          "human_review_reasons": [
+            "provenance:UNKNOWN",
+            "attestation:UNKNOWN",
+            "registry:UNKNOWN"
+          ],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-459ba310e1227b9cce09275d"
+            },
+            "key_status": "ACCEPTED",
+            "evidence_content": "INCLUDED_COPIES_ONLY",
+            "registry_statement": null
+          },
+          "market": {
+            "state": "LISTED",
+            "revision": 7,
+            "holder_tenant": "T-FARM",
+            "dispute_code": null,
+            "registry_issued_quantity": "60",
+            "asset_id": "AST-000004",
+            "asset_market_status": "LISTABLE",
+            "open_findings": []
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [
+            {
+              "material": "ORIGINAL_DOCUMENTS",
+              "from": "REGISTRANT",
+              "shown_by": "EVIDENCE_INCLUDED_COPIES_ONLY"
+            },
+            {
+              "material": "VERIFICATION_STATEMENT",
+              "from": "VERIFIER",
+              "shown_by": "VERIFICATION_STATEMENT_NOT_SUPPLIED"
+            },
+            {
+              "material": "REGISTRY_STATEMENT",
+              "from": "REGISTRY",
+              "shown_by": "REGISTRY_STATEMENT_NOT_SUPPLIED"
+            }
+          ],
+          "questions_for_a_person": [
+            {
+              "question": "MATERIAL_MISSING",
+              "dimension": "provenance",
+              "status": "UNKNOWN",
+              "code": "EVIDENCE_INCLUDED_COPIES_ONLY"
+            },
+            {
+              "question": "MATERIAL_MISSING",
+              "dimension": "attestation",
+              "status": "UNKNOWN",
+              "code": "VERIFICATION_STATEMENT_NOT_SUPPLIED"
+            },
+            {
+              "question": "MATERIAL_MISSING",
+              "dimension": "registry",
+              "status": "UNKNOWN",
+              "code": "REGISTRY_STATEMENT_NOT_SUPPLIED"
+            }
+          ],
+          "actions_open_to_a_person": [
+            "REQUEST_MISSING_MATERIAL",
+            "ASK_THE_REGISTRY",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T00:00:00.000Z",
+            "signed_at_ms": 1795996800000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1795996860000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S2_PARTIAL_HOLD_AFTER_EVIDENCE_CORRECTION",
+      "description": "Two listed credits. A document of one is corrected after verification; only that credit and its asset are held.",
+      "data_origin": "synthetic",
+      "timeline": [
+        {
+          "step": "CORRECT_EVIDENCE_AFTER_VERIFICATION",
+          "outcome": "APPLIED"
+        }
+      ],
+      "items": [
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "UNAFFECTED_FOREST_CREDIT",
+          "credit_id": "CRL-000001",
+          "package_id": "CVP-FB641552B85E6873FB5D",
+          "report_sha256": "a6de7f84e4f08abd94024a9eb54bd2ff9f29de97352a6e2c7aa7f629100e22a6",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "PASS",
+              "codes": []
+            },
+            "attestation": {
+              "status": "PASS",
+              "codes": []
+            },
+            "registry": {
+              "status": "PASS",
+              "codes": []
+            },
+            "rights": {
+              "status": "PASS",
+              "codes": []
+            },
+            "freshness": {
+              "status": "PASS",
+              "codes": []
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "provenance",
+            "attestation",
+            "registry",
+            "rights",
+            "freshness"
+          ],
+          "not_pass": [],
+          "market_eligibility": {
+            "status": "PASS",
+            "never_purchasable": false,
+            "blocking": [],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": false,
+          "human_review_reasons": [],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-ae915b92f2c775d1b2fabc36"
+            },
+            "key_status": "ACCEPTED",
+            "evidence_content": "ORIGINALS_MATCH",
+            "registry_statement": {
+              "status": "PASS",
+              "problems": [],
+              "channel": "REGISTRY_PORTAL"
+            }
+          },
+          "market": {
+            "state": "LISTED",
+            "revision": 7,
+            "holder_tenant": "T-FARM",
+            "dispute_code": null,
+            "registry_issued_quantity": "60",
+            "asset_id": "AST-000004",
+            "asset_market_status": "LISTABLE",
+            "open_findings": []
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [],
+          "questions_for_a_person": [],
+          "actions_open_to_a_person": [
+            "PROCEED_TO_BUYER_APPROVAL",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T00:02:00.000Z",
+            "signed_at_ms": 1795996920000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1795996980000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        },
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "CORRECTED_RENEWABLE_CREDIT",
+          "credit_id": "CRL-000002",
+          "package_id": "CVP-FAD13022BF69E2FFDF14",
+          "report_sha256": "4cde447de8b71e1af33fd5c978f422d6165e78706067feaefff1c9d32be6642f",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "PASS",
+              "codes": []
+            },
+            "attestation": {
+              "status": "FAIL",
+              "codes": [
+                "VERIFIED_RESULT_IS_NOT_CURRENT"
+              ]
+            },
+            "registry": {
+              "status": "PASS",
+              "codes": []
+            },
+            "rights": {
+              "status": "FAIL",
+              "codes": [
+                "STATE:DISPUTED"
+              ]
+            },
+            "freshness": {
+              "status": "PASS",
+              "codes": []
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "provenance",
+            "registry",
+            "freshness"
+          ],
+          "not_pass": [
+            "attestation",
+            "rights"
+          ],
+          "market_eligibility": {
+            "status": "FAIL",
+            "never_purchasable": false,
+            "blocking": [
+              "attestation:FAIL",
+              "rights:FAIL"
+            ],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": true,
+          "human_review_reasons": [
+            "attestation:FAIL",
+            "rights:FAIL"
+          ],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-ae915b92f2c775d1b2fabc36"
+            },
+            "key_status": "ACCEPTED",
+            "evidence_content": "ORIGINALS_MATCH",
+            "registry_statement": {
+              "status": "PASS",
+              "problems": [],
+              "channel": "REGISTRY_PORTAL"
+            }
+          },
+          "market": {
+            "state": "DISPUTED",
+            "revision": 9,
+            "holder_tenant": "T-FARM",
+            "dispute_code": "EVIDENCE_CHANGED_AFTER_VERIFICATION",
+            "registry_issued_quantity": "120",
+            "asset_id": "AST-000001",
+            "asset_market_status": "SUSPENDED",
+            "open_findings": []
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [],
+          "questions_for_a_person": [
+            {
+              "question": "REVERIFICATION_PENDING",
+              "dimension": "attestation",
+              "status": "FAIL",
+              "code": "VERIFIED_RESULT_IS_NOT_CURRENT"
+            },
+            {
+              "question": "DISPUTE_OPEN",
+              "dimension": "rights",
+              "status": "FAIL",
+              "code": "STATE:DISPUTED"
+            }
+          ],
+          "actions_open_to_a_person": [
+            "ASK_THE_SELLER_OR_MARKET",
+            "WAIT_FOR_REVERIFICATION",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T00:02:00.000Z",
+            "signed_at_ms": 1795996920000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1795996980000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S3_METHODOLOGY_REVISION",
+      "description": "An issued rice credit (not listed) whose methodology has a newer version: the package is stale, not failed.",
+      "data_origin": "synthetic",
+      "timeline": [
+        {
+          "step": "ISSUE",
+          "outcome": "APPLIED",
+          "status": "ISSUED"
+        }
+      ],
+      "items": [
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "RICE_CREDIT_ON_OLDER_METHODOLOGY_VERSION",
+          "credit_id": "CRL-000001",
+          "package_id": "CVP-998A8636B9277FF9F3EE",
+          "report_sha256": "156f72c0f4755cb78b63cbe3f9cc1cd9c216618870c397c6bf7e446c6086d53b",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "PASS",
+              "codes": []
+            },
+            "attestation": {
+              "status": "PASS",
+              "codes": []
+            },
+            "registry": {
+              "status": "PASS",
+              "codes": []
+            },
+            "rights": {
+              "status": "PASS",
+              "codes": []
+            },
+            "freshness": {
+              "status": "STALE",
+              "codes": [
+                "NEWER_METHODOLOGY_VERSION_KNOWN"
+              ]
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "provenance",
+            "attestation",
+            "registry",
+            "rights"
+          ],
+          "not_pass": [
+            "freshness"
+          ],
+          "market_eligibility": {
+            "status": "STALE",
+            "never_purchasable": false,
+            "blocking": [
+              "freshness:STALE"
+            ],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": true,
+          "human_review_reasons": [
+            "freshness:STALE"
+          ],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-5a685f0b1c78e822dc35c88b"
+            },
+            "key_status": "ACCEPTED",
+            "evidence_content": "ORIGINALS_MATCH",
+            "registry_statement": {
+              "status": "PASS",
+              "problems": [],
+              "channel": "REGISTRY_PORTAL"
+            }
+          },
+          "market": {
+            "state": "ISSUED",
+            "revision": 6,
+            "holder_tenant": "T-FARM",
+            "dispute_code": null,
+            "registry_issued_quantity": "2.5",
+            "asset_id": null,
+            "asset_market_status": null,
+            "open_findings": []
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [],
+          "questions_for_a_person": [
+            {
+              "question": "METHODOLOGY_VERSION",
+              "dimension": "freshness",
+              "status": "STALE",
+              "code": "NEWER_METHODOLOGY_VERSION_KNOWN"
+            }
+          ],
+          "actions_open_to_a_person": [
+            "WAIT_FOR_REVERIFICATION",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T00:00:00.000Z",
+            "signed_at_ms": 1795996800000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1795996860000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S4_REGISTRY_MISMATCH",
+      "description": "The registry entry changes on the registry side (quantity 60 to 59); the market reconciles and holds the credit.",
+      "data_origin": "synthetic",
+      "timeline": [
+        {
+          "step": "RECONCILE_CREDIT_REGISTRY",
+          "outcome": "APPLIED",
+          "status": "RECONCILED"
+        }
+      ],
+      "items": [
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "FOREST_CREDIT_WITH_REGISTRY_QUANTITY_DIFFERENCE",
+          "credit_id": "CRL-000001",
+          "package_id": "CVP-2E16776E03924690A75F",
+          "report_sha256": "b49377de5891b68d3554e18ea9d093d69e3bc03a1693ddf7fe224166ba243136",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "PASS",
+              "codes": []
+            },
+            "attestation": {
+              "status": "PASS",
+              "codes": []
+            },
+            "registry": {
+              "status": "FAIL",
+              "codes": [
+                "V2_RECONCILIATION_FAIL",
+                "REGISTRY_QUANTITY_DIFFERS"
+              ]
+            },
+            "rights": {
+              "status": "FAIL",
+              "codes": [
+                "STATE:DISPUTED"
+              ]
+            },
+            "freshness": {
+              "status": "PASS",
+              "codes": []
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "provenance",
+            "attestation",
+            "freshness"
+          ],
+          "not_pass": [
+            "registry",
+            "rights"
+          ],
+          "market_eligibility": {
+            "status": "FAIL",
+            "never_purchasable": false,
+            "blocking": [
+              "registry:FAIL",
+              "rights:FAIL"
+            ],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": true,
+          "human_review_reasons": [
+            "registry:FAIL",
+            "rights:FAIL"
+          ],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-3594369641e36ef013a4ef6c"
+            },
+            "key_status": "ACCEPTED",
+            "evidence_content": "ORIGINALS_MATCH",
+            "registry_statement": {
+              "status": "FAIL",
+              "problems": [
+                "REGISTRY_QUANTITY_DIFFERS"
+              ],
+              "channel": "REGISTRY_PORTAL"
+            }
+          },
+          "market": {
+            "state": "DISPUTED",
+            "revision": 8,
+            "holder_tenant": "T-FARM",
+            "dispute_code": "REGISTRY_MISMATCH",
+            "registry_issued_quantity": "60",
+            "asset_id": "AST-000004",
+            "asset_market_status": "SUSPENDED",
+            "open_findings": [
+              "QUANTITY_MISMATCH"
+            ]
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [],
+          "questions_for_a_person": [
+            {
+              "question": "REGISTRY_QUANTITY",
+              "dimension": "registry",
+              "status": "FAIL",
+              "code": "REGISTRY_QUANTITY_DIFFERS"
+            },
+            {
+              "question": "DISPUTE_OPEN",
+              "dimension": "rights",
+              "status": "FAIL",
+              "code": "STATE:DISPUTED"
+            }
+          ],
+          "actions_open_to_a_person": [
+            "ASK_THE_REGISTRY",
+            "ASK_THE_SELLER_OR_MARKET",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T01:00:00.000Z",
+            "signed_at_ms": 1796000400000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1796000460000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S5_SUSPECTED_DOUBLE_TRANSFER",
+      "description": "While units are sold on the market, the registry shows the whole entry held by another party. Staff record a suspected double transfer.",
+      "data_origin": "synthetic",
+      "timeline": [
+        {
+          "step": "DISPUTE_DOUBLE_TRANSFER_SUSPECTED",
+          "outcome": "APPLIED",
+          "status": "APPLIED"
+        },
+        {
+          "step": "RECONCILE_CREDIT_REGISTRY",
+          "outcome": "APPLIED",
+          "status": "RECONCILED"
+        }
+      ],
+      "items": [
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "FOREST_CREDIT_HELD_BY_ANOTHER_PARTY_AT_THE_REGISTRY",
+          "credit_id": "CRL-000001",
+          "package_id": "CVP-057B6B4036BFA75BAD9A",
+          "report_sha256": "28318cf5f8f5357e4f36b2a924d72465ec685a3ea9b63938a323bfcf52e58629",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "PASS",
+              "codes": []
+            },
+            "attestation": {
+              "status": "PASS",
+              "codes": []
+            },
+            "registry": {
+              "status": "FAIL",
+              "codes": [
+                "V2_RECONCILIATION_FAIL",
+                "REGISTRY_HOLDER_DIFFERS"
+              ]
+            },
+            "rights": {
+              "status": "FAIL",
+              "codes": [
+                "STATE:DISPUTED",
+                "SUSPECTED_DOUBLE_TRANSFER"
+              ]
+            },
+            "freshness": {
+              "status": "PASS",
+              "codes": []
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "provenance",
+            "attestation",
+            "freshness"
+          ],
+          "not_pass": [
+            "registry",
+            "rights"
+          ],
+          "market_eligibility": {
+            "status": "FAIL",
+            "never_purchasable": false,
+            "blocking": [
+              "registry:FAIL",
+              "rights:FAIL"
+            ],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": true,
+          "human_review_reasons": [
+            "registry:FAIL",
+            "rights:FAIL"
+          ],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-0d11e45b71ca8cea5f8be592"
+            },
+            "key_status": "ACCEPTED",
+            "evidence_content": "ORIGINALS_MATCH",
+            "registry_statement": {
+              "status": "FAIL",
+              "problems": [
+                "REGISTRY_HOLDER_DIFFERS"
+              ],
+              "channel": "REGISTRY_PORTAL"
+            }
+          },
+          "market": {
+            "state": "DISPUTED",
+            "revision": 8,
+            "holder_tenant": "T-FARM",
+            "dispute_code": "DOUBLE_TRANSFER_SUSPECTED",
+            "registry_issued_quantity": "60",
+            "asset_id": "AST-000004",
+            "asset_market_status": "SUSPENDED",
+            "open_findings": [
+              "HOLDER_MISMATCH"
+            ]
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [],
+          "questions_for_a_person": [
+            {
+              "question": "REGISTRY_HOLDER",
+              "dimension": "registry",
+              "status": "FAIL",
+              "code": "REGISTRY_HOLDER_DIFFERS"
+            },
+            {
+              "question": "DISPUTE_OPEN",
+              "dimension": "rights",
+              "status": "FAIL",
+              "code": "STATE:DISPUTED"
+            },
+            {
+              "question": "DOUBLE_TRANSFER",
+              "dimension": "rights",
+              "status": "FAIL",
+              "code": "SUSPECTED_DOUBLE_TRANSFER"
+            }
+          ],
+          "actions_open_to_a_person": [
+            "ASK_THE_REGISTRY",
+            "ASK_THE_SELLER_OR_MARKET",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T01:00:00.000Z",
+            "signed_at_ms": 1796000400000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1796000460000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S6_KEY_REVOCATION",
+      "description": "The package-signing key is revoked after a suspected exposure. A package signed before fails; one signed with a new certified key passes.",
+      "data_origin": "synthetic",
+      "timeline": [
+        {
+          "step": "REVOKE_SIGNING_KEY",
+          "outcome": "APPLIED"
+        },
+        {
+          "step": "REGISTER_CERTIFIED_SIGNING_KEY",
+          "outcome": "APPLIED"
+        }
+      ],
+      "items": [
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "PACKAGE_SIGNED_BEFORE_REVOCATION",
+          "credit_id": "CRL-000001",
+          "package_id": "CVP-245AA2EF10F7E31C1F3E",
+          "report_sha256": "508add5d7d8010fb04d04f0381dc48daf5a30be8f7403e9b6ccf8273c39d31f8",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "FAIL",
+              "codes": [
+                "KEY_REVOKED"
+              ]
+            },
+            "attestation": {
+              "status": "PASS",
+              "codes": []
+            },
+            "registry": {
+              "status": "PASS",
+              "codes": []
+            },
+            "rights": {
+              "status": "PASS",
+              "codes": []
+            },
+            "freshness": {
+              "status": "PASS",
+              "codes": []
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "attestation",
+            "registry",
+            "rights",
+            "freshness"
+          ],
+          "not_pass": [
+            "provenance"
+          ],
+          "market_eligibility": {
+            "status": "FAIL",
+            "never_purchasable": false,
+            "blocking": [
+              "provenance:FAIL"
+            ],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": true,
+          "human_review_reasons": [
+            "provenance:FAIL"
+          ],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-16b973e66bf55c688a0c58d1"
+            },
+            "key_status": "KEY_REVOKED",
+            "evidence_content": "ORIGINALS_MATCH",
+            "registry_statement": {
+              "status": "PASS",
+              "problems": [],
+              "channel": "REGISTRY_PORTAL"
+            }
+          },
+          "market": {
+            "state": "LISTED",
+            "revision": 7,
+            "holder_tenant": "T-FARM",
+            "dispute_code": null,
+            "registry_issued_quantity": "60",
+            "asset_id": "AST-000004",
+            "asset_market_status": "LISTABLE",
+            "open_findings": []
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [],
+          "questions_for_a_person": [
+            {
+              "question": "KEY_REVOKED",
+              "dimension": "provenance",
+              "status": "FAIL",
+              "code": "KEY_REVOKED"
+            }
+          ],
+          "actions_open_to_a_person": [
+            "ASK_THE_SELLER_OR_MARKET",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T00:00:00.000Z",
+            "signed_at_ms": 1795996800000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1795997461000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        },
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "PACKAGE_SIGNED_WITH_NEW_KEY",
+          "credit_id": "CRL-000001",
+          "package_id": "CVP-85E56E414190CB86D006",
+          "report_sha256": "32cda7107fd04aa929d4a2afaa3decf8d722183e85bfdf1a578c3d506a28d101",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "PASS",
+              "codes": []
+            },
+            "attestation": {
+              "status": "PASS",
+              "codes": []
+            },
+            "registry": {
+              "status": "PASS",
+              "codes": []
+            },
+            "rights": {
+              "status": "PASS",
+              "codes": []
+            },
+            "freshness": {
+              "status": "PASS",
+              "codes": []
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "provenance",
+            "attestation",
+            "registry",
+            "rights",
+            "freshness"
+          ],
+          "not_pass": [],
+          "market_eligibility": {
+            "status": "PASS",
+            "never_purchasable": false,
+            "blocking": [],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": false,
+          "human_review_reasons": [],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-16b973e66bf55c688a0c58d1"
+            },
+            "key_status": "ACCEPTED",
+            "evidence_content": "ORIGINALS_MATCH",
+            "registry_statement": {
+              "status": "PASS",
+              "problems": [],
+              "channel": "REGISTRY_PORTAL"
+            }
+          },
+          "market": {
+            "state": "LISTED",
+            "revision": 7,
+            "holder_tenant": "T-FARM",
+            "dispute_code": null,
+            "registry_issued_quantity": "60",
+            "asset_id": "AST-000004",
+            "asset_market_status": "LISTABLE",
+            "open_findings": []
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [],
+          "questions_for_a_person": [],
+          "actions_open_to_a_person": [
+            "PROCEED_TO_BUYER_APPROVAL",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T00:10:01.000Z",
+            "signed_at_ms": 1795997401000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1795997461000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S7_STALE_APPROVAL_RESUME",
+      "description": "A held credit is proposed for restoration; the record changes before the second approval, so the market refuses the stale approval.",
+      "data_origin": "synthetic",
+      "timeline": [
+        {
+          "step": "CORRECT_EVIDENCE_AFTER_VERIFICATION",
+          "outcome": "APPLIED"
+        },
+        {
+          "step": "REFRESH_VERIFICATION",
+          "outcome": "APPLIED",
+          "status": "APPLIED"
+        },
+        {
+          "step": "PROPOSE_RESTORE",
+          "outcome": "APPLIED",
+          "status": "PROPOSED"
+        },
+        {
+          "step": "CORRECT_EVIDENCE_AGAIN",
+          "outcome": "APPLIED"
+        },
+        {
+          "step": "APPROVE_RESTORE",
+          "outcome": "REFUSED",
+          "code": "CREDIT_APPROVAL_STALE"
+        }
+      ],
+      "items": [
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "HELD_FOREST_CREDIT_AFTER_STALE_APPROVAL",
+          "credit_id": "CRL-000001",
+          "package_id": "CVP-85F69A196295438ED4CF",
+          "report_sha256": "b68ddf5c89c037d349b99dbf11cac90cecb3041d9c6ea5fcf19c9ba3807b4c25",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "PASS",
+              "codes": []
+            },
+            "attestation": {
+              "status": "FAIL",
+              "codes": [
+                "VERIFIED_RESULT_IS_NOT_CURRENT"
+              ]
+            },
+            "registry": {
+              "status": "PASS",
+              "codes": []
+            },
+            "rights": {
+              "status": "FAIL",
+              "codes": [
+                "STATE:DISPUTED"
+              ]
+            },
+            "freshness": {
+              "status": "PASS",
+              "codes": []
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "provenance",
+            "registry",
+            "freshness"
+          ],
+          "not_pass": [
+            "attestation",
+            "rights"
+          ],
+          "market_eligibility": {
+            "status": "FAIL",
+            "never_purchasable": false,
+            "blocking": [
+              "attestation:FAIL",
+              "rights:FAIL"
+            ],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": true,
+          "human_review_reasons": [
+            "attestation:FAIL",
+            "rights:FAIL"
+          ],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-fac3098ce37b628873f30865"
+            },
+            "key_status": "ACCEPTED",
+            "evidence_content": "ORIGINALS_MATCH",
+            "registry_statement": {
+              "status": "PASS",
+              "problems": [],
+              "channel": "REGISTRY_PORTAL"
+            }
+          },
+          "market": {
+            "state": "DISPUTED",
+            "revision": 12,
+            "holder_tenant": "T-FARM",
+            "dispute_code": "EVIDENCE_CHANGED_AFTER_VERIFICATION",
+            "registry_issued_quantity": "60",
+            "asset_id": "AST-000004",
+            "asset_market_status": "SUSPENDED",
+            "open_findings": []
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [],
+          "questions_for_a_person": [
+            {
+              "question": "REVERIFICATION_PENDING",
+              "dimension": "attestation",
+              "status": "FAIL",
+              "code": "VERIFIED_RESULT_IS_NOT_CURRENT"
+            },
+            {
+              "question": "DISPUTE_OPEN",
+              "dimension": "rights",
+              "status": "FAIL",
+              "code": "STATE:DISPUTED"
+            }
+          ],
+          "actions_open_to_a_person": [
+            "ASK_THE_SELLER_OR_MARKET",
+            "WAIT_FOR_REVERIFICATION",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T00:00:00.000Z",
+            "signed_at_ms": 1795996800000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1795996860000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S8_RETIRED_RELISTING",
+      "description": "A credit retired at the registry is offered for listing again; the market refuses and the record is never purchasable.",
+      "data_origin": "synthetic",
+      "timeline": [
+        {
+          "step": "REQUEST_RETIREMENT",
+          "outcome": "APPLIED"
+        },
+        {
+          "step": "LIST_AFTER_RETIREMENT",
+          "outcome": "REFUSED",
+          "code": "CREDIT_TRANSITION_NOT_ALLOWED_FROM:RETIRED"
+        }
+      ],
+      "items": [
+        {
+          "schema": "nftm-buyer-decision-support/1",
+          "label": "RETIRED_FOREST_CREDIT",
+          "credit_id": "CRL-000001",
+          "package_id": "CVP-D3C1282F094675A15F15",
+          "report_sha256": "fb04df76411a20425a264e0918ef9228d88a894e0708cf250fb5e93b2f7c961b",
+          "dimensions": {
+            "integrity": {
+              "status": "PASS",
+              "codes": []
+            },
+            "reproducibility": {
+              "status": "PASS",
+              "codes": []
+            },
+            "provenance": {
+              "status": "PASS",
+              "codes": []
+            },
+            "attestation": {
+              "status": "PASS",
+              "codes": []
+            },
+            "registry": {
+              "status": "PASS",
+              "codes": []
+            },
+            "rights": {
+              "status": "FAIL",
+              "codes": [
+                "STATE:RETIRED"
+              ]
+            },
+            "freshness": {
+              "status": "PASS",
+              "codes": []
+            }
+          },
+          "pass": [
+            "integrity",
+            "reproducibility",
+            "provenance",
+            "attestation",
+            "registry",
+            "freshness"
+          ],
+          "not_pass": [
+            "rights"
+          ],
+          "market_eligibility": {
+            "status": "FAIL",
+            "never_purchasable": true,
+            "blocking": [
+              "NEVER_PURCHASABLE:RETIRED",
+              "rights:FAIL"
+            ],
+            "rule": "PASS only when all seven dimensions pass and the record is listed; RETIRED or INVALIDATED is never purchasable. One PASS decides nothing."
+          },
+          "human_review_required": true,
+          "human_review_reasons": [
+            "NEVER_PURCHASABLE:RETIRED",
+            "rights:FAIL"
+          ],
+          "signals": {
+            "trust_path": {
+              "kind": "ANCHOR_CERTIFIED",
+              "channel": "OPERATOR_PINNED_FILE",
+              "independent": true,
+              "anchor_key_id": "ed25519-eb88e192425c325fa96874ab"
+            },
+            "key_status": "ACCEPTED",
+            "evidence_content": "ORIGINALS_MATCH",
+            "registry_statement": {
+              "status": "PASS",
+              "problems": [],
+              "channel": "REGISTRY_PORTAL"
+            }
+          },
+          "market": {
+            "state": "RETIRED",
+            "revision": 8,
+            "holder_tenant": "T-FARM",
+            "dispute_code": null,
+            "registry_issued_quantity": "60",
+            "asset_id": null,
+            "asset_market_status": null,
+            "open_findings": []
+          },
+          "claim_checks": [
+            {
+              "check": "DOUBLE_ISSUANCE",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_COUNTING",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            },
+            {
+              "check": "DOUBLE_TRANSFER",
+              "status": "PASS",
+              "findings": 0,
+              "scope": "MARKET_RECORDS_ONLY"
+            }
+          ],
+          "missing_material": [],
+          "questions_for_a_person": [
+            {
+              "question": "RECORD_RETIRED",
+              "dimension": "rights",
+              "status": "FAIL",
+              "code": "STATE:RETIRED"
+            }
+          ],
+          "actions_open_to_a_person": [
+            "RECORD_NOT_PURCHASABLE",
+            "RECORD_DECLINE"
+          ],
+          "decision": {
+            "status": "UNDECIDED",
+            "final_decision": null,
+            "decided_by": null,
+            "made_by_tool": false,
+            "who_decides": "A_PERSON_ON_THE_BUYER_SIDE",
+            "note": "This record lists material for a decision. A person decides; the tool records no choice and ranks no action."
+          },
+          "legal_rights": {
+            "status": "NOT_ESTABLISHED",
+            "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+          },
+          "time": {
+            "package_created_at": "2026-11-30T00:00:00.000Z",
+            "signed_at_ms": 1795996800000,
+            "signed_time": "CLAIMED_BY_SIGNER",
+            "verifier_clock_ms": 1795996860000,
+            "external_timestamp": "NONE",
+            "status": "UNVERIFIED"
+          }
+        }
+      ]
+    }
+  ]
+}

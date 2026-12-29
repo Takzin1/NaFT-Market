@@ -1,0 +1,316 @@
+{
+  "schema": "nftm-credit-package-verification/3",
+  "verifier": "nftm-credit-verifier/3.0.0",
+  "package_id": "CVP-998A8636B9277FF9F3EE",
+  "credit_id": "CRL-000001",
+  "dimensions": {
+    "integrity": {
+      "status": "PASS",
+      "codes": []
+    },
+    "reproducibility": {
+      "status": "PASS",
+      "codes": []
+    },
+    "provenance": {
+      "status": "PASS",
+      "codes": [],
+      "detail": {
+        "trust_path": {
+          "kind": "ANCHOR_CERTIFIED",
+          "channel": "OPERATOR_PINNED_FILE",
+          "independent": true,
+          "anchor_key_id": "ed25519-5a685f0b1c78e822dc35c88b"
+        },
+        "key_status": {
+          "status": "PASS",
+          "code": "ACCEPTED"
+        },
+        "evidence_content": {
+          "status": "ORIGINALS_MATCH",
+          "compared": 3,
+          "documents": 3,
+          "differ": [],
+          "channel": "REGISTRANT_DIRECT",
+          "note": "Documents are compared byte for byte (canonical JSON). No check here shows an observation is true."
+        }
+      }
+    },
+    "attestation": {
+      "status": "PASS",
+      "codes": [],
+      "detail": {
+        "statement": "MATCHES_HASH",
+        "note": "The statement bytes match the recorded hash. Its content is the verifier's; this sandbox verification is not a certification."
+      }
+    },
+    "registry": {
+      "status": "PASS",
+      "codes": []
+    },
+    "rights": {
+      "status": "PASS",
+      "codes": []
+    },
+    "freshness": {
+      "status": "STALE",
+      "codes": [
+        "NEWER_METHODOLOGY_VERSION_KNOWN"
+      ],
+      "detail": {
+        "time_basis": "CLAIMED_BY_SIGNER",
+        "policy": {
+          "max_package_age_ms": 604800000,
+          "max_reconciliation_age_ms": 2592000000,
+          "max_statement_age_ms": 604800000,
+          "clock_skew_ms": 300000
+        }
+      }
+    }
+  },
+  "market_eligibility": {
+    "status": "STALE",
+    "never_purchasable": false,
+    "blocking": [
+      "freshness:STALE"
+    ],
+    "meaning": "PASS: every dimension passed and the record is listed. It is not a purchase decision."
+  },
+  "human_review_required": true,
+  "human_review_reasons": [
+    "freshness:STALE"
+  ],
+  "decision": {
+    "made_by_verifier": false,
+    "note": "Purchase, legal eligibility and certification are decided by a person, not by this verifier."
+  },
+  "legal_rights": {
+    "status": "NOT_ESTABLISHED",
+    "basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+  },
+  "time": {
+    "package_created_at": "2026-11-30T00:00:00.000Z",
+    "signed_at_ms": 1795996800000,
+    "signed_time": "CLAIMED_BY_SIGNER",
+    "verifier_clock_ms": 1795996860000,
+    "external_timestamp": "NONE",
+    "status": "UNVERIFIED"
+  },
+  "added_checks": [
+    {
+      "check": "LINEAGE_DERIVED_VALUES",
+      "status": "PASS",
+      "detail": {
+        "derived": 6
+      }
+    },
+    {
+      "check": "LINEAGE_FORMULA_EDGES",
+      "status": "PASS",
+      "detail": {
+        "calculations": 5
+      }
+    },
+    {
+      "check": "METHODOLOGY_VERSION_LINKS",
+      "status": "PASS",
+      "detail": {
+        "versions": 2
+      }
+    },
+    {
+      "check": "EVIDENCE_VERSION_TIMES",
+      "status": "PASS",
+      "detail": {
+        "documents": 3,
+        "time_basis": "CLAIMED_BY_SIGNER"
+      }
+    },
+    {
+      "check": "REGISTRY_STATEMENT",
+      "status": "PASS",
+      "detail": {
+        "problems": [],
+        "notes": [
+          "RECONCILED_STATEMENT_CONFIRMED"
+        ],
+        "channel": "REGISTRY_PORTAL",
+        "as_of": "2026-11-30T00:00:00.000Z"
+      }
+    }
+  ],
+  "v2": {
+    "schema": "nftm-credit-package-verification/2",
+    "verifier": "nftm-credit-verifier/2.0.0",
+    "verdict": "PASS_WITH_WARNINGS",
+    "package_id": "CVP-998A8636B9277FF9F3EE",
+    "credit_id": "CRL-000001",
+    "created_at": "2026-11-30T00:00:00.000Z",
+    "signed_by": "ed25519-4235bd36412dd9ac1d7c7241",
+    "checks": [
+      {
+        "check": "PACKAGE_SCHEMA",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "MANIFEST",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "SIGNATURE",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "EVIDENCE_DOCUMENTS",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "EVIDENCE_ROOT",
+        "status": "PASS",
+        "detail": {
+          "root": "7a29125d314796a9d44490201b823ec80794777c5f46e1acf5a35daf140dfb07"
+        }
+      },
+      {
+        "check": "EVIDENCE_PROOFS",
+        "status": "PASS",
+        "detail": {
+          "proofs": 3
+        }
+      },
+      {
+        "check": "METHODOLOGY_PACK",
+        "status": "PASS",
+        "detail": {
+          "methodology": "NFTM-RES-RICE-WM@1",
+          "pack_hash": "de7578b06f5e35553035c1fc1a00b84ac2657a0d38f044405feffa3d426790f5"
+        }
+      },
+      {
+        "check": "METHODOLOGY_VERSION",
+        "status": "WARN",
+        "detail": {
+          "code": "NEWER_METHODOLOGY_VERSION_KNOWN",
+          "used": "1",
+          "newer": [
+            "2"
+          ],
+          "note": "The package is checked against the pinned version it was quantified with. A newer version may give a different result."
+        }
+      },
+      {
+        "check": "RECOMPUTATION",
+        "status": "PASS",
+        "detail": {
+          "status": "COMPUTED",
+          "quantity": "2.565",
+          "unit": "tCO2e"
+        }
+      },
+      {
+        "check": "RESULT_HASH",
+        "status": "PASS",
+        "detail": {
+          "result_hash": "79e1ae9519505502d5e0ba2593ab7971c0e263666d68103e89888aac0fb27e71"
+        }
+      },
+      {
+        "check": "ATTESTATION",
+        "status": "PASS",
+        "detail": {
+          "attested_result_hash": "79e1ae9519505502d5e0ba2593ab7971c0e263666d68103e89888aac0fb27e71",
+          "verifier_tenant": "T-OPS"
+        }
+      },
+      {
+        "check": "UNCERTAINTY",
+        "status": "PASS",
+        "detail": {
+          "range": {
+            "low": "2.565",
+            "high": "3.848",
+            "basis": "CONSERVATIVE_LOWER_BOUND"
+          },
+          "relative_half_width": "0.2",
+          "treatment": "CONSERVATIVE_LOWER_BOUND"
+        }
+      },
+      {
+        "check": "HISTORY_CHAIN",
+        "status": "PASS",
+        "detail": {
+          "entries": 6,
+          "head": "c0e95297ab362972766f0a2b56f82333cf69738cc9989c8493603984ccc0fd3e"
+        }
+      },
+      {
+        "check": "LINEAGE_STRUCTURE",
+        "status": "PASS",
+        "detail": {
+          "nodes": 29,
+          "edges": 74,
+          "root": "crd:CRD-000001"
+        }
+      },
+      {
+        "check": "LINEAGE_VALUES",
+        "status": "PASS",
+        "detail": {
+          "recomputed_nodes": 23,
+          "structure_only_nodes": 6
+        }
+      },
+      {
+        "check": "REGISTRY",
+        "status": "PASS",
+        "detail": {
+          "registry_id": "NFTM-MOCK-CREDIT-REGISTRY",
+          "registry_reference": "MCR-REF-CRR-000001",
+          "issued_quantity": "2.5",
+          "research_estimate": "2.565"
+        }
+      },
+      {
+        "check": "RECORD_CONSISTENCY",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "RECONCILIATION",
+        "status": "PASS",
+        "detail": {
+          "reconciled_at": "2026-11-30T00:00:00.000Z",
+          "runs": 1
+        }
+      },
+      {
+        "check": "CREDIT_STATE",
+        "status": "PASS",
+        "detail": {
+          "state": "ISSUED",
+          "legal_rights_basis": "NOT_ESTABLISHED_BY_MARKET_UNITS_OR_TOKENS"
+        }
+      },
+      {
+        "check": "TRADES",
+        "status": "PASS",
+        "detail": {
+          "trades": 0
+        }
+      },
+      {
+        "check": "PINNED_VALUES",
+        "status": "SKIPPED",
+        "detail": {
+          "code": "NO_PINS_GIVEN"
+        }
+      }
+    ],
+    "boundary": "A PASS shows byte integrity against keys you trust, documents that hash to the recorded evidence root, an independent recomputation that equals the recorded result, and an internally consistent history, lineage and registry reconciliation. It does not show that any observation is true, that the methodology is scientifically valid, that anyone holds a right on a registry, or that the credit is certified."
+  },
+  "boundary": "Version 3 adds checks against material the buyer obtained separately. A PASS in any dimension, or market eligibility PASS, is not a purchase decision, a certification, a registry holding or a legal right: a person decides. A hash match shows byte equality with what the buyer holds, not that a document is original or true. Times are claimed by the signer: no trusted external timestamp was checked. All assets and documents are synthetic."
+}

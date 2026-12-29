@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Builds the six Phase IV research notebooks in notebooks/ and, with --execute, runs them so that the outputs are stored.
+"""Builds the research notebooks in notebooks/ (six from Phase IV, one from PROJECT VERITAS Phase I) and, with --execute,
+runs them so that the outputs are stored.
 
 The notebooks use the Python standard library only. Their data comes from the market's own engines through
-scripts/research/phase4-notebook-data.mjs, from the Python oracle in tests/oracle/, and from the benchmark reports
-in reports/benchmarks/. Writing the notebooks needs nbformat; executing them needs nbclient and ipykernel:
+scripts/research/phase4-notebook-data.mjs, from the Python oracle in tests/oracle/, from the benchmark reports
+in reports/benchmarks/ and, for notebook 07, from the committed VERITAS results, the judge demo and
+scripts/research/veritas-poc-metrics.mjs. Writing the notebooks needs nbformat; executing them needs nbclient and ipykernel:
 
     python3 -m pip install nbformat nbclient ipykernel
     python3 scripts/research/build-notebooks.py --execute [--only 03]
@@ -606,6 +608,100 @@ show([{'transition': k, 'accepted': v} for k, v in sorted(acc.items(), key=lambd
     ]
 
 
+def nb07():
+    return [
+        header("07 VERITAS Phase I: buyer verification, re-verification and formal checks",
+               "Research notebook of PROJECT VERITAS Phase I (Gate H). It reads the committed results of Gates D to G and repeats the checks that run in seconds: "
+               "the buyer decision scenarios and their independent verification (`scripts/demo/veritas-judge-demo.mjs --check`), the PoC quantities on "
+               "synthetic data (`scripts/research/veritas-poc-metrics.mjs`), the re-verification benchmarks of Gate E and the TLC results of Gate G.",
+               "SYNTHETIC. Scenarios, packages, registries, keys and programs are synthetic; the registry is the in-process mock and the times are a simulated "
+               "clock. The benchmark timings were MEASURED on one cloud machine on synthetic programs. The TLC results come from a jar whose authenticity is "
+               "not confirmed. No buyer, seller, registry or verifier took part.",
+               "`npm run demo:veritas:check`, `npm run research:veritas:poc`, `reports/benchmarks/veritas-reverification-benchmarks*.json`, "
+               "`formal/results/veritas/unconfirmed-jar-1.7.4/`. Python 3.10 or later, standard library only.",
+               "A status is a finding for a person, not a purchase decision, a certification, a registry holding or a legal right. Benchmark times are not "
+               "production throughput. A finite model check is not a proof of the system's safety."),
+        new_code_cell(COMMON),
+        new_markdown_cell("## Buyer decision scenarios\n\nEight scenarios, eleven packages. Each row is what Buyer Verification v3 returned for one package and "
+                          "the material the buyer gathered outside the market API. Market eligibility PASS needs all seven dimensions to pass and the record "
+                          "to be listed; it is still not a decision."),
+        new_code_cell(r'''
+sc = json.loads((ROOT / 'reports/buyer-decision/buyer-decision-scenarios.json').read_text())
+print('data_origin:', sc['data_origin'], '| real_market_validation:', sc['real_market_validation'], '| time:', sc['time_basis'])
+DIMS = ['integrity', 'reproducibility', 'provenance', 'attestation', 'registry', 'rights', 'freshness']
+rows = []
+for s in sc['scenarios']:
+    for it in s['items']:
+        rows.append({'scenario': s['scenario_id'], **{d[:5]: it['dimensions'][d]['status'] for d in DIMS},
+                     'eligibility': it['market_eligibility']['status'], 'review': it['human_review_required'],
+                     'missing': len(it['missing_material']), 'questions': len(it['questions_for_a_person']), 'decision': it['decision']['status']})
+show(rows, ['scenario', *[d[:5] for d in DIMS], 'eligibility', 'review', 'missing', 'questions', 'decision'])
+counts = {}
+for r in rows:
+    counts[r['eligibility']] = counts.get(r['eligibility'], 0) + 1
+print('market eligibility:', counts)
+print('decisions recorded by the tool:', sum(1 for r in rows if r['decision'] != 'UNDECIDED'))
+'''.strip()),
+        new_markdown_cell("## Independent verification of the stored packages\n\nThe judge demo copies `tools/credit-verifier/` and `tools/trust-verifier/` "
+                          "out of the repository, runs the version 3 command on every stored folder of `examples/veritas-buyer-packages/` in its own process, "
+                          "requires the stored report, then rebuilds the data set and compares the files."),
+        new_code_cell(r'''
+print(run('node', 'scripts/demo/veritas-judge-demo.mjs', '--check', 'examples/veritas-buyer-packages'))
+'''.strip()),
+        new_markdown_cell("## PoC quantities on synthetic data\n\nThe protocol (`docs/veritas/CUSTOMER_POC_PROTOCOL.md`) names six quantities. The script computes "
+                          "the ones that need no people; decision time stays planned. The machine time below is one run of the command, not a decision time."),
+        new_code_cell(r'''
+with tempfile.TemporaryDirectory() as d:
+    out = Path(d) / 'poc.json'
+    run('node', 'scripts/research/veritas-poc-metrics.mjs', '--out', str(out), '--runs', '3')
+    poc = json.loads(out.read_text())
+q = poc['quantities']
+show([{'quantity': k, 'status': v['status']} for k, v in q.items()], ['quantity', 'status'])
+me = q['missing_evidence']
+print('missing material:', me['total'], 'pieces in', me['packages_with_missing_material'], 'of', me['packages'], 'packages;', me['by_material'])
+print('S1 before gathering:', me['before_and_after_gathering']['before'], '| after:', me['before_and_after_gathering']['after'])
+rw = q['rework']
+print('questions for a person:', rw['questions_for_a_person'], rw['questions_by_dimension'])
+rp = q['reproducibility']
+print('two builds equal:', rp['two_builds_equal'], '| equal to the committed report:', rp['equal_to_committed_report'], '| copied command:', rp['copied_command_gives_stored_report'])
+mt = q['decision_time']['machine_verification_time']
+print('machine verification time per package (not a decision time): median', mt['median_of_medians_ms'], 'ms over', len(mt['per_package']), 'packages')
+show(q['holds_not_needed']['partial_hold_scenario']['packages'], ['label', 'market_status', 'market_eligibility'], 'S2, a partial hold after an evidence correction')
+'''.strip()),
+        new_markdown_cell("## Re-verification benchmarks (Gate E)\n\nA is full recomputation and the reference; B the static dependency; C the node-level DAG; "
+                          "D the adaptive method. Median time with input and output, in milliseconds. The rows include every condition where a method was "
+                          "slower than A."),
+        new_code_cell(r'''
+cost = q['reverification_cost']['rows']
+show([{'run': r['run'][:5], 'items': r['items'], 'change': r['change'].replace('mixed batch, ', '').replace(' of items', '').replace('rice research protocol ', ''),
+       'A': r['A_ms'], 'B': r.get('B_ms'), 'C': r.get('C_ms'), 'D': r.get('D_ms'), 'D recomputed': r.get('D_recomputed'),
+       'slower than A': ', '.join(x['method'] if isinstance(x, dict) else str(x) for x in r['slower_than_A']) or '-'} for r in cost],
+     ['run', 'items', 'change', 'A', 'B', 'C', 'D', 'D recomputed', 'slower than A'])
+hold = q['holds_not_needed']['rows']
+show([{'run': r['run'][:5], 'items': r['items'], 'change': r['change'].replace('mixed batch, ', '').replace(' of items', '').replace('rice research protocol ', ''),
+       'needed (median)': r['needed_holds_median'], 'B not needed': r.get('B_holds_not_needed_total'), 'C not needed': r.get('C_holds_not_needed_total'),
+       'D not needed': r.get('D_holds_not_needed_total'), 'missed (B, C, D)': sum(r.get(k + '_missed_total') or 0 for k in 'BCD')} for r in hold],
+     ['run', 'items', 'change', 'needed (median)', 'B not needed', 'C not needed', 'D not needed', 'missed (B, C, D)'], 'Holds not needed and holds missed (totals over the batches)')
+'''.strip()),
+        new_markdown_cell("## TLC results (Gate G)\n\nThe pinned jar is no longer published, and the runner refuses the jar the release serves now. These results come "
+                          "from the v1.7.4 jar, whose authenticity is not confirmed; they are not counted as a formal verification success."),
+        new_code_cell(r'''
+for model in ('rights', 'keys'):
+    s = json.loads((ROOT / f'formal/results/veritas/unconfirmed-jar-1.7.4/{model}/summary.json').read_text())
+    print(s['spec'], '| jar', s['tla2tools']['version'], s['tla2tools']['sha256'][:12], '|', s['tla2tools']['authenticity'].split(':')[0])
+    res = s['results']
+    print(' ', sum(1 for r in res if r['matches_expectation']), 'of', len(res), 'checks as expected')
+    show([{'check': r['name'], 'expected': r['expected'], 'outcome': r['outcome'], 'target': r['violated'] or r['target'] or '-', 'states': r.get('distinct_states') or r.get('states_generated')}
+          for r in res if r['expected'] == 'PASS' or r['name'].startswith('limit')], ['check', 'expected', 'outcome', 'target', 'states'])
+'''.strip()),
+        new_markdown_cell("## Limits\n\n- Every scenario, package, registry and key is synthetic; the originals were copied from the market's own evidence store, and "
+                          "the channel names are labels.\n- The PoC quantities that need people (decision time, real rework, whether two people decide the same) "
+                          "are planned, not measured.\n- The benchmarks use synthetic programs and an assumed mix of changes on one machine; each 1,000,000-item "
+                          "condition ran once, and C was not run above 100,000 items.\n- The TLC jar's authenticity is not confirmed, and a finite model check covers one configuration of "
+                          "a model, not the implementation."),
+    ]
+
+
 NOTEBOOKS = {
     "01_dMRV_Quantification": nb01,
     "02_Carbon_Valuation": nb02,
@@ -613,6 +709,7 @@ NOTEBOOKS = {
     "04_Transaction_Cost_Analysis": nb04,
     "05_Incremental_Verification_Benchmark": nb05,
     "06_Rights_State_Validation": nb06,
+    "07_VERITAS_Phase_I": nb07,
 }
 
 
@@ -628,7 +725,7 @@ def main():
         nb = new_notebook(cells=cells(), metadata={
             "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
             "language_info": {"name": "python"},
-            "nftm": {"phase": "IV", "generator": "scripts/research/build-notebooks.py"}})
+            "nftm": {"phase": "VERITAS Phase I" if name.startswith("07") else "IV", "generator": "scripts/research/build-notebooks.py"}})
         if args.execute:
             from nbclient import NotebookClient
             NotebookClient(nb, timeout=900, kernel_name="python3", resources={"metadata": {"path": str(OUT)}}, record_timing=False).execute()

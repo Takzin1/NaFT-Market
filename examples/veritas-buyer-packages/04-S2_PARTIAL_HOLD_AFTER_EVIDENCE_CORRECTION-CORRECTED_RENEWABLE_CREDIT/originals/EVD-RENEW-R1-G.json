@@ -1,0 +1,11 @@
+{
+  "schema": "nftm-synthetic-evidence/1",
+  "evidence_id": "EVD-RENEW-R1-G",
+  "type": "grid_contract",
+  "activity_id": "ACT-RENEW-R1",
+  "synthetic": true,
+  "note": "Synthetic engineering record. Not a real farm, field, plant, stand or measurement.",
+  "content": {
+    "grid": "SYNTHETIC_GRID_A"
+  }
+}

@@ -412,14 +412,15 @@ async function renderRisk(view) {
   }
   const decisionRow = r => {
     const reason = h('input', {value: '', placeholder: '判断理由（20文字以上）', maxlength: 2000, 'data-reason': r.request_id, 'aria-label': r.request_id + ' の判断理由'});
-    const decide = d => e => act(e.target, () => api('POST', '/api/v1/risk/reverifications/' + r.request_id + '/decision', {decision: d, reason: reason.value}), x => r.request_id + '：' + ja(x.result.status));
+    // The decision carries the evidence epoch the screen showed; a change in between is refused (STALE_EVIDENCE_EPOCH).
+    const decide = d => e => act(e.target, () => api('POST', '/api/v1/risk/reverifications/' + r.request_id + '/decision', {decision: d, reason: reason.value, ...(Number.isInteger(r.current_epoch) ? {expected_epoch: r.current_epoch} : {})}), x => r.request_id + '：' + ja(x.result.status));
     return h('tr', {'data-rv': r.request_id}, h('td', {class: 'mono id'}, r.request_id), h('td', {class: 'nowrap'}, h('a', {href: '#/asset/' + r.asset_id}, r.asset_id)), h('td', null, EVENT_JA[r.event_type] || r.event_type, h('span', {class: 'explain'}, r.event_type + ' ・ ' + ja(r.classification) + (r.requires_human ? '・人の判断が必要' : '・自動再確認対象'))),
       h('td', null, r.status === 'OPEN' ? badge('再確認待ち', 'warn') : statusBadge(r.status), r.unmet_preconditions && r.unmet_preconditions.length ? h('span', {class: 'explain'}, '未充足の条件：' + r.unmet_preconditions.join(', ')) : r.status === 'OPEN' ? h('span', {class: 'explain'}, '再開の条件をすべて満たしています') : null),
       h('td', null, r.status === 'OPEN' && has('RISK_OFFICER') ? h('div', null, reason, h('div', {class: 'row-actions'}, h('button', {class: 'small', 'data-resume': r.request_id, onclick: decide('RESUME')}, '再開'), h('button', {class: 'small secondary', onclick: decide('REQUEST_MORE_EVIDENCE')}, '追加の証憑を求める'), h('button', {class: 'small danger', onclick: decide('DELIST')}, '上場廃止'))) : (r.decided_by ? '判断者 ' + r.decided_by : '')));
   };
   const heldRow = st => {
     const reason = h('input', {value: '', placeholder: '判断理由（20文字以上）', maxlength: 2000, 'data-held-reason': st.settlement_id, 'aria-label': st.settlement_id + ' の判断理由'});
-    const resolve = action => e => act(e.target, () => api('POST', '/api/v1/settlements/' + st.settlement_id + '/resolve', {action, reason: reason.value}), x => st.settlement_id + '：' + ja(x.result.settlement.status));
+    const resolve = action => e => act(e.target, () => api('POST', '/api/v1/settlements/' + st.settlement_id + '/resolve', {action, reason: reason.value, ...(Number.isInteger(st.current_epoch) ? {expected_epoch: st.current_epoch} : {})}), x => st.settlement_id + '：' + ja(x.result.settlement.status));
     return h('tr', {'data-held': st.settlement_id}, h('td', {class: 'mono id'}, st.settlement_id), h('td', {class: 'nowrap'}, h('a', {href: '#/asset/' + st.asset_id}, st.asset_id), h('span', {class: 'explain'}, ja(st.asset_market_status))),
       h('td', {class: 'num nowrap'}, num(st.buyer_pays) + ' ' + st.currency, h('span', {class: 'explain'}, '数量 ' + st.quantity)), h('td', null, st.hold_reason ? reasonJa(st.hold_reason) : '—'),
       h('td', null, has('RISK_OFFICER') ? h('div', null, reason, h('div', {class: 'row-actions'},

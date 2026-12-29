@@ -1,0 +1,2055 @@
+{
+  "benchmark": "veritas-reverification-bench",
+  "quick": false,
+  "seed": 42,
+  "sizes": [
+    100000,
+    1000000
+  ],
+  "mix": {
+    "P": 0.4,
+    "S": 0.25,
+    "M": 0.1,
+    "R": 0.05,
+    "N": 0.2
+  },
+  "shares": [
+    0.001,
+    0.01,
+    0.1,
+    0.5,
+    1
+  ],
+  "cost_model": {
+    "overhead_ms": 0,
+    "key_ms": 0.01027,
+    "recompute_ms": 0.07243,
+    "full_item_ms": 0.07205,
+    "measured_on": {
+      "activities": 2000,
+      "seed": 7,
+      "runs": 5
+    },
+    "note": "The key cost is measured with every record new (no cached record hash), the worst case."
+  },
+  "gc_available": true,
+  "methods": {
+    "A": "FULL_RECOMPUTE",
+    "B": "STATIC_DEPENDENCY",
+    "C": "SEMANTIC_DAG",
+    "D": "ADAPTIVE"
+  },
+  "assumptions": "Synthetic programs from packages/evidence-graph/synthetic-program.mjs (seed 42). The mix of change kinds in mixed batches is an assumption of the benchmark. Times are wall clock in one Node process; total_with_io covers reading and parsing the batch file, processing it, and writing the decisions with fsync on the local disk. A is the oracle: decisions of B, C and D are compared with it after every batch, and so are the result hash and integrity of every item. With few repetitions p95 is the maximum.",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "kernel": "6.18.44-fc-v5796",
+    "architecture": "x64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "visible_cpus": 4,
+    "total_memory_bytes": 16868573184,
+    "max_rss_kb": 10966288
+  },
+  "not_measured": [
+    "Network, HTTP and the MarketService journal",
+    "Parallel evaluation (every method is single-threaded)",
+    "Real evidence documents, records or change distributions",
+    "Expensive per-node computations (each quantification here takes about 0.1 ms)",
+    "The DAG above --dag-max items (memory)"
+  ],
+  "checks": "PASS",
+  "results": [
+    {
+      "items": 100000,
+      "evidence": 289949,
+      "verifications": 96917,
+      "credits": 48628,
+      "generation_ms": 9210,
+      "program_heap_bytes": 153716024,
+      "build_ms": {
+        "A": 9875.5,
+        "B": 11805,
+        "D": 12389.8
+      },
+      "state_heap_bytes": {
+        "A": 85080000,
+        "B": 146517088,
+        "D": 198840768
+      },
+      "dag": "NOT_RUN: left out with --no-dag (the other methods without the DAG heap in the process)",
+      "initial_state_differs_from_A": {
+        "B": 0,
+        "D": 0
+      },
+      "full_from_storage": {
+        "samples": 1,
+        "p50_ms": 13871.295,
+        "p95_ms": 13871.295,
+        "max_ms": 13871.295,
+        "file_bytes": 165144578,
+        "read_in_parts": false
+      },
+      "scenarios": [
+        {
+          "scenario": "one item, change P",
+          "type": "single",
+          "kind": "P",
+          "share": null,
+          "batches": 5,
+          "changes_per_batch_median": 2,
+          "oracle_holds_median": 0,
+          "oracle_follow_ups_median": 1,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 8865.516,
+                "p95_ms": 9479.094,
+                "max_ms": 9479.094
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 8866.934,
+                "p95_ms": 9480.023,
+                "max_ms": 9480.023
+              },
+              "read_p50_ms": 0.17,
+              "write_p50_ms": 0.778,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 0,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 0.513,
+                "p95_ms": 0.73,
+                "max_ms": 0.73
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 1.718,
+                "p95_ms": 3.197,
+                "max_ms": 3.197
+              },
+              "read_p50_ms": 0.148,
+              "write_p50_ms": 0.757,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 5,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 0.478,
+                "p95_ms": 0.555,
+                "max_ms": 0.555
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 1.148,
+                "p95_ms": 7.08,
+                "max_ms": 7.08
+              },
+              "read_p50_ms": 0.141,
+              "write_p50_ms": 0.543,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 0,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 5
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 0.083,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "D"
+        },
+        {
+          "scenario": "one item, change S",
+          "type": "single",
+          "kind": "S",
+          "share": null,
+          "batches": 5,
+          "changes_per_batch_median": 1,
+          "oracle_holds_median": 1,
+          "oracle_follow_ups_median": 0,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 8745.927,
+                "p95_ms": 8956.471,
+                "max_ms": 8956.471
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 8746.605,
+                "p95_ms": 8957.159,
+                "max_ms": 8957.159
+              },
+              "read_p50_ms": 0.118,
+              "write_p50_ms": 0.583,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 0.498,
+                "p95_ms": 0.849,
+                "max_ms": 0.849
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 3.32,
+                "p95_ms": 6.799,
+                "max_ms": 6.799
+              },
+              "read_p50_ms": 0.097,
+              "write_p50_ms": 2.697,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 0.496,
+                "p95_ms": 0.508,
+                "max_ms": 0.508
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 1.134,
+                "p95_ms": 1.872,
+                "max_ms": 1.872
+              },
+              "read_p50_ms": 0.104,
+              "write_p50_ms": 0.529,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 5
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 0.083,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "D"
+        },
+        {
+          "scenario": "one item, change M",
+          "type": "single",
+          "kind": "M",
+          "share": null,
+          "batches": 5,
+          "changes_per_batch_median": 1,
+          "oracle_holds_median": 1,
+          "oracle_follow_ups_median": 0,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 9021.249,
+                "p95_ms": 9691.558,
+                "max_ms": 9691.558
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 9022.094,
+                "p95_ms": 9692.192,
+                "max_ms": 9692.192
+              },
+              "read_p50_ms": 0.091,
+              "write_p50_ms": 0.666,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 0.509,
+                "p95_ms": 0.844,
+                "max_ms": 0.844
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 2.793,
+                "p95_ms": 8.06,
+                "max_ms": 8.06
+              },
+              "read_p50_ms": 0.107,
+              "write_p50_ms": 2.198,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 0.563,
+                "p95_ms": 0.614,
+                "max_ms": 0.614
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 2.092,
+                "p95_ms": 5.032,
+                "max_ms": 5.032
+              },
+              "read_p50_ms": 0.112,
+              "write_p50_ms": 1.417,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 5
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 0.083,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "D"
+        },
+        {
+          "scenario": "one item, change R",
+          "type": "single",
+          "kind": "R",
+          "share": null,
+          "batches": 5,
+          "changes_per_batch_median": 1,
+          "oracle_holds_median": 1,
+          "oracle_follow_ups_median": 0,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 9244.546,
+                "p95_ms": 9711.188,
+                "max_ms": 9711.188
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 9245.512,
+                "p95_ms": 9712.065,
+                "max_ms": 9712.065
+              },
+              "read_p50_ms": 0.095,
+              "write_p50_ms": 0.782,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 0.361,
+                "p95_ms": 0.78,
+                "max_ms": 0.78
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 3.943,
+                "p95_ms": 5.984,
+                "max_ms": 5.984
+              },
+              "read_p50_ms": 0.103,
+              "write_p50_ms": 3.073,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 0.333,
+                "p95_ms": 0.405,
+                "max_ms": 0.405
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 1.168,
+                "p95_ms": 4.001,
+                "max_ms": 4.001
+              },
+              "read_p50_ms": 0.098,
+              "write_p50_ms": 0.651,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 5
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 0.083,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "D"
+        },
+        {
+          "scenario": "one item, change N",
+          "type": "single",
+          "kind": "N",
+          "share": null,
+          "batches": 5,
+          "changes_per_batch_median": 1,
+          "oracle_holds_median": 0,
+          "oracle_follow_ups_median": 0,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 9101.436,
+                "p95_ms": 9605.407,
+                "max_ms": 9605.407
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 9102.081,
+                "p95_ms": 9606.122,
+                "max_ms": 9606.122
+              },
+              "read_p50_ms": 0.097,
+              "write_p50_ms": 0.598,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 0,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 0.487,
+                "p95_ms": 0.711,
+                "max_ms": 0.711
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 1.387,
+                "p95_ms": 3.954,
+                "max_ms": 3.954
+              },
+              "read_p50_ms": 0.093,
+              "write_p50_ms": 0.765,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 5,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 5,
+                "p50_ms": 0.166,
+                "p95_ms": 0.239,
+                "max_ms": 0.239
+              },
+              "total_with_io": {
+                "samples": 5,
+                "p50_ms": 3.256,
+                "p95_ms": 8.979,
+                "max_ms": 8.979
+              },
+              "read_p50_ms": 0.095,
+              "write_p50_ms": 2.992,
+              "items_checked_median": 1,
+              "items_recomputed_median": 0,
+              "nodes_recomputed_median": null,
+              "holds_median": 0,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 5
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 0.083,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "B"
+        },
+        {
+          "scenario": "mixed batch, 0.1% of items",
+          "type": "mixed",
+          "kind": null,
+          "share": 0.001,
+          "batches": 3,
+          "changes_per_batch_median": 143,
+          "oracle_holds_median": 38,
+          "oracle_follow_ups_median": 44,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 3,
+                "p50_ms": 10201.397,
+                "p95_ms": 10254.722,
+                "max_ms": 10254.722
+              },
+              "total_with_io": {
+                "samples": 3,
+                "p50_ms": 10203.368,
+                "p95_ms": 10258.953,
+                "max_ms": 10258.953
+              },
+              "read_p50_ms": 0.568,
+              "write_p50_ms": 0.866,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 38,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 3,
+                "p50_ms": 12.182,
+                "p95_ms": 27.931,
+                "max_ms": 27.931
+              },
+              "total_with_io": {
+                "samples": 3,
+                "p50_ms": 13.288,
+                "p95_ms": 28.934,
+                "max_ms": 28.934
+              },
+              "read_p50_ms": 0.442,
+              "write_p50_ms": 0.663,
+              "items_checked_median": 100,
+              "items_recomputed_median": 100,
+              "nodes_recomputed_median": null,
+              "holds_median": 100,
+              "false_holds_total": 186,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 3,
+                "p50_ms": 11.31,
+                "p95_ms": 24.111,
+                "max_ms": 24.111
+              },
+              "total_with_io": {
+                "samples": 3,
+                "p50_ms": 18.481,
+                "p95_ms": 28.036,
+                "max_ms": 28.036
+              },
+              "read_p50_ms": 0.529,
+              "write_p50_ms": 5.072,
+              "items_checked_median": 100,
+              "items_recomputed_median": 82,
+              "nodes_recomputed_median": null,
+              "holds_median": 38,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 3
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 8.27,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "B"
+        },
+        {
+          "scenario": "mixed batch, 1% of items",
+          "type": "mixed",
+          "kind": null,
+          "share": 0.01,
+          "batches": 3,
+          "changes_per_batch_median": 1405,
+          "oracle_holds_median": 385,
+          "oracle_follow_ups_median": 414,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 3,
+                "p50_ms": 9515.917,
+                "p95_ms": 9696.172,
+                "max_ms": 9696.172
+              },
+              "total_with_io": {
+                "samples": 3,
+                "p50_ms": 9519.68,
+                "p95_ms": 9700.516,
+                "max_ms": 9700.516
+              },
+              "read_p50_ms": 2.401,
+              "write_p50_ms": 1.59,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 385,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 3,
+                "p50_ms": 154.374,
+                "p95_ms": 158.204,
+                "max_ms": 158.204
+              },
+              "total_with_io": {
+                "samples": 3,
+                "p50_ms": 157.919,
+                "p95_ms": 162.138,
+                "max_ms": 162.138
+              },
+              "read_p50_ms": 2.378,
+              "write_p50_ms": 1.27,
+              "items_checked_median": 1000,
+              "items_recomputed_median": 1000,
+              "nodes_recomputed_median": null,
+              "holds_median": 1000,
+              "false_holds_total": 1844,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 3,
+                "p50_ms": 132.324,
+                "p95_ms": 140.759,
+                "max_ms": 140.759
+              },
+              "total_with_io": {
+                "samples": 3,
+                "p50_ms": 136.645,
+                "p95_ms": 144.724,
+                "max_ms": 144.724
+              },
+              "read_p50_ms": 3.053,
+              "write_p50_ms": 1.115,
+              "items_checked_median": 1000,
+              "items_recomputed_median": 795,
+              "nodes_recomputed_median": null,
+              "holds_median": 385,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 3
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 82.7,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "D"
+        },
+        {
+          "scenario": "mixed batch, 10% of items",
+          "type": "mixed",
+          "kind": null,
+          "share": 0.1,
+          "batches": 2,
+          "changes_per_batch_median": 14056.5,
+          "oracle_holds_median": 3907.5,
+          "oracle_follow_ups_median": 4154.5,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 2,
+                "p50_ms": 9450.001,
+                "p95_ms": 9735.159,
+                "max_ms": 9735.159
+              },
+              "total_with_io": {
+                "samples": 2,
+                "p50_ms": 9512.732,
+                "p95_ms": 9767.612,
+                "max_ms": 9767.612
+              },
+              "read_p50_ms": 28.924,
+              "write_p50_ms": 3.529,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 3907.5,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 2,
+                "p50_ms": 1030.971,
+                "p95_ms": 1079.6,
+                "max_ms": 1079.6
+              },
+              "total_with_io": {
+                "samples": 2,
+                "p50_ms": 1056,
+                "p95_ms": 1113.084,
+                "max_ms": 1113.084
+              },
+              "read_p50_ms": 19.299,
+              "write_p50_ms": 5.637,
+              "items_checked_median": 10000,
+              "items_recomputed_median": 10000,
+              "nodes_recomputed_median": null,
+              "holds_median": 10000,
+              "false_holds_total": 12185,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 2,
+                "p50_ms": 1115.904,
+                "p95_ms": 1148.458,
+                "max_ms": 1148.458
+              },
+              "total_with_io": {
+                "samples": 2,
+                "p50_ms": 1153.659,
+                "p95_ms": 1173.816,
+                "max_ms": 1173.816
+              },
+              "read_p50_ms": 20.79,
+              "write_p50_ms": 4.569,
+              "items_checked_median": 10000,
+              "items_recomputed_median": 8062,
+              "nodes_recomputed_median": null,
+              "holds_median": 3907.5,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 2
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 827,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "B"
+        },
+        {
+          "scenario": "mixed batch, 50% of items",
+          "type": "mixed",
+          "kind": null,
+          "share": 0.5,
+          "batches": 2,
+          "changes_per_batch_median": 69977.5,
+          "oracle_holds_median": 19171,
+          "oracle_follow_ups_median": 20790.5,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 2,
+                "p50_ms": 9314.15,
+                "p95_ms": 10059.521,
+                "max_ms": 10059.521
+              },
+              "total_with_io": {
+                "samples": 2,
+                "p50_ms": 9501.077,
+                "p95_ms": 10285.504,
+                "max_ms": 10285.504
+              },
+              "read_p50_ms": 170.816,
+              "write_p50_ms": 14.853,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 19171,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 2,
+                "p50_ms": 5568.504,
+                "p95_ms": 5972.552,
+                "max_ms": 5972.552
+              },
+              "total_with_io": {
+                "samples": 2,
+                "p50_ms": 5856.241,
+                "p95_ms": 6230.416,
+                "max_ms": 6230.416
+              },
+              "read_p50_ms": 226.742,
+              "write_p50_ms": 31.122,
+              "items_checked_median": 50000,
+              "items_recomputed_median": 50000,
+              "nodes_recomputed_median": null,
+              "holds_median": 50000,
+              "false_holds_total": 61658,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 2,
+                "p50_ms": 6401.251,
+                "p95_ms": 6434.895,
+                "max_ms": 6434.895
+              },
+              "total_with_io": {
+                "samples": 2,
+                "p50_ms": 6630.197,
+                "p95_ms": 6704.548,
+                "max_ms": 6704.548
+              },
+              "read_p50_ms": 205.032,
+              "write_p50_ms": 23.914,
+              "items_checked_median": 50000,
+              "items_recomputed_median": 39961.5,
+              "nodes_recomputed_median": null,
+              "holds_median": 19171,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 2
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 4135,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "B"
+        },
+        {
+          "scenario": "mixed batch, 100% of items",
+          "type": "mixed",
+          "kind": null,
+          "share": 1,
+          "batches": 2,
+          "changes_per_batch_median": 140120.5,
+          "oracle_holds_median": 36181.5,
+          "oracle_follow_ups_median": 43793.5,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 2,
+                "p50_ms": 10685.891,
+                "p95_ms": 11430.774,
+                "max_ms": 11430.774
+              },
+              "total_with_io": {
+                "samples": 2,
+                "p50_ms": 11954.437,
+                "p95_ms": 11978.992,
+                "max_ms": 11978.992
+              },
+              "read_p50_ms": 518.466,
+              "write_p50_ms": 29.752,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 36181.5,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 2,
+                "p50_ms": 11192.232,
+                "p95_ms": 13114.756,
+                "max_ms": 13114.756
+              },
+              "total_with_io": {
+                "samples": 2,
+                "p50_ms": 12454.608,
+                "p95_ms": 14741.286,
+                "max_ms": 14741.286
+              },
+              "read_p50_ms": 1182.814,
+              "write_p50_ms": 79.562,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 100000,
+              "false_holds_total": 127637,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 2,
+                "p50_ms": 11355.164,
+                "p95_ms": 11395.725,
+                "max_ms": 11395.725
+              },
+              "total_with_io": {
+                "samples": 2,
+                "p50_ms": 11858.256,
+                "p95_ms": 12955.208,
+                "max_ms": 12955.208
+              },
+              "read_p50_ms": 433.016,
+              "write_p50_ms": 29.515,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 36181.5,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "FULL": 2
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 8270,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [
+            {
+              "method": "B",
+              "total_p50_ms": 12454.608,
+              "full_p50_ms": 11954.437
+            }
+          ],
+          "fastest": "D"
+        },
+        {
+          "scenario": "rice research protocol migration 1 -> 2",
+          "type": "migration",
+          "kind": null,
+          "share": null,
+          "batches": 1,
+          "changes_per_batch_median": 1,
+          "oracle_holds_median": 48135,
+          "oracle_follow_ups_median": 11811,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 9855.812,
+                "p95_ms": 9855.812,
+                "max_ms": 9855.812
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 9948.705,
+                "p95_ms": 9948.705,
+                "max_ms": 9948.705
+              },
+              "read_p50_ms": 81.14,
+              "write_p50_ms": 11.753,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 48135,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 6065.356,
+                "p95_ms": 6065.356,
+                "max_ms": 6065.356
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 6158.643,
+                "p95_ms": 6158.643,
+                "max_ms": 6158.643
+              },
+              "read_p50_ms": 62.391,
+              "write_p50_ms": 30.895,
+              "items_checked_median": 59946,
+              "items_recomputed_median": 59946,
+              "nodes_recomputed_median": null,
+              "holds_median": 59946,
+              "false_holds_total": 11811,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 7341.898,
+                "p95_ms": 7341.898,
+                "max_ms": 7341.898
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 7444.023,
+                "p95_ms": 7444.023,
+                "max_ms": 7444.023
+              },
+              "read_p50_ms": 80.537,
+              "write_p50_ms": 21.588,
+              "items_checked_median": 59946,
+              "items_recomputed_median": 59946,
+              "nodes_recomputed_median": null,
+              "holds_median": 48135,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 1
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 4957.534,
+                "full": 7205
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "B"
+        }
+      ]
+    },
+    {
+      "items": 1000000,
+      "evidence": 2899908,
+      "verifications": 969889,
+      "credits": 485091,
+      "generation_ms": 124204.8,
+      "program_heap_bytes": 1506883712,
+      "build_ms": {
+        "A": 154258,
+        "B": 179638,
+        "D": 224011.1
+      },
+      "state_heap_bytes": {
+        "A": 806918256,
+        "B": 1396577696,
+        "D": 1913938000
+      },
+      "dag": "NOT_RUN: left out with --no-dag (the other methods without the DAG heap in the process)",
+      "initial_state_differs_from_A": {
+        "B": 0,
+        "D": 0
+      },
+      "full_from_storage": {
+        "samples": 1,
+        "p50_ms": 270669.314,
+        "p95_ms": 270669.314,
+        "max_ms": 270669.314,
+        "file_bytes": 1628964003,
+        "read_in_parts": true
+      },
+      "scenarios": [
+        {
+          "scenario": "one item, change P",
+          "type": "single",
+          "kind": "P",
+          "share": null,
+          "batches": 1,
+          "changes_per_batch_median": 2,
+          "oracle_holds_median": 0,
+          "oracle_follow_ups_median": 1,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 187199.798,
+                "p95_ms": 187199.798,
+                "max_ms": 187199.798
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 187200.737,
+                "p95_ms": 187200.737,
+                "max_ms": 187200.737
+              },
+              "read_p50_ms": 0.163,
+              "write_p50_ms": 0.776,
+              "items_checked_median": 1000000,
+              "items_recomputed_median": 1000000,
+              "nodes_recomputed_median": null,
+              "holds_median": 0,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 0.593,
+                "p95_ms": 0.593,
+                "max_ms": 0.593
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 4.068,
+                "p95_ms": 4.068,
+                "max_ms": 4.068
+              },
+              "read_p50_ms": 0.453,
+              "write_p50_ms": 3.022,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 1,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 0.632,
+                "p95_ms": 0.632,
+                "max_ms": 0.632
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 1.391,
+                "p95_ms": 1.391,
+                "max_ms": 1.391
+              },
+              "read_p50_ms": 0.289,
+              "write_p50_ms": 0.47,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 0,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 1
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 0.083,
+                "full": 72050
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "D"
+        },
+        {
+          "scenario": "one item, change S",
+          "type": "single",
+          "kind": "S",
+          "share": null,
+          "batches": 1,
+          "changes_per_batch_median": 1,
+          "oracle_holds_median": 1,
+          "oracle_follow_ups_median": 0,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 187297.845,
+                "p95_ms": 187297.845,
+                "max_ms": 187297.845
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 187298.835,
+                "p95_ms": 187298.835,
+                "max_ms": 187298.835
+              },
+              "read_p50_ms": 0.098,
+              "write_p50_ms": 0.892,
+              "items_checked_median": 1000000,
+              "items_recomputed_median": 1000000,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 0.584,
+                "p95_ms": 0.584,
+                "max_ms": 0.584
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 1.209,
+                "p95_ms": 1.209,
+                "max_ms": 1.209
+              },
+              "read_p50_ms": 0.107,
+              "write_p50_ms": 0.518,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 0.967,
+                "p95_ms": 0.967,
+                "max_ms": 0.967
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 1.688,
+                "p95_ms": 1.688,
+                "max_ms": 1.688
+              },
+              "read_p50_ms": 0.096,
+              "write_p50_ms": 0.624,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 1
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 0.083,
+                "full": 72050
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "B"
+        },
+        {
+          "scenario": "one item, change M",
+          "type": "single",
+          "kind": "M",
+          "share": null,
+          "batches": 1,
+          "changes_per_batch_median": 1,
+          "oracle_holds_median": 1,
+          "oracle_follow_ups_median": 0,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 191503.153,
+                "p95_ms": 191503.153,
+                "max_ms": 191503.153
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 191504.353,
+                "p95_ms": 191504.353,
+                "max_ms": 191504.353
+              },
+              "read_p50_ms": 0.125,
+              "write_p50_ms": 1.074,
+              "items_checked_median": 1000000,
+              "items_recomputed_median": 1000000,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 0.863,
+                "p95_ms": 0.863,
+                "max_ms": 0.863
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 1.686,
+                "p95_ms": 1.686,
+                "max_ms": 1.686
+              },
+              "read_p50_ms": 0.126,
+              "write_p50_ms": 0.697,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 0.845,
+                "p95_ms": 0.845,
+                "max_ms": 0.845
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 1.753,
+                "p95_ms": 1.753,
+                "max_ms": 1.753
+              },
+              "read_p50_ms": 0.131,
+              "write_p50_ms": 0.777,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 1
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 0.083,
+                "full": 72050
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "B"
+        },
+        {
+          "scenario": "one item, change R",
+          "type": "single",
+          "kind": "R",
+          "share": null,
+          "batches": 1,
+          "changes_per_batch_median": 1,
+          "oracle_holds_median": 1,
+          "oracle_follow_ups_median": 0,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 202705.702,
+                "p95_ms": 202705.702,
+                "max_ms": 202705.702
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 202706.685,
+                "p95_ms": 202706.685,
+                "max_ms": 202706.685
+              },
+              "read_p50_ms": 0.147,
+              "write_p50_ms": 0.836,
+              "items_checked_median": 1000000,
+              "items_recomputed_median": 1000000,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 0.468,
+                "p95_ms": 0.468,
+                "max_ms": 0.468
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 1.202,
+                "p95_ms": 1.202,
+                "max_ms": 1.202
+              },
+              "read_p50_ms": 0.118,
+              "write_p50_ms": 0.616,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 0.486,
+                "p95_ms": 0.486,
+                "max_ms": 0.486
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 5.055,
+                "p95_ms": 5.055,
+                "max_ms": 5.055
+              },
+              "read_p50_ms": 0.125,
+              "write_p50_ms": 4.443,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 1
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 0.083,
+                "full": 72050
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "B"
+        },
+        {
+          "scenario": "one item, change N",
+          "type": "single",
+          "kind": "N",
+          "share": null,
+          "batches": 1,
+          "changes_per_batch_median": 1,
+          "oracle_holds_median": 0,
+          "oracle_follow_ups_median": 0,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 194872.643,
+                "p95_ms": 194872.643,
+                "max_ms": 194872.643
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 194873.401,
+                "p95_ms": 194873.401,
+                "max_ms": 194873.401
+              },
+              "read_p50_ms": 0.137,
+              "write_p50_ms": 0.621,
+              "items_checked_median": 1000000,
+              "items_recomputed_median": 1000000,
+              "nodes_recomputed_median": null,
+              "holds_median": 0,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 0.741,
+                "p95_ms": 0.741,
+                "max_ms": 0.741
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 1.652,
+                "p95_ms": 1.652,
+                "max_ms": 1.652
+              },
+              "read_p50_ms": 0.155,
+              "write_p50_ms": 0.756,
+              "items_checked_median": 1,
+              "items_recomputed_median": 1,
+              "nodes_recomputed_median": null,
+              "holds_median": 1,
+              "false_holds_total": 1,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 0.531,
+                "p95_ms": 0.531,
+                "max_ms": 0.531
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 1.158,
+                "p95_ms": 1.158,
+                "max_ms": 1.158
+              },
+              "read_p50_ms": 0.142,
+              "write_p50_ms": 0.486,
+              "items_checked_median": 1,
+              "items_recomputed_median": 0,
+              "nodes_recomputed_median": null,
+              "holds_median": 0,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 1
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 0.083,
+                "full": 72050
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "D"
+        },
+        {
+          "scenario": "mixed batch, 0.1% of items",
+          "type": "mixed",
+          "kind": null,
+          "share": 0.001,
+          "batches": 1,
+          "changes_per_batch_median": 1403,
+          "oracle_holds_median": 381,
+          "oracle_follow_ups_median": 410,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 178722.731,
+                "p95_ms": 178722.731,
+                "max_ms": 178722.731
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 178726.495,
+                "p95_ms": 178726.495,
+                "max_ms": 178726.495
+              },
+              "read_p50_ms": 2.473,
+              "write_p50_ms": 1.291,
+              "items_checked_median": 1000000,
+              "items_recomputed_median": 1000000,
+              "nodes_recomputed_median": null,
+              "holds_median": 381,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 455.156,
+                "p95_ms": 455.156,
+                "max_ms": 455.156
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 461.062,
+                "p95_ms": 461.062,
+                "max_ms": 461.062
+              },
+              "read_p50_ms": 4.393,
+              "write_p50_ms": 1.514,
+              "items_checked_median": 1000,
+              "items_recomputed_median": 1000,
+              "nodes_recomputed_median": null,
+              "holds_median": 1000,
+              "false_holds_total": 619,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 174.072,
+                "p95_ms": 174.072,
+                "max_ms": 174.072
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 183.311,
+                "p95_ms": 183.311,
+                "max_ms": 183.311
+              },
+              "read_p50_ms": 2.762,
+              "write_p50_ms": 6.476,
+              "items_checked_median": 1000,
+              "items_recomputed_median": 791,
+              "nodes_recomputed_median": null,
+              "holds_median": 381,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 1
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 82.7,
+                "full": 72050
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "D"
+        },
+        {
+          "scenario": "mixed batch, 1% of items",
+          "type": "mixed",
+          "kind": null,
+          "share": 0.01,
+          "batches": 1,
+          "changes_per_batch_median": 14035,
+          "oracle_holds_median": 3905,
+          "oracle_follow_ups_median": 4102,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 183615.445,
+                "p95_ms": 183615.445,
+                "max_ms": 183615.445
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 183639.163,
+                "p95_ms": 183639.163,
+                "max_ms": 183639.163
+              },
+              "read_p50_ms": 18.596,
+              "write_p50_ms": 5.123,
+              "items_checked_median": 1000000,
+              "items_recomputed_median": 1000000,
+              "nodes_recomputed_median": null,
+              "holds_median": 3905,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 2281.27,
+                "p95_ms": 2281.27,
+                "max_ms": 2281.27
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 2320.943,
+                "p95_ms": 2320.943,
+                "max_ms": 2320.943
+              },
+              "read_p50_ms": 32.732,
+              "write_p50_ms": 6.942,
+              "items_checked_median": 10000,
+              "items_recomputed_median": 10000,
+              "nodes_recomputed_median": null,
+              "holds_median": 10000,
+              "false_holds_total": 6095,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 2160.536,
+                "p95_ms": 2160.536,
+                "max_ms": 2160.536
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 2188.382,
+                "p95_ms": 2188.382,
+                "max_ms": 2188.382
+              },
+              "read_p50_ms": 22.605,
+              "write_p50_ms": 5.241,
+              "items_checked_median": 10000,
+              "items_recomputed_median": 8007,
+              "nodes_recomputed_median": null,
+              "holds_median": 3905,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 1
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 827,
+                "full": 72050
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "D"
+        },
+        {
+          "scenario": "mixed batch, 10% of items",
+          "type": "mixed",
+          "kind": null,
+          "share": 0.1,
+          "batches": 1,
+          "changes_per_batch_median": 139991,
+          "oracle_holds_median": 39291,
+          "oracle_follow_ups_median": 40789,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 186108.497,
+                "p95_ms": 186108.497,
+                "max_ms": 186108.497
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 187021.835,
+                "p95_ms": 187021.835,
+                "max_ms": 187021.835
+              },
+              "read_p50_ms": 860.117,
+              "write_p50_ms": 53.221,
+              "items_checked_median": 1000000,
+              "items_recomputed_median": 1000000,
+              "nodes_recomputed_median": null,
+              "holds_median": 39291,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 20417.144,
+                "p95_ms": 20417.144,
+                "max_ms": 20417.144
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 21213.751,
+                "p95_ms": 21213.751,
+                "max_ms": 21213.751
+              },
+              "read_p50_ms": 711.554,
+              "write_p50_ms": 85.053,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 100000,
+              "nodes_recomputed_median": null,
+              "holds_median": 100000,
+              "false_holds_total": 60709,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 19067.84,
+                "p95_ms": 19067.84,
+                "max_ms": 19067.84
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 19911.801,
+                "p95_ms": 19911.801,
+                "max_ms": 19911.801
+              },
+              "read_p50_ms": 784.516,
+              "write_p50_ms": 59.445,
+              "items_checked_median": 100000,
+              "items_recomputed_median": 80080,
+              "nodes_recomputed_median": null,
+              "holds_median": 39291,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 1
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 8270,
+                "full": 72050
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "D"
+        },
+        {
+          "scenario": "rice research protocol migration 1 -> 2",
+          "type": "migration",
+          "kind": null,
+          "share": null,
+          "batches": 1,
+          "changes_per_batch_median": 1,
+          "oracle_holds_median": 566091,
+          "oracle_follow_ups_median": 33304,
+          "methods": {
+            "A": {
+              "method": "FULL_RECOMPUTE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 187745.951,
+                "p95_ms": 187745.951,
+                "max_ms": 187745.951
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 188524.509,
+                "p95_ms": 188524.509,
+                "max_ms": 188524.509
+              },
+              "read_p50_ms": 644.531,
+              "write_p50_ms": 134.027,
+              "items_checked_median": 1000000,
+              "items_recomputed_median": 1000000,
+              "nodes_recomputed_median": null,
+              "holds_median": 566091,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": null
+            },
+            "B": {
+              "method": "STATIC_DEPENDENCY",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 104435.186,
+                "p95_ms": 104435.186,
+                "max_ms": 104435.186
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 105562.696,
+                "p95_ms": 105562.696,
+                "max_ms": 105562.696
+              },
+              "read_p50_ms": 964.538,
+              "write_p50_ms": 162.972,
+              "items_checked_median": 599395,
+              "items_recomputed_median": 599395,
+              "nodes_recomputed_median": null,
+              "holds_median": 599395,
+              "false_holds_total": 33304,
+              "misses_total": 0,
+              "follow_up_differ_total": null,
+              "state_differs_total": 0
+            },
+            "D": {
+              "method": "ADAPTIVE",
+              "compute": {
+                "samples": 1,
+                "p50_ms": 121926.098,
+                "p95_ms": 121926.098,
+                "max_ms": 121926.098
+              },
+              "total_with_io": {
+                "samples": 1,
+                "p50_ms": 123044.988,
+                "p95_ms": 123044.988,
+                "max_ms": 123044.988
+              },
+              "read_p50_ms": 952.723,
+              "write_p50_ms": 166.167,
+              "items_checked_median": 599395,
+              "items_recomputed_median": 599395,
+              "nodes_recomputed_median": null,
+              "holds_median": 566091,
+              "false_holds_total": 0,
+              "misses_total": 0,
+              "follow_up_differ_total": 0,
+              "state_differs_total": 0,
+              "paths": {
+                "SCOPED": 1
+              },
+              "cost_model_estimate_median_ms": {
+                "scoped": 49569.966,
+                "full": 72050
+              }
+            }
+          },
+          "slower_than_full": [],
+          "fastest": "B"
+        }
+      ]
+    }
+  ]
+}
